@@ -1,122 +1,158 @@
 
-> aurex-experience-engine@1.0.0-rc.2 test
+> aurex-experience-engine@1.0.0-dev.4 test
 > node --test tests/*.test.js
 
 TAP version 13
-# Subtest: both project configurations validate
-ok 1 - both project configurations validate
+# Subtest: closed shell fully conceals perfume
+ok 1 - closed shell fully conceals perfume
   ---
-  duration_ms: 2.98627
+  duration_ms: 16.789179
+  type: 'test'
+  ...
+# Subtest: visible bottle clears both shell surfaces throughout 581 sampled poses
+ok 2 - visible bottle clears both shell surfaces throughout 581 sampled poses
+  ---
+  duration_ms: 340.838648
+  type: 'test'
+  ...
+# Subtest: forward exit finishes before descent crosses surface
+ok 3 - forward exit finishes before descent crosses surface
+  ---
+  duration_ms: 0.995268
+  type: 'test'
+  ...
+# Subtest: scrub and replay are deterministic
+ok 4 - scrub and replay are deterministic
+  ---
+  duration_ms: 1.013701
+  type: 'test'
+  ...
+# Subtest: both project configurations validate
+ok 5 - both project configurations validate
+  ---
+  duration_ms: 1.965645
   type: 'test'
   ...
 # Subtest: reject malformed time, chapter and theme
-ok 2 - reject malformed time, chapter and theme
+ok 6 - reject malformed time, chapter and theme
   ---
-  duration_ms: 0.725407
+  duration_ms: 0.474306
   type: 'test'
   ...
 # Subtest: interpolation clamps and resolves endpoints
-ok 3 - interpolation clamps and resolves endpoints
+ok 7 - interpolation clamps and resolves endpoints
   ---
-  duration_ms: 1.001924
+  duration_ms: 0.423494
   type: 'test'
   ...
 # Subtest: chapter boundaries
-ok 4 - chapter boundaries
+ok 8 - chapter boundaries
   ---
-  duration_ms: 1.06992
+  duration_ms: 0.654397
   type: 'test'
   ...
 # Subtest: seek is deterministic and reversible
-ok 5 - seek is deterministic and reversible
+ok 9 - seek is deterministic and reversible
   ---
-  duration_ms: 3.346743
+  duration_ms: 2.066229
   type: 'test'
   ...
 # Subtest: restart resets every timeline channel and cancels playback
-ok 6 - restart resets every timeline channel and cancels playback
+ok 10 - restart resets every timeline channel and cancels playback
   ---
-  duration_ms: 1.390069
+  duration_ms: 1.175428
   type: 'test'
   ...
 # Subtest: single loop and completion
-ok 7 - single loop and completion
+ok 11 - single loop and completion
   ---
-  duration_ms: 3.307153
+  duration_ms: 2.823193
   type: 'test'
   ...
 # Subtest: pause and resume
-ok 8 - pause and resume
+ok 12 - pause and resume
   ---
-  duration_ms: 0.468178
+  duration_ms: 0.788251
   type: 'test'
   ...
 # Subtest: reduced motion prevents autoplay, manual chapters work
-ok 9 - reduced motion prevents autoplay, manual chapters work
+ok 13 - reduced motion prevents autoplay, manual chapters work
   ---
-  duration_ms: 1.189913
+  duration_ms: 0.697573
   type: 'test'
   ...
 # Subtest: live reduced motion stops playback
-ok 10 - live reduced motion stops playback
+ok 14 - live reduced motion stops playback
   ---
-  duration_ms: 1.586498
+  duration_ms: 0.623427
   type: 'test'
   ...
 # Subtest: resize preserves progress
-ok 11 - resize preserves progress
+ok 15 - resize preserves progress
   ---
-  duration_ms: 0.607127
+  duration_ms: 0.78774
   type: 'test'
   ...
 # Subtest: dispose cleans up once
-ok 12 - dispose cleans up once
+ok 16 - dispose cleans up once
   ---
-  duration_ms: 0.629078
+  duration_ms: 0.644579
   type: 'test'
   ...
 # Subtest: nonfinite input ignored
-ok 13 - nonfinite input ignored
+ok 17 - nonfinite input ignored
   ---
-  duration_ms: 0.285378
+  duration_ms: 0.200798
   type: 'test'
   ...
 # Subtest: alternative configuration uses same engine
-ok 14 - alternative configuration uses same engine
+ok 18 - alternative configuration uses same engine
   ---
-  duration_ms: 0.376188
+  duration_ms: 0.196472
   type: 'test'
   ...
 # Subtest: coalesces multiple render requests into one draw
-ok 15 - coalesces multiple render requests into one draw
+ok 19 - coalesces multiple render requests into one draw
   ---
-  duration_ms: 10.328729
+  duration_ms: 9.018012
   type: 'test'
   ...
 # Subtest: smooth mode caps moving resolution and detail mode increases idle resolution
-ok 16 - smooth mode caps moving resolution and detail mode increases idle resolution
+ok 20 - smooth mode caps moving resolution and detail mode increases idle resolution
   ---
-  duration_ms: 0.675104
+  duration_ms: 1.013657
   type: 'test'
   ...
 # Subtest: adapts after slow samples, with a minimum cap
-ok 17 - adapts after slow samples, with a minimum cap
+ok 21 - adapts after slow samples, with a minimum cap
   ---
-  duration_ms: 1.086287
+  duration_ms: 0.887875
   type: 'test'
   ...
 # Subtest: dispose cancels queued frame and releases GPU resources
-ok 18 - dispose cancels queued frame and releases GPU resources
+ok 22 - dispose cancels queued frame and releases GPU resources
   ---
-  duration_ms: 0.775326
+  duration_ms: 1.064882
   type: 'test'
   ...
-1..18
-# tests 18
+# Subtest: Full HD dimensions preserve viewport aspect and are independent of DPR
+ok 23 - Full HD dimensions preserve viewport aspect and are independent of DPR
+  ---
+  duration_ms: 1.571324
+  type: 'test'
+  ...
+# Subtest: Full HD mode uses requested render resolution on both movement and rest
+ok 24 - Full HD mode uses requested render resolution on both movement and rest
+  ---
+  duration_ms: 0.760699
+  type: 'test'
+  ...
+1..24
+# tests 24
 # suites 0
-# pass 18
+# pass 24
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 191.909724
+# duration_ms 487.569485

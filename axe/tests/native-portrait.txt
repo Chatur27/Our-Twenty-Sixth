@@ -1,7 +1,13 @@
 EGL 1 5
 shader 35633 1 
 shader 35632 1 
-start gl error 0
-middle gl error 0
-horizon gl error 0
-end gl error 0
+00.0 gl error 0
+01.4 gl error 0
+02.4 gl error 0
+05.0 gl error 0
+06.6 gl error 0
+07.4 gl error 0
+07.8 gl error 0
+08.2 gl error 0
+09.2 gl error 0
+11.6 gl error 0
