@@ -1,0 +1,15 @@
+EGL 1 5
+shader 35633 1 
+shader 35632 1 
+shader 35633 1 
+shader 35632 1 
+00.0 960x540 gl_error=0 draw+read=66.1ms
+01.4 960x540 gl_error=0 draw+read=50.3ms
+02.4 960x540 gl_error=0 draw+read=47.7ms
+05.0 960x540 gl_error=0 draw+read=45.7ms
+06.6 960x540 gl_error=0 draw+read=46.9ms
+07.4 960x540 gl_error=0 draw+read=33.6ms
+07.8 960x540 gl_error=0 draw+read=41.9ms
+08.2 960x540 gl_error=0 draw+read=48.0ms
+09.2 960x540 gl_error=0 draw+read=44.4ms
+11.6 960x540 gl_error=0 draw+read=44.4ms

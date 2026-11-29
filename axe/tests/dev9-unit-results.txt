@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: closed shell fully conceals perfume
+ok 1 - closed shell fully conceals perfume
+  ---
+  duration_ms: 8.460158
+  type: 'test'
+  ...
+# Subtest: visible bottle clears both shell surfaces throughout 581 sampled poses
+ok 2 - visible bottle clears both shell surfaces throughout 581 sampled poses
+  ---
+  duration_ms: 309.005228
+  type: 'test'
+  ...
+# Subtest: forward exit finishes before descent crosses surface
+ok 3 - forward exit finishes before descent crosses surface
+  ---
+  duration_ms: 1.133215
+  type: 'test'
+  ...
+# Subtest: scrub and replay are deterministic
+ok 4 - scrub and replay are deterministic
+  ---
+  duration_ms: 0.920315
+  type: 'test'
+  ...
+# Subtest: linear radiance atlas is complete, repeatable and retains HDR values
+ok 5 - linear radiance atlas is complete, repeatable and retains HDR values
+  ---
+  duration_ms: 172.14133
+  type: 'test'
+  ...
+# Subtest: mesh renderer requests a depth buffer and conceals all bottle meshes when closed
+ok 6 - mesh renderer requests a depth buffer and conceals all bottle meshes when closed
+  ---
+  duration_ms: 210.659627
+  type: 'test'
+  ...
+# Subtest: mesh renderer draws independent visible parts and disposes all GPU resources once
+ok 7 - mesh renderer draws independent visible parts and disposes all GPU resources once
+  ---
+  duration_ms: 154.058048
+  type: 'test'
+  ...
+# Subtest: smooth mode skips the framebuffer copy
+ok 8 - smooth mode skips the framebuffer copy
+  ---
+  duration_ms: 68.157476
+  type: 'test'
+  ...
+# Subtest: repeated draw polling cannot submit an unchanged revision
+ok 9 - repeated draw polling cannot submit an unchanged revision
+  ---
+  duration_ms: 62.812454
+  type: 'test'
+  ...
+# Subtest: mesh assets have finite positions, unit normals and valid indexed triangles
+ok 10 - mesh assets have finite positions, unit normals and valid indexed triangles
+  ---
+  duration_ms: 34.330843
+  type: 'test'
+  ...
+# Subtest: scallop mesh is closed, with every edge shared by two triangles
+ok 11 - scallop mesh is closed, with every edge shared by two triangles
+  ---
+  duration_ms: 68.481764
+  type: 'test'
+  ...
+# Subtest: bottle meshes remain in the tested choreography clearance envelope
+ok 12 - bottle meshes remain in the tested choreography clearance envelope
+  ---
+  duration_ms: 587.352904
+  type: 'test'
+  ...
+# Subtest: label masks are complete and brand-specific
+ok 13 - label masks are complete and brand-specific
+  ---
+  duration_ms: 3.340271
+  type: 'test'
+  ...
+# Subtest: visible bottle remains outside stationary hinge volume
+ok 14 - visible bottle remains outside stationary hinge volume
+  ---
+  duration_ms: 166.907943
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1288.606324
