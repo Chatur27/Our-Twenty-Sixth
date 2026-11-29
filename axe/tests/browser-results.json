@@ -1,0 +1,32 @@
+[
+  {
+    "viewport": "1440x900",
+    "status": "pass",
+    "webgl": false,
+    "scope": "UI, scroll, play/restart, seek, chapter, save/reset, resize, config switch"
+  },
+  {
+    "viewport": "390x844",
+    "status": "pass",
+    "webgl": false,
+    "scope": "UI, scroll, play/restart, seek, chapter, save/reset, resize, config switch"
+  },
+  {
+    "viewport": "360x800",
+    "status": "pass",
+    "webgl": false,
+    "scope": "UI, scroll, play/restart, seek, chapter, save/reset, resize, config switch"
+  },
+  {
+    "viewport": "844x390",
+    "status": "pass",
+    "webgl": false,
+    "scope": "UI, scroll, play/restart, seek, chapter, save/reset, resize, config switch"
+  },
+  {
+    "viewport": "390x844 reduced motion",
+    "status": "pass",
+    "webgl": false,
+    "scope": "manual navigation, playback disabled"
+  }
+]

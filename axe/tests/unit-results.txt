@@ -1,0 +1,98 @@
+
+> aurex-experience-engine@1.0.0-rc.1 test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: both project configurations validate
+ok 1 - both project configurations validate
+  ---
+  duration_ms: 14.561086
+  type: 'test'
+  ...
+# Subtest: reject malformed time, chapter and theme
+ok 2 - reject malformed time, chapter and theme
+  ---
+  duration_ms: 0.795788
+  type: 'test'
+  ...
+# Subtest: interpolation clamps and resolves endpoints
+ok 3 - interpolation clamps and resolves endpoints
+  ---
+  duration_ms: 0.416171
+  type: 'test'
+  ...
+# Subtest: chapter boundaries
+ok 4 - chapter boundaries
+  ---
+  duration_ms: 0.64079
+  type: 'test'
+  ...
+# Subtest: seek is deterministic and reversible
+ok 5 - seek is deterministic and reversible
+  ---
+  duration_ms: 1.928275
+  type: 'test'
+  ...
+# Subtest: restart resets every timeline channel and cancels playback
+ok 6 - restart resets every timeline channel and cancels playback
+  ---
+  duration_ms: 0.536635
+  type: 'test'
+  ...
+# Subtest: single loop and completion
+ok 7 - single loop and completion
+  ---
+  duration_ms: 1.884641
+  type: 'test'
+  ...
+# Subtest: pause and resume
+ok 8 - pause and resume
+  ---
+  duration_ms: 0.525617
+  type: 'test'
+  ...
+# Subtest: reduced motion prevents autoplay, manual chapters work
+ok 9 - reduced motion prevents autoplay, manual chapters work
+  ---
+  duration_ms: 0.756687
+  type: 'test'
+  ...
+# Subtest: live reduced motion stops playback
+ok 10 - live reduced motion stops playback
+  ---
+  duration_ms: 0.724658
+  type: 'test'
+  ...
+# Subtest: resize preserves progress
+ok 11 - resize preserves progress
+  ---
+  duration_ms: 0.479066
+  type: 'test'
+  ...
+# Subtest: dispose cleans up once
+ok 12 - dispose cleans up once
+  ---
+  duration_ms: 0.87276
+  type: 'test'
+  ...
+# Subtest: nonfinite input ignored
+ok 13 - nonfinite input ignored
+  ---
+  duration_ms: 0.397007
+  type: 'test'
+  ...
+# Subtest: alternative configuration uses same engine
+ok 14 - alternative configuration uses same engine
+  ---
+  duration_ms: 0.302672
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 139.332173
