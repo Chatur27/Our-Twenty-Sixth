@@ -1,3 +1,7 @@
+# RC2 update — performance and visual polish
+
+See [PERFORMANCE.md](PERFORMANCE.md) for the controlled native benchmark, rendering changes and release limitations. RC2 adds Auto/Smooth/High detail modes and four renderer regression tests. The historical RC1 notes are preserved below.
+
 # AUREX Experience Engine (AXE) — 1.0.0-rc.1
 
 Dependency-free cinematic WebGL release candidate, independently implemented with original procedural geometry and branding. Not a stable commercial release or exact NACRE copy. The reference video informed scene sequence, not source code. No customer information, original video, or third-party artwork is included in AXE.
