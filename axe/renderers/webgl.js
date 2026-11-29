@@ -1,7 +1,7 @@
 import {samplePose} from '../core/choreography.js';
 // Native WebGL renderer: 3D signed-distance geometry, normals, reflection and animated water.
-const vertex='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-const fragment=`precision highp float;
+export const vertex='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+export const fragment=`precision highp float;
 uniform vec2 res;uniform vec4 scene;uniform vec3 tint;uniform float tm,prod,quality,lidAngle,bottleVisible;uniform vec4 bottlePose;uniform vec3 cameraPose,targetPose;
 #define PI 3.14159265
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
@@ -43,11 +43,11 @@ export function renderSize(cssW,cssH,dpr,mode,moving,movingCap){
  return [Math.max(1,Math.round(cssW*scale)),Math.max(1,Math.round(cssH*scale))];
 }
 export class Renderer {
- constructor(canvas,{mode='auto',request=cb=>requestAnimationFrame(cb),cancel=id=>cancelAnimationFrame(id)}={}){
+ constructor(canvas,{mode='auto',mesh=false,fragmentSource=fragment,request=cb=>requestAnimationFrame(cb),cancel=id=>cancelAnimationFrame(id)}={}){
   this.canvas=canvas;this.mode=mode;this.request=request;this.cancel=cancel;this.frame=null;this.settle=null;this.latest=null;this.lastDraw=0;this.lastInput=0;this.lastProgress=null;this.movingCap=660;this.slow=0;this.fast=0;this.disposed=false;this.forceSharp=false;
-  const gl=this.gl=canvas.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false,powerPreference:'high-performance',depth:false,stencil:false});if(!gl)throw Error('WebGL unavailable');
+  const gl=this.gl=canvas.getContext('webgl',{alpha:false,antialias:mesh,preserveDrawingBuffer:false,powerPreference:'high-performance',depth:mesh,stencil:false});if(!gl)throw Error('WebGL unavailable');
   const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const message=gl.getShaderInfoLog(s);gl.deleteShader(s);throw Error(message)}return s};
-  const vs=shader(gl.VERTEX_SHADER,vertex),fs=shader(gl.FRAGMENT_SHADER,fragment);this.program=gl.createProgram();gl.attachShader(this.program,vs);gl.attachShader(this.program,fs);gl.linkProgram(this.program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.program));gl.useProgram(this.program);
+  const vs=shader(gl.VERTEX_SHADER,vertex),fs=shader(gl.FRAGMENT_SHADER,fragmentSource);this.program=gl.createProgram();gl.attachShader(this.program,vs);gl.attachShader(this.program,fs);gl.linkProgram(this.program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.program));gl.useProgram(this.program);
   this.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(this.program,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);this.u=Object.fromEntries(['res','scene','tint','tm','prod','quality','lidAngle','bottleVisible','bottlePose','cameraPose','targetPose'].map(n=>[n,gl.getUniformLocation(this.program,n)]));this.timer=gl.getExtension('EXT_disjoint_timer_query');this.query=null;
  }
  setQuality(mode){if(!['auto','performance','detail','fullhd'].includes(mode))return;this.mode=mode;this.forceSharp=true;this.queue();}
@@ -58,7 +58,8 @@ export class Renderer {
   if(this.query&&ext){if(ext.getQueryObjectEXT(this.query,ext.QUERY_RESULT_AVAILABLE_EXT)){const ms=ext.getQueryObjectEXT(this.query,ext.QUERY_RESULT_EXT)/1e6;if(!g.getParameter(ext.GPU_DISJOINT_EXT)&&this.queryMoving)this.adapt(ms);ext.deleteQueryEXT(this.query);this.query=null;}else{this.queue();return;}}
   if(moving&&now-this.lastDraw<30){this.queue();return;}if(moving&&!ext&&this.lastDraw&&now-this.lastDraw<160)this.adapt(Math.max(0,now-this.lastDraw-16));this.lastDraw=now;
   const {s,p}=this.latest;const cssW=Math.max(1,c.clientWidth),cssH=Math.max(1,c.clientHeight);const [w,h]=renderSize(cssW,cssH,globalThis.devicePixelRatio||1,this.mode,moving,this.movingCap);c.dataset.resolution=w+' × '+h;if(c.width!==w||c.height!==h){c.width=w;c.height=h;g.viewport(0,0,w,h)}
-  if(ext){this.query=ext.createQueryEXT();this.queryMoving=moving;ext.beginQueryEXT(ext.TIME_ELAPSED_EXT,this.query)}g.uniform2f(this.u.res,w,h);g.uniform4f(this.u.scene,s.tracks.open,s.tracks.zoom,samplePose(s.progress).horizon,samplePose(s.progress).depth);g.uniform3fv(this.u.tint,p.tint);const pose=samplePose(s.progress);g.uniform1f(this.u.tm,pose.t);g.uniform1f(this.u.lidAngle,pose.lid);g.uniform1f(this.u.bottleVisible,pose.visible?1:0);g.uniform4f(this.u.bottlePose,...pose.bottle);g.uniform3fv(this.u.cameraPose,pose.camera);g.uniform3fv(this.u.targetPose,pose.target);g.uniform1f(this.u.prod,s.tracks.product);g.uniform1f(this.u.quality,this.mode==='fullhd'||!moving?1:0);g.drawArrays(g.TRIANGLES,0,3);if(ext)ext.endQueryEXT(ext.TIME_ELAPSED_EXT);this.forceSharp=false;
+  if(ext){this.query=ext.createQueryEXT();this.queryMoving=moving;ext.beginQueryEXT(ext.TIME_ELAPSED_EXT,this.query)}this.drawContent(g,s,p,w,h,moving);if(ext)ext.endQueryEXT(ext.TIME_ELAPSED_EXT);this.forceSharp=false;
  }
+ drawContent(g,s,p,w,h,moving){g.useProgram(this.program);g.uniform2f(this.u.res,w,h);g.uniform4f(this.u.scene,s.tracks.open,s.tracks.zoom,samplePose(s.progress).horizon,samplePose(s.progress).depth);g.uniform3fv(this.u.tint,p.tint);const pose=samplePose(s.progress);g.uniform1f(this.u.tm,pose.t);g.uniform1f(this.u.lidAngle,pose.lid);g.uniform1f(this.u.bottleVisible,pose.visible?1:0);g.uniform4f(this.u.bottlePose,...pose.bottle);g.uniform3fv(this.u.cameraPose,pose.camera);g.uniform3fv(this.u.targetPose,pose.target);g.uniform1f(this.u.prod,s.tracks.product);g.uniform1f(this.u.quality,this.mode==='fullhd'||!moving?1:0);g.drawArrays(g.TRIANGLES,0,3);}
  dispose(){if(this.disposed)return;this.disposed=true;clearTimeout(this.settle);if(this.frame!==null)this.cancel(this.frame);const g=this.gl;if(this.query&&this.timer)this.timer.deleteQueryEXT(this.query);if(!g.isContextLost()){g.deleteBuffer(this.buffer);g.deleteProgram(this.program)}this.latest=null;}
 }
