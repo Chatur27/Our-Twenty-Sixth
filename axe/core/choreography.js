@@ -14,7 +14,7 @@ export function samplePose(progress){
 }
 // Independent shape-distance approximation used for collision regression. Same shell surface
 // definition as the renderer; evaluate body, neck and cap sample points in world coordinates.
-function shellDistance(x,y,z){const a=Math.atan2(x,z+.8601),width=.57+.48*easeRange(z,-.95,.30),rr=Math.hypot(x/width,(z-.02)/1.02),flare=easeRange(Math.hypot(x,z+.86),.10,.72),flute=Math.cos(a*23)*flare,edge=1+.041*flute;const sy=-.30*(1-rr*rr)+.058*flute*rr*rr+.006*Math.cos(a*69)*flare*rr;const thickness=.039+.013*easeRange(rr,.78,1);const d0=Math.abs(y-sy)-thickness,d1=(rr-edge)*.62;return Math.hypot(Math.max(d0,0),Math.max(d1,0))+Math.min(Math.max(d0,d1),0)-.009;}
+function shellDistance(x,y,z){const a=Math.atan2(x,z+.8601),width=.57+.48*easeRange(z,-.95,.30),rr=Math.hypot(x/width,(z-.02)/1.02),flare=easeRange(Math.hypot(x,z+.86),.10,.72),flute=Math.cos(a*23)*flare,edge=1+.029*flute;const sy=-.30*(1-rr*rr)+.036*flute*rr*rr+.004*Math.cos(a*69)*flare*rr;const thickness=.039+.013*easeRange(rr,.78,1);const d0=Math.abs(y-sy)-thickness,d1=(rr-edge)*.62;return Math.hypot(Math.max(d0,0),Math.max(d1,0))+Math.min(Math.max(d0,d1),0)-.009;}
 export function shellClearance(p,x,y,z){const angle=p.lid,c=Math.cos(angle),s=Math.sin(angle),q=z+.85;const ly=c*y-s*q,lz=s*y+c*q-.85;return Math.min(shellDistance(x,y,z),shellDistance(x,-ly+.065,lz));}
 // Samples a conservative union of boxes enclosing the actual body, neck, cap and label.
 export function bottleClearance(p){let d=Infinity;const [bx,by,bz,a]=p.bottle,c=Math.cos(a),s=Math.sin(a),sc=p.scale;

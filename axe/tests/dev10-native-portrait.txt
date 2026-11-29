@@ -1,0 +1,15 @@
+EGL 1 5
+shader 35633 1 
+shader 35632 1 
+shader 35633 1 
+shader 35632 1 
+00.0 1080x1920 gl_error=0 draw+read=216.8ms
+01.4 1080x1920 gl_error=0 draw+read=184.3ms
+02.4 1080x1920 gl_error=0 draw+read=165.9ms
+05.0 1080x1920 gl_error=0 draw+read=140.6ms
+06.6 1080x1920 gl_error=0 draw+read=173.9ms
+07.4 1080x1920 gl_error=0 draw+read=145.9ms
+07.8 1080x1920 gl_error=0 draw+read=161.1ms
+08.2 1080x1920 gl_error=0 draw+read=170.2ms
+09.2 1080x1920 gl_error=0 draw+read=207.3ms
+11.6 1080x1920 gl_error=0 draw+read=181.8ms
