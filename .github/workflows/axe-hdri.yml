@@ -1,0 +1,35 @@
+name: AXE licensed HDRI acquisition
+on:
+  push:
+    branches: [axe-engine]
+    paths: ['.github/workflows/axe-hdri.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install offline asset conversion tools
+        run: pip install numpy scipy opencv-python-headless
+      - name: Fetch CC0 source asset
+        run: |
+          mkdir -p /tmp/axe-licensed-hdr
+          curl --fail --location --retry 2 --max-time 90 --proto '=https' -o /tmp/axe-licensed-hdr/studio_small_03.hdr https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_03_1k.hdr
+          python -c "from pathlib import Path; p=Path('/tmp/axe-licensed-hdr/studio_small_03.hdr'); assert p.stat().st_size>10000; assert p.read_bytes()[:10].startswith(b'#?RADIANCE') or p.read_bytes()[:6]==b'#?RGBE'"
+          sha256sum /tmp/axe-licensed-hdr/studio_small_03.hdr > /tmp/axe-licensed-hdr/source.sha256
+      - name: Convert HDR asset
+        run: |
+          python axe/scripts/import-hdri.py /tmp/axe-licensed-hdr/studio_small_03.hdr --source 'Poly Haven Studio Small 03 | https://polyhaven.com/a/studio_small_03 | CC0' --output /tmp/axe-licensed-hdr/environment-map.js
+          printf '%s\n' 'Source: https://polyhaven.com/a/studio_small_03' 'Download: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_03_1k.hdr' 'License: CC0' > /tmp/axe-licensed-hdr/PROVENANCE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axe-licensed-hdri
+          path: /tmp/axe-licensed-hdr/
+          retention-days: 7
+          if-no-files-found: error
