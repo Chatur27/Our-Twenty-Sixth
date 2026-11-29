@@ -26,12 +26,14 @@ def buffer(target,raw):
 full=buffer(0x8892,np.array([-1,-1,3,-1,-1,3],dtype='float32').tobytes());meshes={n:(buffer(0x8892,base64.b64decode(m['p'])),buffer(0x8892,base64.b64decode(m['n'])),buffer(0x8893,base64.b64decode(m['i'])),m['count']) for n,m in data['assets'].items()}
 tex=U();gl('glGenTextures',None,I,C.POINTER(U))(1,C.byref(tex));gl('glBindTexture',None,U,U)(0x0DE1,tex.value);gl('glPixelStorei',None,U,I)(0x0CF5,1);lbl=data['label'];raw=C.create_string_buffer(base64.b64decode(lbl['data']));gl('glTexImage2D',None,U,I,I,I,I,I,U,U,P)(0x0DE1,0,0x1909,lbl['width'],lbl['height'],0,0x1909,0x1401,C.cast(raw,P));
 for k,v in [(0x2801,0x2601),(0x2800,0x2601),(0x2802,0x812F),(0x2803,0x812F)]:gl('glTexParameteri',None,U,U,I)(0x0DE1,k,v)
-gl('glViewport',None,I,I,I,I)(0,0,w,h);gl('glDepthFunc',None,U)(0x0203);gl('glClearColor',None,F,F,F,F)(0,0,0,1)
+capture=U();gl('glGenTextures',None,I,C.POINTER(U))(1,C.byref(capture));gl('glActiveTexture',None,U)(0x84C1);gl('glBindTexture',None,U,U)(0x0DE1,capture.value);gl('glTexImage2D',None,U,I,I,I,I,I,U,U,P)(0x0DE1,0,0x1908,w,h,0,0x1908,0x1401,None)
+for k,v in [(0x2801,0x2601),(0x2800,0x2601),(0x2802,0x812F),(0x2803,0x812F)]:gl('glTexParameteri',None,U,U,I)(0x0DE1,k,v)
+gl('glActiveTexture',None,U)(0x84C0);gl('glViewport',None,I,I,I,I)(0,0,w,h);gl('glDepthFunc',None,U)(0x0203);gl('glClearColor',None,F,F,F,F)(0,0,0,1)
 for pose in data['poses']:
  tm=pose['t'];prod=max(0,min(1,(tm-9.6)/.4));start=time.perf_counter();gl('glDisable',None,U)(0x0B71);gl('glClear',None,U)(0x4000|0x0100)
  def params(pr):
   u2(ul(pr,'res'),w,h);u3(ul(pr,'cameraPose'),*pose['camera']);u3(ul(pr,'targetPose'),*pose['target']);u1(ul(pr,'lidAngle'),pose['lid']);u1(ul(pr,'prod'),prod);u1(ul(pr,'tm'),tm);u1(ul(pr,'horizon'),pose['horizon']);u3(ul(pr,'tint'),1,.45,.51);u4(ul(pr,'bottlePose'),*pose['bottle']);u4(ul(pr,'scene'),0,0,pose['horizon'],pose['depth'])
- use(bg);params(bg);loc=attr(bg,'a');bind(0x8892,full);enable(loc);attrib(loc,2,0x1406,0,0,None);draw(4,0,3);disable(loc);gl('glEnable',None,U)(0x0B71);use(mp);params(mp);gl('glUniform1i',None,I,I)(ul(mp,'labelMap'),0)
+ use(bg);params(bg);loc=attr(bg,'a');bind(0x8892,full);enable(loc);attrib(loc,2,0x1406,0,0,None);draw(4,0,3);disable(loc);gl('glEnable',None,U)(0x0B71);use(mp);params(mp);gl('glUniform1i',None,I,I)(ul(mp,'labelMap'),0);gl('glUniform1i',None,I,I)(ul(mp,'sceneColor'),1);u1(ul(mp,'hasSceneColor'),0)
  def part(name,i):
   pb,nb,ib,count=meshes[name];u1(ul(mp,'part'),i)
   for b,k in [(pb,'position'),(nb,'normal')]:
@@ -39,6 +41,6 @@ for pose in data['poses']:
   bind(0x8893,ib);elements(4,count,0x1403,None)
  part('shell',0);part('shell',1);part('hinge',0)
  if pose['visible']:
-  for i,n in enumerate(['glass','neck','cap','label'],2):part(n,i)
+  part('neck',3);part('cap',4);gl('glActiveTexture',None,U)(0x84C1);gl('glBindTexture',None,U,U)(0x0DE1,capture.value);gl('glCopyTexSubImage2D',None,U,I,I,I,I,I,I,I)(0x0DE1,0,0,0,0,0,w,h);u1(ul(mp,'hasSceneColor'),1);part('glass',2);part('label',5);gl('glActiveTexture',None,U)(0x84C0)
  for k in ['position','normal']:disable(attr(mp,k))
  buf=(C.c_ubyte*(w*h*4))();read(0,0,w,h,0x1908,0x1401,C.cast(buf,P));err=gl('glGetError',U)();assert err==0,err;print(f'{tm:04.1f} {w}x{h} gl_error={err} draw+read={(time.perf_counter()-start)*1000:.1f}ms',flush=True);im=Image.frombytes('RGBA',(w,h),bytes(buf)).transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB');im.save(root/('mesh_'+('portrait_' if h>w else '')+f'{tm:04.1f}.png'))

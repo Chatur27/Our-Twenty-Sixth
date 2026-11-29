@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: closed shell fully conceals perfume
+ok 1 - closed shell fully conceals perfume
+  ---
+  duration_ms: 5.394201
+  type: 'test'
+  ...
+# Subtest: visible bottle clears both shell surfaces throughout 581 sampled poses
+ok 2 - visible bottle clears both shell surfaces throughout 581 sampled poses
+  ---
+  duration_ms: 268.283431
+  type: 'test'
+  ...
+# Subtest: forward exit finishes before descent crosses surface
+ok 3 - forward exit finishes before descent crosses surface
+  ---
+  duration_ms: 0.544428
+  type: 'test'
+  ...
+# Subtest: scrub and replay are deterministic
+ok 4 - scrub and replay are deterministic
+  ---
+  duration_ms: 0.920029
+  type: 'test'
+  ...
+# Subtest: mesh renderer requests a depth buffer and conceals all bottle meshes when closed
+ok 5 - mesh renderer requests a depth buffer and conceals all bottle meshes when closed
+  ---
+  duration_ms: 91.606388
+  type: 'test'
+  ...
+# Subtest: mesh renderer draws independent visible parts and disposes all GPU resources once
+ok 6 - mesh renderer draws independent visible parts and disposes all GPU resources once
+  ---
+  duration_ms: 60.111828
+  type: 'test'
+  ...
+# Subtest: smooth mode skips the framebuffer copy
+ok 7 - smooth mode skips the framebuffer copy
+  ---
+  duration_ms: 34.417967
+  type: 'test'
+  ...
+# Subtest: repeated draw polling cannot submit an unchanged revision
+ok 8 - repeated draw polling cannot submit an unchanged revision
+  ---
+  duration_ms: 44.444971
+  type: 'test'
+  ...
+# Subtest: mesh assets have finite positions, unit normals and valid indexed triangles
+ok 9 - mesh assets have finite positions, unit normals and valid indexed triangles
+  ---
+  duration_ms: 34.968965
+  type: 'test'
+  ...
+# Subtest: scallop mesh is closed, with every edge shared by two triangles
+ok 10 - scallop mesh is closed, with every edge shared by two triangles
+  ---
+  duration_ms: 71.970479
+  type: 'test'
+  ...
+# Subtest: bottle meshes remain in the tested choreography clearance envelope
+ok 11 - bottle meshes remain in the tested choreography clearance envelope
+  ---
+  duration_ms: 580.577617
+  type: 'test'
+  ...
+# Subtest: label masks are complete and brand-specific
+ok 12 - label masks are complete and brand-specific
+  ---
+  duration_ms: 4.101756
+  type: 'test'
+  ...
+# Subtest: visible bottle remains outside stationary hinge volume
+ok 13 - visible bottle remains outside stationary hinge volume
+  ---
+  duration_ms: 168.259955
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1010.046917

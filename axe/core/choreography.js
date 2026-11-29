@@ -5,11 +5,11 @@ export function samplePose(progress){
  const t=Math.max(0,Math.min(1,progress))*11.6;
  const lid=1.75*easeRange(t,1.15,2.55);
  const raise=easeRange(t,5.35,5.85),turn=easeRange(t,5.85,6.55),land=easeRange(t,6.55,7.12),exit=easeRange(t,7.25,7.82),sink=easeRange(t,7.82,9.15);
- const bottle=[0,.055+.67*raise-.165*land-1.87*sink,.22+1.43*exit,Math.PI/2*(1-turn)];
+ const bottle=[0,.055+.67*raise-.165*land-1.72*sink,.22+1.43*exit,Math.PI/2*(1-turn)];
  const horizon=easeRange(t,5.75,7.15),dive=easeRange(t,7.75,9.0);
  const overhead= easeRange(t,1.35,2.55)*(1-horizon);
  const camera=[0,4.8+.45*overhead-3.75*horizon-2.42*dive,2.5+3.2*horizon+.65*dive];
- const target=[0,.03+.25*overhead+.36*horizon-1.42*dive,.04-.28*overhead+1.1*dive];
+ const target=[0,.03+.25*overhead+.36*horizon-1.20*dive,.04-.28*overhead+1.1*dive];
  return {t,lid,bottle,visible:lid>=1.48,camera,target,depth:dive,horizon,scale:.64,waterLevel:-.18};
 }
 // Independent shape-distance approximation used for collision regression. Same shell surface
