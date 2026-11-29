@@ -1,0 +1,28 @@
+// Shared linear-light environmental model. No external assets; synthetic sky, not photographed HDRI.
+export const environmentGLSL = `
+const float AXE_WL=-.18;
+float axeHash(vec2 x){return fract(sin(dot(x,vec2(127.1,311.7)))*43758.5453);}
+float axeNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(axeHash(i),axeHash(i+vec2(1.,0.)),f.x),mix(axeHash(i+vec2(0.,1.)),axeHash(i+1.),f.x),f.y);}
+// Height and analytic derivatives. Taper wave displacement around the stationary shell.
+vec3 axeWaves(vec2 p){vec3 w=vec3(0.);float a=dot(p,vec2(1.8,1.25))+tm*.73;w+=vec3(sin(a),cos(a)*1.8,cos(a)*1.25)*.044;
+float b=dot(p,vec2(-2.7,3.7))-tm*1.13;w+=vec3(sin(b),cos(b)*-2.7,cos(b)*3.7)*.019;
+float c=dot(p,vec2(6.4,-3.8))+tm*1.45;w+=vec3(sin(c),cos(c)*6.4,cos(c)*-3.8)*.008;
+float d=dot(p,vec2(10.2,9.3))-tm*1.9;w+=vec3(sin(d),cos(d)*10.2,cos(d)*9.3)*.0035;
+float e=dot(p,vec2(-17.1,12.9))+tm*2.2;w+=vec3(sin(e),cos(e)*-17.1,cos(e)*12.9)*.0015;
+float shelter=1.-.82*exp(-dot(p,p)*1.25);vec2 ds=2.05*p*exp(-dot(p,p)*1.25);return vec3(w.x*shelter,w.yz*shelter+w.x*ds);}
+float axeLevel(vec2 p){return AXE_WL+axeWaves(p).x;}
+vec3 axeSky(vec3 d){float y=max(0.,d.y);float h=clamp(horizon,0.,1.);vec3 zen=mix(vec3(.11,.31,.38),vec3(.39,.32,.41),h);vec3 rim=mix(vec3(.36,.56,.58),vec3(.95,.51,.47),h);vec3 c=mix(rim,zen,pow(y,.45));float sun=clamp(dot(d,normalize(vec3(-.48,.61,.63))),0.,1.);c+=vec3(1.2,.74,.49)*pow(sun,18.)+vec3(3.2,2.3,1.5)*pow(sun,320.);return c;}
+vec3 axeStudio(vec3 d,float rough){vec3 c=axeSky(d);float r=clamp(rough,.04,1.);float width=mix(9.,2.,r);float a=exp(-width*((d.x+.57)*(d.x+.57))-3.*((d.y-.45)*(d.y-.45)));float b=exp(-width*1.8*((d.x-.70)*(d.x-.70))-1.9*((d.y-.15)*(d.y-.15)));return c*.72+vec3(2.0,1.65,1.50)*a+vec3(1.1,1.65,1.72)*b;}
+float axeCaustic(vec2 p){vec2 q=p*4.8; q+=vec2(axeNoise(p*.84),axeNoise(p*.91+9.))*2.9; q+=vec2(sin(q.y*.86+tm*.54),sin(q.x*.71-tm*.48))*.78;float a=sin(q.x+sin(q.y*.7)),b=sin(q.y+sin(q.x*.82));float x=abs(a*b+.24*sin((q.x+q.y)*1.3));float f=pow(max(0.,1.-x),14.);vec2 z=vec2(q.x*.75-q.y*.66,q.x*.66+q.y*.75)*1.84;float g=pow(max(0.,1.-abs(sin(z.x+sin(z.y))*sin(z.y+sin(z.x))+.19*sin(z.x+z.y))),19.);return f*.76+g*.24;}
+vec3 axeVolume(vec3 col,float travel){vec3 trans=exp(-vec3(.33,.115,.081)*max(travel,0.));return col*trans+vec3(.008,.125,.155)*(1.-trans);}
+// Four fixed, bounded corrections of ray/height-field intersection. Grazing rays fade to horizon.
+float axeIntersect(vec3 ro,vec3 rd){float dy=rd.y; if(abs(dy)<.014)return -1.;float t=(AXE_WL-ro.y)/dy;if(t<-.5||t>95.)return -1.;t=max(0.,t);for(int i=0;i<4;i++){vec3 p=ro+rd*t;vec3 w=axeWaves(p.xz);float err=p.y-AXE_WL-w.x;float deriv=dy-dot(w.yz,rd.xz);if(abs(deriv)>.035)t=max(0.,t-clamp(err/deriv,-.6,.6));}vec3 endP=ro+rd*t;return abs(endP.y-axeLevel(endP.xz))<.035&&t<95.?t:-1.;}
+vec3 axeSurface(vec2 p,vec3 rd,float travel){vec3 w=axeWaves(p);vec3 n=normalize(vec3(-w.y,1.,-w.z));float nv=clamp(dot(n,-rd),0.,1.);float fr=.0204+.9796*pow(1.-nv,5.);vec3 refr=refract(rd,n,1./1.333);float ca=axeCaustic(p+refr.xz*.45);float contact=exp(-dot(p,p)*1.55);float patches=.38+.62*axeNoise(p*1.25);float crest=clamp(w.x*9.+.5,0.,1.);vec3 base=mix(vec3(.002,.025,.032),vec3(.008,.075,.086),patches)*(.62+.5*crest)+vec3(.35,.58,.51)*ca*patches*.82;base*=1.-.33*contact;vec3 reflection=axeSky(reflect(rd,n));float glint=pow(max(0.,dot(reflect(rd,n),normalize(vec3(-.48,.61,.63)))),80.);vec3 col=mix(base,reflection,fr)+vec3(.85,.61,.40)*glint;return mix(col,axeSky(vec3(rd.x,0.,rd.z)),1.-exp(-travel*.014));}
+vec3 axeUnder(vec3 ro,vec3 rd,float t){float up=max(0.,rd.y);vec3 deep=mix(vec3(.002,.025,.052),vec3(.025,.235,.27),pow(up,.7));float travel=t>0.?t:9.;vec3 pt=ro+rd*6.;float rays=pow(.5+.5*sin(pt.x*4.9+pt.z*.8+sin(pt.z*.78+tm*.3)),7.);deep+=vec3(.037,.17,.16)*rays*smoothstep(-.20,.85,rd.y);if(t>0.){vec3 surfaceP=ro+rd*t;vec3 w=axeWaves(surfaceP.xz);vec3 n=normalize(vec3(-w.y,1.,-w.z));vec3 tr=refract(rd,-n,1.333);float tir=1.-step(.0001,dot(tr,tr));float fr=.0204+.9796*pow(1.-clamp(dot(rd,n),0.,1.),5.);vec3 through=axeSky(normalize(tr+vec3(.00001,0.,0.)));vec3 reflected=vec3(.008,.12,.15)+vec3(.03,.15,.14)*axeCaustic(surfaceP.xz);vec3 water=mix(through,reflected,max(tir,fr));float visibility=exp(-t*.15)*smoothstep(.025,.15,rd.y);deep=mix(deep,axeVolume(water,t),.85*visibility);}
+// Sparse suspended points, faded at distance. Screen-space samples anchored to a ray plane.
+vec2 grid=rd.xy*vec2(52.,46.)+vec2(0.,tm*.14);vec2 cell=floor(grid);vec2 f=fract(grid)-vec2(axeHash(cell),axeHash(cell+17.));float size=.020+.025*axeHash(cell+31.);float mote=(1.-smoothstep(size,size+.025,length(f)))*step(.82,axeHash(cell+5.));deep+=vec3(.14,.22,.20)*mote*.55;return deep;}
+vec3 axeEnvironment(vec3 ro,vec3 rd){float signedY=ro.y-axeLevel(ro.xz);float t=axeIntersect(ro,rd);vec3 top=axeSky(rd);if(rd.y<0.){vec3 horizonCol=axeSky(vec3(rd.x,0.,rd.z));top=t>=0.?mix(horizonCol,axeSurface((ro+rd*t).xz,rd,t),smoothstep(.025,.14,-rd.y)):horizonCol;}if(signedY>=.024)return top;vec3 under=axeUnder(ro,rd,(rd.y>0.&&t>=0.)?t:-1.);if(signedY<=-.024)return under;return mix(under,top,smoothstep(-.024,.024,signedY));}
+// Segment optical length below the same local surface used by the background.
+float axeWetPath(vec3 a,vec3 b){float da=a.y-axeLevel(a.xz),db=b.y-axeLevel(b.xz);float fraction=0.;if(da<0.&&db<0.)fraction=1.;else if(da*db<0.)fraction=clamp(-min(da,db)/max(abs(da-db),.00001),0.,1.);return length(b-a)*fraction;}
+vec3 axeGrade(vec3 c){c=max(c,vec3(0.));c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}
+`;
