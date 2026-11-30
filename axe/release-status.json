@@ -9,11 +9,11 @@
     },
     "referenceVisualReview": {
       "approved": false,
-      "evidence": "Inspected all available corrected-lighting stills from 2ed85b4 run 46482259227 artifact 15407758364 including native Full HD finale. Bright above-water patch substantially reduced; shell and sea remain stylized, 8.4s bottle strongly refracted. Latest optical correction 0219c9d still run 46483259270 incomplete at review. Original reference unavailable. No artistic lock."
+      "evidence": "Optical correction 0219c9d render 46483259270 completed, artifact 15409792607. Internal review workflow 46489545065 decoded and inspected all 23 images. 8.4s bottle visibly clearer but bright stretched cap reflection persists at 8.5–8.7s; shell and ocean still stylized. Diagnostic motion authorized to quantify continuity, not artistic lock. Original reference unavailable."
     },
     "fullMotionReview": {
       "approved": false,
-      "evidence": "dev.35 complete motion decoded 280/280 frames but peak adjacent-frame grayscale difference .269 at 8.417s. Corrected optical samples pending. Full HD master not authorized."
+      "evidence": "One low-resolution dual-orientation diagnostic draft authorized from unchanged frozen runtime/art after inspection of corrected stills. Full motion, decoded audit and browser evidence required; no Full HD authorization."
     },
     "approvedAssets": {
       "approved": false,

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "request": "final-motion-qualification",
+  "quality": "draft",
+  "runtimeCommit": "7018b7ae111e6df373de12c211b3bfdbd82acb09",
+  "opticalRenderCommit": "0219c9d70b8c6a24f35e09ec237cc49bd9ab4663",
+  "opticalRun": 46483259270,
+  "opticalArtifact": 15409792607,
+  "reviewRun": 46489545065,
+  "approved": false,
+  "reason": "Inspect persistent bright cap reflection at 8.5–8.7s and quantify waterline motion continuity. Internal diagnostic only; no commercial use or Full HD authorization."
+}

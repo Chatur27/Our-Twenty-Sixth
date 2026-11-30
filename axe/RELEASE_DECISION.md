@@ -22,3 +22,6 @@ Inspected all available lighting stills. Artifact 15407758364 archive SHA-256 e0
 5. Assess RC4 with detached exact-candidate review manifest. Stable v1.0.0 only after every gate is satisfied.
 
 No new engine feature, art change or motion run was initiated in this release-decision checkpoint. No intermediate preview delivered. The runtime source remains unchanged; this commit updates only decision documentation.
+
+## Final Motion Qualification
+Optical render 46483259270 completed, 23 stills verified and actually inspected through internal contact sheets from artifact 15409792607, review run 46489545065. Bottle reads clearly at 8.4s, but a bright elongated optical reflection around cap persists at 8.5–8.7s in both orientations. The 1920×1080 finale is cleanly framed with legible label, but materials and ocean remain stylized. Authorized one internal low-resolution diagnostic motion draft, not artistic acceptance, to evaluate the reflection in motion and measure continuity. Push trigger limited to exact explicit QA request file, uses draft default; Full HD remains manual and withheld. Motion review sheets generated internally, no public preview. Runtime and artistic source unchanged.

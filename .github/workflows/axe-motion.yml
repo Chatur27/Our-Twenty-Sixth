@@ -1,5 +1,8 @@
 name: AXE internal motion production
 on:
+  push:
+    branches: [axe-engine]
+    paths: ['axe/qa/final-motion-request.json']
   workflow_dispatch:
     inputs:
       quality:
@@ -145,10 +148,40 @@ jobs:
         with:
           name: axe-internal-motion-${{ inputs.quality || 'draft' }}
           path: /tmp/axe-actual-films
-      - run: pip install playwright
+      - run: pip install playwright pillow
       - run: ffmpeg -version || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
       - name: Audit assembled film continuity
         run: python axe/scripts/audit-film.py /tmp/axe-actual-films --report /tmp/axe-film-audit.json
+      - name: Prepare internal motion review sheets
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          import subprocess,base64,io,json
+          root=Path('/tmp/axe-actual-films')
+          m=json.loads((root/'film-evidence.json').read_text())
+          for item in m['films']:
+              orient=Path(item['file']).stem
+              fps=item['fps'];count=item['frames']
+              w,h=(288,162) if orient=='landscape' else (162,288)
+              raw=subprocess.check_output(['ffmpeg','-v','error','-xerror','-i',str(root/item['file']),'-vf',f'scale={w}:{h},format=rgb24','-f','rawvideo','-pix_fmt','rgb24','-'])
+              assert len(raw)==count*w*h*3
+              for phase,indices in [('sequence',sorted(set(min(count-1,round(t*fps)) for t in [0,1,2.2,3,4.8,5.35,5.85,6.55,7.15,7.82,8.2,8.4,8.5,8.6,8.7,9.3,10.3,11.6]))),('crossing',list(range(round(8*fps),round(9*fps)+1)))]:
+                  cols=4 if orient=='landscape' else 6
+                  sheet=Image.new('RGB',(cols*w,((len(indices)+cols-1)//cols)*(h+20)),(24,24,24))
+                  draw=ImageDraw.Draw(sheet)
+                  for i,k in enumerate(indices):
+                      frame=Image.frombytes('RGB',(w,h),raw[k*w*h*3:(k+1)*w*h*3])
+                      x=i%cols*w;y=i//cols*(h+20)
+                      sheet.paste(frame,(x,y));draw.text((x+5,y+h+3),f'{k} / {k/fps:.3f}s',fill='white')
+                  out=io.BytesIO();sheet.save(out,'JPEG',quality=76,optimize=True)
+                  data=base64.b64encode(out.getvalue()).decode()
+                  label=orient+'-'+phase
+                  print('AXE_SHEET_BEGIN',label,len(data))
+                  for i in range(0,len(data),3000):print('AXE_SHEET_CHUNK',label,i//3000,data[i:i+3000])
+                  print('AXE_SHEET_END',label)
+          PY
       - run: playwright install --with-deps chromium
       - name: Actual rendered film integration (temporary test site only)
         env:
