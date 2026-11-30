@@ -5,11 +5,11 @@
   "gates": {
     "automatedRegression": {
       "approved": false,
-      "evidence": "Complete dev.25 correction run 46472870275 passed unit tests, reproducible build, WebGL, actual browser media and film assembly; new always-present choreography needs fresh CI."
+      "evidence": "1a9711a unit tests and reproducible build passed; WebGL browser check failed at initial GPU error. RGB capture correction and per-quality/per-stage error diagnostics pending new CI."
     },
     "referenceVisualReview": {
       "approved": false,
-      "evidence": "First draft rejected: abrupt visibility switch, cropped finale and stylized visuals. New centered camera and physically present bottle require fresh rendered inspection."
+      "evidence": "Actual revised draft samples from 1a9711a show natural shell concealment and uncropped final bottle. Shell still too uniform, water highlights synthetic, underwater setting flat. Not approved."
     },
     "fullMotionReview": {
       "approved": false,

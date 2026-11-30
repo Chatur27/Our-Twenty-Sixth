@@ -10,12 +10,20 @@ with sync_playwright() as p:
  if custom:opts['executable_path']=custom
  b=p.chromium.launch(**opts)
  for w,h in [(1440,900),(390,844),(360,800),(844,390)]:
-  page=b.new_page(viewport={'width':w,'height':h});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(html,wait_until='load');expect(page.locator('#title')).to_have_text('An ocean of stillness.');gpu=not page.locator('#fallback').is_visible();assert gpu or not require_gpu,page.locator('#fallback').get_attribute('data-reason');expect(page.locator('#info')).to_be_hidden();
+  page=b.new_page(viewport={'width':w,'height':h});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));gpu_messages=[];page.on('console',lambda m:gpu_messages.append(m.text) if 'WebGL' in m.text or 'GL_' in m.text else None);page.set_content(html,wait_until='load');expect(page.locator('#title')).to_have_text('An ocean of stillness.');gpu=not page.locator('#fallback').is_visible();assert gpu or not require_gpu,page.locator('#fallback').get_attribute('data-reason');expect(page.locator('#info')).to_be_hidden();
   # Graphics and project settings are intentionally inside a dialog.
   page.locator('#settings').click();expect(page.locator('#settings-dialog')).to_be_visible();page.locator('#quality').select_option('performance');page.locator('#close-settings').click();expect(page.locator('#settings-dialog')).to_be_hidden()
   if gpu:
    page.wait_for_function("document.querySelector('#scene').dataset.resolution?.includes('×')",timeout=15000)
-   assert page.evaluate("()=>{const gl=document.querySelector('#scene').getContext('webgl');return !!gl&&!gl.isContextLost()&&gl.getError()===0}")
+   def assert_clean_gl(stage):
+    info=page.evaluate("()=>{const gl=document.querySelector('#scene').getContext('webgl');if(!gl)return {missing:true};const codes=[];for(let i=0;i<16;i++){let code=gl.getError();if(!code)break;codes.push(code)}return {lost:gl.isContextLost(),codes,alpha:gl.getParameter(gl.ALPHA_BITS),width:gl.drawingBufferWidth,height:gl.drawingBufferHeight}}")
+    assert not info.get('missing') and not info.get('lost') and not info['codes'],{'stage':stage,'viewport':[w,h],'gl':info,'console':gpu_messages[-12:]}
+   assert_clean_gl('initial / smooth')
+   for quality in ['auto','detail','fullhd','performance']:
+    page.locator('#settings').click();page.locator('#quality').select_option(quality);page.locator('#close-settings').click()
+    for progress in ['0','200','600','1000']:
+     page.locator('#progress').fill(progress);page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");assert_clean_gl(quality+' '+progress)
+   page.locator('#restart').click()
   page.locator('#shop-nav').click();expect(page.locator('#info')).to_be_visible();expect(page.locator('#progress')).to_have_value('1000');expect(page.locator('#price')).to_have_text('€145');page.locator('#sizes button').nth(1).click();expect(page.locator('#price')).to_have_text('€215');page.locator('#add-bag').click();expect(page.locator('#bag-dialog')).to_be_visible();expect(page.locator('#bag-total')).to_have_text('€215');page.locator('#bag-items button').click();expect(page.locator('#bag-total')).to_have_text('€0');page.locator('#close-bag').click();expect(page.locator('#bag-dialog')).to_be_hidden();
   # Controls must remain in viewport, including narrow phones. Panel may internally scroll.
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');assert page.locator('#info').evaluate('(e)=>{let r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+.5&&r.top>=0&&r.bottom<=innerHeight+.5}');
