@@ -27,24 +27,24 @@ function cinematicSource(media,width,height){const m=validateCinematicMedia(medi
 function cinematicTime(progress,duration){return Math.max(0,Math.min(Math.max(0,duration-.015),Math.max(0,Math.min(1,progress))*duration));}
 class CinematicMedia {
  constructor(video,{onVisible=()=>{},onError=()=>{},onRefresh=()=>{}}={}){
-  this.video=video;this.onVisible=onVisible;this.onError=onError;this.onRefresh=onRefresh;this.source=null;this.latest=null;this.failed=new Set();this.visible=false;this.disposed=false;this.playPending=false;this.requested=null;
+  this.video=video;this.onVisible=onVisible;this.onError=onError;this.onRefresh=onRefresh;this.source=null;this.latest=null;this.failed=new Set();this.visible=false;this.disposed=false;this.playPending=false;this.requested=null;this.generation=0;
   video.muted=true;video.playsInline=true;video.preload='auto';video.loop=false;
   this.handlers={loadedmetadata:()=>this.refresh(),loadeddata:()=>this.refresh(),seeked:()=>{this.requested=null;this.refresh()},playing:()=>this.refresh(),waiting:()=>{this.show(false);this.onRefresh()},error:()=>this.fail()};for(const [event,fn] of Object.entries(this.handlers))video.addEventListener(event,fn);
  }
  show(v){if(this.visible!==v){this.visible=v;this.video.hidden=!v;this.onVisible(v)}}
  stop(){this.video.pause();this.show(false)}
  fail(){if(this.source)this.failed.add(this.source);this.stop();this.onError(this.source);this.onRefresh()}
- select(source){if(source===this.source)return;this.stop();this.source=source;this.requested=null;this.video.removeAttribute('src');if(source&&!this.failed.has(source))this.video.src=source;this.video.load()}
+ select(source){if(source===this.source)return;this.stop();this.source=source;this.requested=null;this.generation++;this.playPending=false;this.video.removeAttribute('src');if(source&&!this.failed.has(source))this.video.src=source;this.video.load()}
  render(s,project,width,height,enabled){if(this.disposed)return false;const source=enabled?cinematicSource(project.media,width,height):null;this.latest={s,source,project};this.select(source);return this.refresh()}
  refresh(){if(this.disposed||!this.latest)return false;const {s,source,project}=this.latest;const v=this.video;if(!source||source!==this.source||this.failed.has(source)||v.readyState<2||!Number.isFinite(v.duration)||v.duration<=0){this.stop();return false}
   // Reject media with a mismatched duration instead of stretching an incompatible edit.
   if(Math.abs(v.duration-project.media.duration)>.20){this.fail();return false}
   const target=cinematicTime(s.progress,v.duration);const delta=Math.abs(v.currentTime-target);const playing=s.playing&&!s.reducedMotion;
   if(!playing){v.pause();if(delta>.045&&!v.seeking&&(this.requested===null||Math.abs(this.requested-target)>.015)){this.requested=target;v.currentTime=target;this.show(false);this.onRefresh();return false}}
-  else{if(delta>.20&&!v.seeking){this.requested=target;v.currentTime=target}if(v.paused&&!v.seeking&&!this.playPending){this.playPending=true;const sourceAtPlay=this.source;Promise.resolve(v.play()).catch(()=>{if(!this.disposed&&this.source===sourceAtPlay)this.fail()}).finally(()=>{this.playPending=false;if(this.disposed||!this.latest?.s.playing||this.source!==sourceAtPlay)v.pause()})}}
+  else{if(delta>.20&&!v.seeking){this.requested=target;v.currentTime=target}if(v.paused&&!v.seeking&&!this.playPending){this.playPending=true;const generation=this.generation;Promise.resolve(v.play()).catch(()=>{if(!this.disposed&&this.generation===generation)this.fail()}).finally(()=>{if(this.disposed||this.generation!==generation)return;this.playPending=false;if(!this.latest?.s.playing||this.latest.s.reducedMotion)v.pause()})}}
   const ready=!v.seeking&&v.readyState>=2&&delta<=(playing?.24:.055);this.show(ready);if(!ready)this.onRefresh();return ready;
  }
- dispose(){if(this.disposed)return;this.disposed=true;this.stop();for(const [event,fn] of Object.entries(this.handlers))this.video.removeEventListener(event,fn);this.video.removeAttribute('src');this.video.load();this.latest=null;}
+ dispose(){if(this.disposed)return;this.disposed=true;this.generation++;this.playPending=false;this.stop();for(const [event,fn] of Object.entries(this.handlers))this.video.removeEventListener(event,fn);this.video.removeAttribute('src');this.video.load();this.latest=null;}
 }
 
 // Asset contract for the existing six-role shell choreography. Not a universal glTF renderer.
@@ -106,6 +106,46 @@ class Engine {
   setReducedMotion(v){if(this.disposed)return;this.state.reducedMotion=!!v;if(v)this.stop(false);this.emit();}
   resize(){if(!this.disposed){this.renderer.resize?.();this.emit();}}
   dispose(){if(this.disposed)return;this.stop(false);this.listeners.clear();this.renderer.dispose?.();this.disposed=true;}
+}
+
+// Bounded, local-only performance telemetry. No collection, upload or user identifiers.
+const AXE_PERF_LIMIT=1200;
+function axePerfPercentile(sorted,p){return sorted.length?sorted[Math.max(0,Math.ceil(sorted.length*p)-1)]:null}
+const axePerfRound=n=>n==null?null:Math.round(n*100)/100;
+function summarizeFrameTimes(samples){
+ const s=samples.filter(x=>Number.isFinite(x)&&x>0).sort((a,b)=>a-b);
+ return {samples:s.length,p50Ms:axePerfRound(axePerfPercentile(s,.5)),p95Ms:axePerfRound(axePerfPercentile(s,.95)),p99Ms:axePerfRound(axePerfPercentile(s,.99)),meanFps:s.length?axePerfRound(1000*s.length/s.reduce((a,b)=>a+b,0)):null,over33ms:s.filter(x=>x>1000/30).length,over50ms:s.filter(x=>x>50).length};
+}
+class PerformanceMonitor{
+ constructor(clock=()=>performance.now()){this.clock=clock;this.reset()}
+ reset(){this.active=false;this.last=null;this.mode=null;this.buckets=Object.create(null);this.started=this.clock()}
+ begin(mode,playing){const t=this.clock();if(!playing){this.last=null;this.mode=null;return null}const k=String(mode);const b=this.buckets[k]??={intervals:[],submissions:[]};if(this.last!==null&&this.mode===k){const dt=t-this.last;if(dt>0){b.intervals.push(dt);if(b.intervals.length>AXE_PERF_LIMIT)b.intervals.shift()}}this.last=t;this.mode=k;return {t,k}}
+ end(token){if(!token)return;const dt=this.clock()-token.t;if(!Number.isFinite(dt)||dt<=0)return;const b=this.buckets[token.k];if(!b)return;b.submissions.push(dt);if(b.submissions.length>AXE_PERF_LIMIT)b.submissions.shift()}
+ report(video){let playback=null;try{const q=video?.getVideoPlaybackQuality?.();if(q)playback={totalFrames:q.totalVideoFrames,droppedFrames:q.droppedVideoFrames,dropRate:q.totalVideoFrames?axePerfRound(q.droppedVideoFrames/q.totalVideoFrames*100):null}}catch{}return {schema:1,elapsedMs:axePerfRound(this.clock()-this.started),modes:Object.fromEntries(Object.entries(this.buckets).map(([k,b])=>[k,{cadence:summarizeFrameTimes(b.intervals),cpuSubmission:summarizeFrameTimes(b.submissions)}])),video:playback,limitations:'Cadence is browser callback timing, not measured GPU duration. Video counters are cumulative for current media. Physical-device claims require recorded device details.'}}
+}
+
+
+
+// A family supplies validation, renderer and view lifecycle; core does not assume product geometry.
+class ExperienceRegistry {
+ constructor(){this.families=new Map();this.projects=new Map()}
+ registerFamily(key,{validate=()=>{},createRenderer}={}){
+  if(typeof key!=='string'||!/^[a-z][a-z0-9-]{0,39}$/.test(key)||this.families.has(key)||typeof validate!=='function'||typeof createRenderer!=='function')throw Error('Invalid or duplicate experience family');
+  this.families.set(key,{validate,createRenderer});return this;
+ }
+ register(family,project){
+  const adapter=this.families.get(family);if(!adapter)throw Error('Unknown experience family');
+  const copy=structuredClone(project);validateProject(copy);adapter.validate(copy);
+  if(this.projects.has(copy.id))throw Error('Duplicate project identity');
+  this.projects.set(copy.id,{family,project:copy});return this;
+ }
+ get(id){const item=this.projects.get(id);if(!item)throw Error('Unknown experience project');return {family:item.family,project:structuredClone(item.project)}}
+ create(id,context,options){
+  const {family,project}=this.get(id);const renderer=this.families.get(family).createRenderer(context,structuredClone(project));
+  if(!renderer||typeof renderer.render!=='function')throw Error('Invalid experience renderer');
+  try{return new Engine(project,renderer,options)}catch(e){renderer.dispose?.();throw e}
+ }
+ list(){return [...this.projects].map(([id,{family,project}])=>({id,family,brand:project.brand}))}
 }
 
 function variants(p){if(!Array.isArray(p.variants)||!p.variants.length||p.variants.some(v=>!v.id||!v.label||!Number.isSafeInteger(v.cents)||v.cents<=0)||new Set(p.variants.map(v=>v.id)).size!==p.variants.length)throw Error('Invalid product variants');return p.variants}
@@ -367,14 +407,17 @@ const ember = {...structuredClone(ocean),id:'ember-lab',brand:'EMBER',tint:[1,.6
 
 
 
-const $=id=>document.getElementById(id),motion=matchMedia('(prefers-reduced-motion: reduce)'),projects=createProjectRegistry({ocean,ember});let renderer=null,engine=null,expectedY=null,saved=false,variantId=null,cinematic=null,lastVisual=null;const bag=new ConceptBag();
+
+const $=id=>document.getElementById(id),motion=matchMedia('(prefers-reduced-motion: reduce)'),projects=createProjectRegistry({ocean,ember});let renderer=null,engine=null,expectedY=null,saved=false,variantId=null,cinematic=null,lastVisual=null;const axeExperiences=new ExperienceRegistry().registerFamily('storefront',{validate:validateStorefrontProject,createRenderer:()=>({render(s,p){renderVisual(s,p)}})});for(const project of Object.values(projects))axeExperiences.register('storefront',project);const bag=new ConceptBag();const axePerformance=new PerformanceMonitor();
+// Explicit on-device QA only. Does not send or persist data.
+Object.defineProperty(window,'__axeDiagnostics',{value:Object.freeze({reset:()=>axePerformance.reset(),report:()=>({project:engine?.project.id,viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,quality:$('quality').value,presentation:$('presentation').value,webgl:!!renderer,...axePerformance.report($('cinematic-film'))})}),configurable:false});
 function initRenderer(){try{renderer=new MeshRenderer($('scene'),{mode:$('quality').value});$('fallback').hidden=true;$('status').textContent='3D experience ready';}catch(e){renderer=null;$('fallback').hidden=false;$('fallback').dataset.reason=e.message;$('status').textContent='WebGL unavailable · manual story';}}
 function syncFallback(){const film=cinematic?.visible===true;$('scene').style.visibility=film?'hidden':'visible';$('fallback').hidden=film||!!renderer;}
 function renderLive(){if(lastVisual&&!cinematic?.visible)renderer?.render(lastVisual.s,lastVisual.p);syncFallback();}
-function renderVisual(s,p){lastVisual={s,p};const pref=$('presentation').value,enabled=pref==='film'||(pref==='auto'&&($('quality').value==='auto'||$('quality').value==='performance'))||!renderer;const used=cinematic?.render(s,p,$('stage').clientWidth,$('stage').clientHeight,enabled);if(!used)renderLive();else syncFallback();}
+function renderVisual(s,p){const token=axePerformance.begin(cinematic?.visible?'film':renderer?'live':'fallback',s.playing&&!document.hidden);try{lastVisual={s,p};const pref=$('presentation').value,enabled=pref==='film'||(pref==='auto'&&($('quality').value==='auto'||$('quality').value==='performance'))||!renderer;const used=cinematic?.render(s,p,$('stage').clientWidth,$('stage').clientHeight,enabled);if(!used)renderLive();else syncFallback();}finally{axePerformance.end(token)}}
 function syncScroll(p){const target=Math.round(p*Math.max(0,document.documentElement.scrollHeight-innerHeight));if(Math.abs(scrollY-target)<2)return;expectedY=target;window.scrollTo(0,target);}
 let lastPaintKey='';function paint(s){const p=engine.project,c=p.chapters[s.chapter];const key=p.id+':'+s.chapter;if(lastPaintKey!==key){lastPaintKey=key;$('brand').textContent=p.brand;$('chapter').textContent=String(s.chapter+1).padStart(2,'0')+' / '+String(p.chapters.length).padStart(2,'0');$('title').textContent=c.title;$('description').textContent=c.description;$('product').textContent=p.product.name;$('details').textContent=p.product.description;}$('progress').value=Math.round(s.progress*1000);$('percent').value=Math.round(s.progress*100)+'%';$('play').textContent=s.playing?'Ⅱ Pause':'▶ Play';$('play').disabled=s.reducedMotion;$('prev').disabled=s.chapter===0;$('next').disabled=s.chapter===p.chapters.length-1;const finale=s.tracks.product>=.5;$('info').hidden=!finale;$('stage').dataset.finale=String(finale);for(const [id,active] of [['object-nav',!finale&&s.chapter<2],['composition-nav',!finale&&s.chapter>=2],['shop-nav',finale]]){if(active)$(id).setAttribute('aria-current','step');else $(id).removeAttribute('aria-current')}if(s.playing||s.progress===1)syncScroll(s.progress);}
-function mount(key){if(!Object.hasOwn(projects,key))return;validateStorefrontProject(projects[key]);engine?.dispose();saved=false;$('save').textContent='♡ Save fragrance';$('save').setAttribute('aria-pressed','false');engine=new Engine(projects[key],{render(s,p){renderVisual(s,p)}},{reducedMotion:motion.matches});document.documentElement.style.setProperty('--accent',engine.project.theme.accent);document.documentElement.style.setProperty('--ink',engine.project.theme.text);document.title=engine.project.brand+' — A fragrance experience';renderProduct();$('presentation').querySelector('option[value="film"]').disabled=!engine.project.media;if(!engine.project.media&&$('presentation').value==='film')$('presentation').value='auto';engine.subscribe(paint);syncScroll(0);}
+function mount(key){if(!Object.hasOwn(projects,key))return;axePerformance.reset();validateStorefrontProject(projects[key]);engine?.dispose();saved=false;$('save').textContent='♡ Save fragrance';$('save').setAttribute('aria-pressed','false');engine=axeExperiences.create(projects[key].id,null,{reducedMotion:motion.matches});document.documentElement.style.setProperty('--accent',engine.project.theme.accent);document.documentElement.style.setProperty('--ink',engine.project.theme.text);document.title=engine.project.brand+' — A fragrance experience';renderProduct();$('presentation').querySelector('option[value="film"]').disabled=!engine.project.media;if(!engine.project.media&&$('presentation').value==='film')$('presentation').value='auto';engine.subscribe(paint);syncScroll(0);}
 function manual(fn){fn();syncScroll(engine.state.progress);}
 function renderSelection(){const v=variants(engine.project.product).find(v=>v.id===variantId);$('price').textContent=money(v.cents);$('button-price').textContent=money(v.cents);for(const b of $('sizes').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.variant===variantId))}
 function renderProduct(){const p=engine.project.product;const vs=variants(p);variantId=vs[0].id;$('notes').replaceChildren(...p.notes.map(n=>{const e=document.createElement('span');e.textContent=n;return e}));$('sizes').replaceChildren(...vs.map(v=>{const e=document.createElement('button');e.type='button';e.textContent=v.label;e.dataset.variant=v.id;e.onclick=()=>{variantId=v.id;renderSelection()};return e}));renderSelection()}

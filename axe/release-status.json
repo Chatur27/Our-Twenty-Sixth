@@ -1,29 +1,31 @@
 {
+  "schema": 2,
   "releaseApproved": false,
+  "candidateCommit": null,
   "gates": {
     "automatedRegression": {
-      "approved": true,
-      "evidence": "GitHub run 46467781808: 50 unit tests, reproducible build, mandatory WebGL and video integration; applies to 8b568fa, later changes require fresh CI."
+      "approved": false,
+      "evidence": "dev.17 completed still render run 46468962669; intermediate regression checkpoints 46471402973 and 46471265958 green; final integrated build requires fresh CI."
     },
     "referenceVisualReview": {
       "approved": false,
-      "evidence": "Offline denoised stills reviewed; still below reference."
+      "evidence": "dev.17 artifact visually inspected and rejected: studio reflections, flat shell, weak ocean atmosphere. New art pass awaiting renders."
     },
     "fullMotionReview": {
       "approved": false,
-      "evidence": "No approved full-length cinematic footage."
+      "evidence": "Draft motion run 46471459333 queued; no approved full-length film."
     },
     "approvedAssets": {
       "approved": false,
-      "evidence": "Editable original procedural assets; not professionally signed off."
+      "evidence": "Procedural geometry and original material nodes; no artist/reference sign-off."
     },
     "targetDevicePerformance": {
       "approved": false,
-      "evidence": "Physical smartphone/GPU benchmark not run."
+      "evidence": "Local diagnostics implemented; no physical device measurements."
     },
     "commercialDeployment": {
       "approved": false,
-      "evidence": "Internal branch; no real checkout or stable launch."
+      "evidence": "Internal branch only, no stable deployment."
     }
   }
 }

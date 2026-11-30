@@ -1,6 +1,6 @@
 {
   "name": "aurex-experience-engine",
-  "version": "1.0.0-dev.17",
+  "version": "1.0.0-dev.25",
   "private": true,
   "type": "module",
   "scripts": {
