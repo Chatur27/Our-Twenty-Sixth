@@ -67,6 +67,12 @@ for v in lid.data.vertices:v.co-=lid_origin
 lid.location=lid_origin
 # A physical undulating water surface; materials use transmission, not a screen-space substitute.
 water,b=material('Ocean dielectric',(.67,.88,.89),.22,0,1.,1.333);microdetail(water,b,29,.15,.009)
+# Camera-only optical transition near the waterline. Reflection/transmission rays retain the dielectric.
+wn=water.node_tree.nodes;wl=water.node_tree.links;surface_out=wn.get('Material Output').inputs['Surface'];original=surface_out.links[0].from_socket
+clear=wn.new('ShaderNodeBsdfTransparent');clear.inputs['Color'].default_value=(.93,.98,.99,1)
+camera_path=wn.new('ShaderNodeLightPath');lens_factor=wn.new('ShaderNodeValue');lens_factor.name='Waterline optical transmission';lens_factor.outputs[0].default_value=0
+camera_factor=wn.new('ShaderNodeMath');camera_factor.operation='MULTIPLY';wl.new(camera_path.outputs['Is Camera Ray'],camera_factor.inputs[0]);wl.new(lens_factor.outputs[0],camera_factor.inputs[1])
+lens_mix=wn.new('ShaderNodeMixShader');wl.new(camera_factor.outputs[0],lens_mix.inputs[0]);wl.new(original,lens_mix.inputs[1]);wl.new(clear.outputs[0],lens_mix.inputs[2]);wl.new(lens_mix.outputs[0],surface_out)
 N=180;span=24.;vs=[];fs=[]
 for j in range(N+1):
  for i in range(N+1):vs.append((span*(i/N-.5),span*(j/N-.5),-.18))
@@ -147,6 +153,8 @@ def set_pose(t):
  else:raise ValueError('Production optics require 16:9 or 9:16 output')
  cam.location=xyz(shot['camera']);cam.rotation_euler=(Vector(xyz(shot['target']))-cam.location).to_track_quat('-Z','Y').to_euler()
  cam.data.lens=24*shot['focal'];cam.data.shift_x=shot['shift'][0];cam.data.shift_y=shot['shift'][1]
+ # Smooth camera-facing transmission through the meniscus, keeping the physical world stationary.
+ distance=abs(shot['camera'][1]+.18);lens_factor.outputs[0].default_value=.94*(1-smooth(.065,.40,distance))*(smooth(7.9,8.12,t)*(1-smooth(8.75,9.05,t)))
  # Independent Blender projection assertion; no silent lens adjustment.
  if t>=9.6 and pose['visible']:
   bpy.context.view_layer.update()

@@ -44,7 +44,7 @@ export function renderSize(cssW,cssH,dpr,mode,moving,movingCap){
 }
 export class Renderer {
  constructor(canvas,{mode='auto',mesh=false,fragmentSource=fragment,request=cb=>requestAnimationFrame(cb),cancel=id=>cancelAnimationFrame(id)}={}){
-  this.canvas=canvas;this.mode=mode;this.request=request;this.cancel=cancel;this.frame=null;this.settle=null;this.latest=null;this.lastDraw=0;this.lastInput=0;this.lastProgress=null;this.movingCap=660;this.slow=0;this.fast=0;this.disposed=false;this.forceSharp=false;this.revision=0;this.drawnRevision=-1;
+  this.canvas=canvas;this.mode=mode;this.request=request;this.cancel=cancel;this.frame=null;this.settle=null;this.latest=null;this.lastDraw=0;this.lastInput=0;this.lastProgress=null;this.movingCap=660;this.slow=0;this.fast=0;this.disposed=false;this.suspended=false;this.forceSharp=false;this.revision=0;this.drawnRevision=-1;
   const gl=this.gl=canvas.getContext('webgl',{alpha:false,antialias:mesh,preserveDrawingBuffer:false,powerPreference:'high-performance',depth:mesh,stencil:false});if(!gl)throw Error('WebGL unavailable');
   const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const message=gl.getShaderInfoLog(s);gl.deleteShader(s);throw Error(message)}return s};
   const vs=shader(gl.VERTEX_SHADER,vertex),fs=shader(gl.FRAGMENT_SHADER,fragmentSource);this.program=gl.createProgram();gl.attachShader(this.program,vs);gl.attachShader(this.program,fs);gl.linkProgram(this.program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.program));gl.useProgram(this.program);
@@ -52,9 +52,10 @@ export class Renderer {
  }
  setQuality(mode){if(!['auto','performance','detail','fullhd'].includes(mode))return;this.mode=mode;this.forceSharp=true;this.revision++;this.queue();}
  render(s,p){if(this.disposed)return;const now=performance.now(),changed=this.lastProgress!==s.progress||this.latest?.p.id!==p.id;this.moving=s.playing||(changed&&now-this.lastInput<130);if(changed)this.lastInput=now;this.lastProgress=s.progress;this.latest={s,p};this.revision++;this.forceSharp=false;clearTimeout(this.settle);if(!s.playing&&this.moving)this.settle=setTimeout(()=>{this.moving=false;this.forceSharp=true;this.revision++;this.queue()},180);this.queue();}
- queue(){if(this.frame!==null||this.disposed||!this.latest)return;this.frame=this.request(now=>{this.frame=null;this.draw(now)});}
+ setSuspended(v){v=!!v;if(this.suspended===v)return;this.suspended=v;if(v){if(this.frame!==null)this.cancel(this.frame);this.frame=null;clearTimeout(this.settle);if(this.query&&this.timer){this.timer.deleteQueryEXT(this.query);this.query=null}}else{this.lastDraw=0;this.forceSharp=true;this.revision++;}}
+ queue(){if(this.frame!==null||this.disposed||this.suspended||!this.latest)return;this.frame=this.request(now=>{this.frame=null;this.draw(now)});}
  adapt(ms){if(!Number.isFinite(ms)||ms<0)return;if(ms>28){this.slow++;this.fast=0;if(this.slow>=3){this.movingCap=Math.max(360,Math.round(this.movingCap*.86));this.slow=0}}else if(ms<13){this.fast++;this.slow=0;if(this.fast>=12){this.movingCap=Math.min(840,this.movingCap+40);this.fast=0}}else{this.slow=0;this.fast=0}}
- draw(now){const g=this.gl,c=this.canvas;if(this.disposed||g.isContextLost()||!this.latest)return;const moving=this.moving&&!this.forceSharp;const ext=this.timer;
+ draw(now){const g=this.gl,c=this.canvas;if(this.disposed||this.suspended||g.isContextLost()||!this.latest)return;const moving=this.moving&&!this.forceSharp;const ext=this.timer;
   if(this.query&&ext){if(ext.getQueryObjectEXT(this.query,ext.QUERY_RESULT_AVAILABLE_EXT)){const ms=ext.getQueryObjectEXT(this.query,ext.QUERY_RESULT_EXT)/1e6;if(!g.getParameter(ext.GPU_DISJOINT_EXT)&&this.queryMoving)this.adapt(ms);ext.deleteQueryEXT(this.query);this.query=null;}else{this.queue();return;}}
   if(this.drawnRevision===this.revision&&!this.forceSharp)return;
   if(moving&&now-this.lastDraw<16){this.queue();return;}if(moving&&this.latest.s.playing&&!ext&&this.lastDraw&&now-this.lastDraw>40&&now-this.lastDraw<160)this.adapt(now-this.lastDraw);this.lastDraw=now;

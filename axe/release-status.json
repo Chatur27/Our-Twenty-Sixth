@@ -5,7 +5,7 @@
   "gates": {
     "automatedRegression": {
       "approved": false,
-      "evidence": "dev.35 46481134908 passed including shared optics and asset tests; latest dev.38 cross-browser and full-motion tests pending."
+      "evidence": "2ed85b4 final regression and cross-browser checks passed; latest runtime suspension and DOM update optimization pending tests."
     },
     "referenceVisualReview": {
       "approved": false,
@@ -13,7 +13,7 @@
     },
     "fullMotionReview": {
       "approved": false,
-      "evidence": "All 16 dev.33 shards recovered from superseded run 46479792094; local assembly and full decode 280/280 at 12fps, zero dark frames and zero near-static pairs at chosen thresholds; both orientations flagged abrupt water crossing near 8.42s. Full HD deliberately withheld."
+      "evidence": "dev.35 complete 0f7f16a two films downloaded, checksum matched, 280 frames decoded. Normalized grayscale adjacent-frame mean difference peaked at .269 at 8.417s in both orientations; bright water reflection rejected. Camera-only optical transmission change and dense crossing samples pending review."
     },
     "approvedAssets": {
       "approved": false,
