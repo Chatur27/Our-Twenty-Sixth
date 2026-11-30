@@ -27,3 +27,6 @@ Natural reveal correction: the first draft's complete landscape sequence was loc
 
 ## dev.26 — GPU and visual validation
 1a9711a latest CI unit/build passed but WebGL failed without detailed error code. The renderer requests an opaque default framebuffer; changed scene capture from RGBA to RGB and explicit target texture binding. Added unit coverage and actual browser error checks across 4 quality settings and 4 timeline positions; root cause hypothesis until fresh CI. Rendered samples of 1a9711a show closed shell hiding physical bottle, natural reveal, and no bottle clipping in finale; art still insufficient. Independent Blender download failed HTTP 403 while shared dependency run succeeded. No production approval.
+
+## dev.27 — shared camera and art pass
+Unified live mesh/background projection and exported Blender camera profiles; conservative finale framing now computed once in JS and independently checked in Blender. Added optical regression tests, nacre growth ridges, disk-shaped studio lights and textured seabed with procedural caustic approximation. Retried independent Blender dependencies and added more sampled poses in both orientations. Changes require new actual renderer evidence. No approved release.
