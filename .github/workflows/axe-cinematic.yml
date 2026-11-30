@@ -34,6 +34,8 @@ jobs:
           mkdir -p /tmp/cinematic
           blender -b -t 4 --python-exit-code 1 --python axe/scripts/render-cinematic.py -- --scene /tmp/cinematic.json --hdr /tmp/studio.hdr --out /tmp/cinematic/landscape --width 960 --height 540 --samples 32 --denoise --times 0,5,11.6
           blender -b -t 4 --python-exit-code 1 --python axe/scripts/render-cinematic.py -- --scene /tmp/cinematic.json --hdr /tmp/studio.hdr --out /tmp/cinematic/portrait --width 540 --height 960 --samples 32 --denoise --times 11.6
+          blender -b -t 4 --python-exit-code 1 --python axe/scripts/render-cinematic.py -- --scene /tmp/cinematic.json --hdr /tmp/studio.hdr --out /tmp/cinematic/fullhd --width 1920 --height 1080 --samples 24 --denoise --times 11.6
+          test -s /tmp/cinematic/fullhd/shot_11.6.png
           test -s /tmp/cinematic/landscape/shot_11.6.png
           test -s /tmp/cinematic/portrait/shot_11.6.png
           test -s /tmp/cinematic/landscape/cinematic.blend
