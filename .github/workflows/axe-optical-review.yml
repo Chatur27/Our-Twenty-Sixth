@@ -1,0 +1,56 @@
+name: AXE optical evidence review
+on:
+  push:
+    branches: [axe-engine]
+    paths: ['.github/workflows/axe-optical-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    if: github.ref == 'refs/heads/axe-engine'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46483259270
+          name: axe-internal-cinematic-qa
+          path: /tmp/optical
+      - run: pip install pillow
+      - name: Prepare internal optical review evidence
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          import base64,io,hashlib,json
+          root=Path('/tmp/optical')
+          for orient in ('landscape','portrait','fullhd'):
+              paths=sorted((root/orient).glob('shot_*.png'))
+              assert len(paths)=={'landscape':12,'portrait':10,'fullhd':1}[orient], (orient,paths)
+              print('AXE_MANIFEST',json.loads((root/orient/'render-manifest.json').read_text()))
+              for p in paths:
+                  with Image.open(p) as im:
+                      im.verify()
+                  print('AXE_FILE',orient,p.name,hashlib.sha256(p.read_bytes()).hexdigest())
+              cols=3 if orient=='landscape' else (5 if orient=='portrait' else 1)
+              tw,th={'landscape':320,'portrait':180,'fullhd':960}[orient],{'landscape':180,'portrait':320,'fullhd':540}[orient]
+              rows=(len(paths)+cols-1)//cols
+              sheet=Image.new('RGB',(cols*tw,rows*(th+22)),(24,24,24))
+              draw=ImageDraw.Draw(sheet)
+              for i,p in enumerate(paths):
+                  with Image.open(p) as im:
+                      im=im.convert('RGB');im.thumbnail((tw,th),Image.Resampling.LANCZOS)
+                      x=(i%cols)*tw;y=(i//cols)*(th+22)
+                      sheet.paste(im,(x,y));draw.text((x+5,y+th+4),p.stem,fill='white')
+              out=io.BytesIO();sheet.save(out,'JPEG',quality=80,optimize=True)
+              data=base64.b64encode(out.getvalue()).decode()
+              print('AXE_SHEET_BEGIN',orient,len(data))
+              for i in range(0,len(data),3000):print('AXE_SHEET_CHUNK',orient,i//3000,data[i:i+3000])
+              print('AXE_SHEET_END',orient)
+          PY
