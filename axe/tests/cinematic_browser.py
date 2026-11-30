@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory(prefix='axe-media-test-') as td:
    b=pw.chromium.launch(**opts);page=b.new_page(viewport={'width':960,'height':540});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto(f'http://127.0.0.1:{port}/index.html');expect(page.locator('#title')).not_to_be_empty();
    # Test-only temporary registry; never alter production project configuration.
    page.evaluate("(ext)=>{projects.ocean={...projects.ocean,id:'test-ocean-film',media:{schema:1,approved:true,duration:11.6,landscape:'media/wide.'+ext,portrait:'media/tall.'+ext}};axeExperiences.register('storefront',projects.ocean);mount('ocean')}",ext)
-   page.wait_for_function("!document.querySelector('#cinematic-film').hidden",timeout=20000);assert page.locator('#scene').evaluate("e=>e.style.visibility==='hidden'")
+   page.wait_for_function("!document.querySelector('#cinematic-film').hidden",timeout=20000);assert page.locator('#scene').evaluate("e=>e.style.visibility==='hidden'");assert page.evaluate("()=>!renderer||renderer.suspended===true")
    page.locator('#progress').fill('500');page.wait_for_function("()=>{let v=document.querySelector('#cinematic-film');return !v.hidden&&Math.abs(v.currentTime-v.duration*.5)<.08}",timeout=15000)
    page.locator('#restart').click();page.wait_for_function("()=>{let v=document.querySelector('#cinematic-film');return !v.hidden&&v.currentTime<.08}",timeout=15000)
    page.set_viewport_size({'width':390,'height':844});page.wait_for_function("(ext)=>{let v=document.querySelector('#cinematic-film');return !v.hidden&&v.currentSrc.endsWith('/tall.'+ext)}",arg=ext,timeout=15000)
@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory(prefix='axe-media-test-') as td:
      full_runs.append({'viewport':[w,h],'completed':True,'decodedDelta':diag['video']['totalFrames']-before['total'],'droppedDelta':max(0,diag['video']['droppedFrames']-before['dropped']),'diagnostics':diag})
     # Restore portrait for the subsequent missing-file fallback scenario.
 
-   page.locator('#settings').click();page.locator('#presentation').select_option('live');page.locator('#close-settings').click();expect(page.locator('#cinematic-film')).to_be_hidden();assert page.locator('#scene').evaluate("e=>e.style.visibility==='visible'")
+   page.locator('#settings').click();page.locator('#presentation').select_option('live');page.locator('#close-settings').click();expect(page.locator('#cinematic-film')).to_be_hidden();assert page.locator('#scene').evaluate("e=>e.style.visibility==='visible'");assert page.evaluate("()=>!renderer||renderer.suspended===false")
    page.locator('#settings').click();page.locator('#presentation').select_option('film');page.locator('#close-settings').click();page.wait_for_function("!document.querySelector('#cinematic-film').hidden",timeout=15000)
    page.evaluate("projects.ocean={...projects.ocean,id:'test-ocean-missing',media:{...projects.ocean.media,portrait:'media/missing.webm'}};axeExperiences.register('storefront',projects.ocean);mount('ocean')");page.wait_for_function("()=>document.querySelector('#status').textContent.includes('Cinematic media unavailable')",timeout=15000);expect(page.locator('#cinematic-film')).to_be_hidden();assert page.locator('#scene').evaluate("e=>e.style.visibility==='visible'");assert not errors,errors
    diag=page.evaluate("window.__axeDiagnostics.report()");assert diag['schema']==1 and diag['project']=='test-ocean-missing';assert 'limitations' in diag

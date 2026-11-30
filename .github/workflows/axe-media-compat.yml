@@ -2,7 +2,7 @@ name: AXE historical rendered media compatibility
 on:
   push:
     branches: [axe-engine]
-    paths: ['.github/workflows/axe-media-compat.yml']
+    paths: ['.github/workflows/axe-media-compat.yml','axe/main.js','axe/renderers/webgl.js','axe/core/cinematic-media.js']
   workflow_dispatch:
     inputs:
       render_run:
