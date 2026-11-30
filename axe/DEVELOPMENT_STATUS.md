@@ -33,3 +33,6 @@ Unified live mesh/background projection and exported Blender camera profiles; co
 
 ## Production Master dev.28–29
 Dev.27 all three workflows passed (46475319123, 46475319182, 46475319370). Downloaded and decoded both 140-frame drafts; landscape and portrait frames inspected, finale framing corrected but materials and seabed still stylized. Quantized seam-weld audit found 256 inconsistent shell edges and inward cap/hinge winding. Corrected canonical geometry and verified all nine solid roles/LOD (zero boundary, nonmanifold, inconsistent edges or degenerate triangles; positive volume). Added export gate and Blender seam weld, reduced synthetic water/caustic highlights, richer nacre, restrained particles. Art changes require fresh rendered review. No production media approval.
+
+## dev.31–32 internal media and playback
+Draft movie bytes are checksum-bound to the render workflow commit, then loaded into a temporary browser test registry (never production project config). Actual-film integration exercises decode, seek, replay, orientation, playback/pause, renderer preference, fallback and reports local cadence. Media contain prevents cropped video on noncanonical aspect ratios; may letterbox. Adaptive bounded playback-rate correction and seek hysteresis reduce excessive resync; verified only after new CI. Full HD remains withheld pending artistic review.

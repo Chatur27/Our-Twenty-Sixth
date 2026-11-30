@@ -5,23 +5,23 @@
   "gates": {
     "automatedRegression": {
       "approved": false,
-      "evidence": "1a9711a unit tests and reproducible build passed; WebGL browser check failed at initial GPU error. RGB capture correction and per-quality/per-stage error diagnostics pending new CI."
+      "evidence": "dev.27 regression 46475319123 passed; new topology and media changes require fresh CI."
     },
     "referenceVisualReview": {
       "approved": false,
-      "evidence": "Actual revised draft samples from 1a9711a show natural shell concealment and uncropped final bottle. Shell still too uniform, water highlights synthetic, underwater setting flat. Not approved."
+      "evidence": "dev.27 actual landscape and portrait samples inspected: no finale clipping, but regular caustic pattern, artificial specular highlights and uniform shell rejected. dev.29 art changes pending review."
     },
     "fullMotionReview": {
       "approved": false,
-      "evidence": "First landscape sequence assembled locally (140 contiguous frames, 11.666667s, complete H.264 decode); portrait failed one download, no approved film. Replacement render queued with shared verified dependencies and revised reveal."
+      "evidence": "dev.27 workflow 46475319370 succeeded, independently decoded 280/280 frames (both orientations, 12 fps low-res) and verified SHA-256. Full HD not approved or launched."
     },
     "approvedAssets": {
       "approved": false,
-      "evidence": "Procedural geometry and original material nodes; no artist/reference sign-off."
+      "evidence": "Nine canonical mesh roles/LOD verified in quantized seam topology audit after winding fixes; no independent artistic approval."
     },
     "targetDevicePerformance": {
       "approved": false,
-      "evidence": "Local diagnostics implemented; no physical device measurements."
+      "evidence": "Adaptive playback drift control and actual-film browser QA instrumented; physical devices untested."
     },
     "commercialDeployment": {
       "approved": false,

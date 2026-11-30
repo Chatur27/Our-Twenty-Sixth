@@ -2,7 +2,7 @@ name: AXE internal motion production
 on:
   push:
     branches: [axe-engine]
-    paths: ['.github/workflows/axe-motion.yml','axe/core/choreography.js']
+    paths: ['.github/workflows/axe-motion.yml','axe/core/choreography.js','axe/assets/geometry.js','axe/scripts/export-cinematic.js','axe/scripts/render-cinematic.py']
   workflow_dispatch:
     inputs:
       quality:
@@ -109,5 +109,35 @@ jobs:
         with:
           name: axe-internal-motion-${{ inputs.quality || 'draft' }}
           path: /tmp/films/
+          retention-days: 7
+          if-no-files-found: error
+  browser-integration:
+    needs: assemble
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: axe-internal-motion-${{ inputs.quality || 'draft' }}
+          path: /tmp/axe-actual-films
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - name: Actual rendered film integration (temporary test site only)
+        env:
+          AXE_RENDERED_MEDIA_DIR: /tmp/axe-actual-films
+          AXE_RENDERED_COMMIT: ${{ github.sha }}
+          AXE_MEDIA_QA_REPORT: /tmp/axe-media-browser.json
+        run: python axe/tests/cinematic_browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axe-rendered-media-browser-evidence
+          path: /tmp/axe-media-browser.json
           retention-days: 7
           if-no-files-found: error
