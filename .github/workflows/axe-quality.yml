@@ -30,3 +30,20 @@ jobs:
       - run: python tests/cinematic_browser.py
       - run: python tests/film_assembly_test.py
       - run: python tests/stage_media_test.py
+  cross-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium firefox webkit
+      - run: python axe/tests/cross_browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axe-cross-browser-evidence
+          path: axe/tests/cross-browser-results.json
+          if-no-files-found: error
+          retention-days: 7

@@ -33,11 +33,23 @@ with tempfile.TemporaryDirectory(prefix='axe-media-test-') as td:
    page.locator('#play').click();page.wait_for_function("()=>{const v=document.querySelector('#cinematic-film');return !v.paused&&v.currentTime>.7}",timeout=15000)
    page.locator('#play').click();page.wait_for_function("()=>document.querySelector('#cinematic-film').paused",timeout=15000)
    perf=page.evaluate("window.__axeDiagnostics.report()");assert perf['schema']==1
+   full_runs=[]
+   if os.environ.get('AXE_FULL_PLAYBACK')=='1':
+    for w,h in [(960,540),(390,844)]:
+     page.set_viewport_size({'width':w,'height':h});page.locator('#restart').click();page.wait_for_function("()=>{const v=document.querySelector('#cinematic-film');return !v.hidden&&v.currentTime<.08}",timeout=20000)
+     before=page.evaluate("()=>{const v=document.querySelector('#cinematic-film');const q=v.getVideoPlaybackQuality();return {total:q.totalVideoFrames,dropped:q.droppedVideoFrames}}")
+     page.evaluate("window.__axeDiagnostics.reset()");page.locator('#play').click()
+     page.wait_for_function("()=>+document.querySelector('#progress').value>=999",timeout=35000)
+     page.wait_for_function("()=>{const v=document.querySelector('#cinematic-film');return !v.hidden&&v.paused&&v.currentTime>11.4}",timeout=20000)
+     diag=page.evaluate("window.__axeDiagnostics.report()");assert diag['video']['totalFrames']>before['total']
+     full_runs.append({'viewport':[w,h],'completed':True,'decodedDelta':diag['video']['totalFrames']-before['total'],'droppedDelta':max(0,diag['video']['droppedFrames']-before['dropped']),'diagnostics':diag})
+    # Restore portrait for the subsequent missing-file fallback scenario.
+
    page.locator('#settings').click();page.locator('#presentation').select_option('live');page.locator('#close-settings').click();expect(page.locator('#cinematic-film')).to_be_hidden();assert page.locator('#scene').evaluate("e=>e.style.visibility==='visible'")
    page.locator('#settings').click();page.locator('#presentation').select_option('film');page.locator('#close-settings').click();page.wait_for_function("!document.querySelector('#cinematic-film').hidden",timeout=15000)
    page.evaluate("projects.ocean={...projects.ocean,id:'test-ocean-missing',media:{...projects.ocean.media,portrait:'media/missing.webm'}};axeExperiences.register('storefront',projects.ocean);mount('ocean')");page.wait_for_function("()=>document.querySelector('#status').textContent.includes('Cinematic media unavailable')",timeout=15000);expect(page.locator('#cinematic-film')).to_be_hidden();assert page.locator('#scene').evaluate("e=>e.style.visibility==='visible'");assert not errors,errors
    diag=page.evaluate("window.__axeDiagnostics.report()");assert diag['schema']==1 and diag['project']=='test-ocean-missing';assert 'limitations' in diag
-   result={'status':'pass','source':'actual cinematic artifact' if rendered else 'synthetic fixture','artifactCommit':evidence['commit'] if evidence else None,'performance':perf,'scope':'actual media decode, seek, replay, orientation, finale, renderer preference and missing-file fallback','webgl':not page.locator('#fallback').is_visible()};print(json.dumps(result));
+   result={'status':'pass','source':'actual cinematic artifact' if rendered else 'synthetic fixture','artifactCommit':evidence['commit'] if evidence else None,'performance':perf,'fullPlayback':full_runs,'scope':'actual media decode, seek, replay, orientation, finale, renderer preference and missing-file fallback','webgl':not page.locator('#fallback').is_visible()};print(json.dumps(result));
    if os.environ.get('AXE_MEDIA_QA_REPORT'):Path(os.environ['AXE_MEDIA_QA_REPORT']).write_text(json.dumps(result,indent=2)+'\n')
    b.close()
  except Exception:

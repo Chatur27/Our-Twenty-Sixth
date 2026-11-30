@@ -5,7 +5,7 @@
   "gates": {
     "automatedRegression": {
       "approved": false,
-      "evidence": "0b989dc complete regression and staging passed, historical actual MP4 browser compatibility passed (46479792376,46479792519). Latest optics changes require new tests."
+      "evidence": "dev.35 46481134908 passed including shared optics and asset tests; latest dev.38 cross-browser and full-motion tests pending."
     },
     "referenceVisualReview": {
       "approved": false,
@@ -13,7 +13,7 @@
     },
     "fullMotionReview": {
       "approved": false,
-      "evidence": "dev.27 full dual draft decoded and hash verified; actual historical MP4 compatibility succeeded on dev.33 (43 decoded frames, zero dropped in brief software CI sample). dev.33 new full draft not yet complete; Full HD not approved."
+      "evidence": "All 16 dev.33 shards recovered from superseded run 46479792094; local assembly and full decode 280/280 at 12fps, zero dark frames and zero near-static pairs at chosen thresholds; both orientations flagged abrupt water crossing near 8.42s. Full HD deliberately withheld."
     },
     "approvedAssets": {
       "approved": false,
