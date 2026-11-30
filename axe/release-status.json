@@ -9,7 +9,7 @@
     },
     "referenceVisualReview": {
       "approved": false,
-      "evidence": "dev.33 landscape shard samples inspected: improved coherent nacre shading, no closed-shell bottle protrusion; distant product reveal, clipped lid on transition and shell edge intruding into finale. Revised framing, macro lens and underwater gradient pending actual render review."
+      "evidence": "Actual dev.35 draft landscape samples show enlarged product reveal, but new broad underwater fill visibly reflects as a bright patch before dive. Removed above-water fill contribution and linked underwater fill to atmosphere/seabed; fresh still QA required. No approval."
     },
     "fullMotionReview": {
       "approved": false,

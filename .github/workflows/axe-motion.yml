@@ -1,8 +1,5 @@
 name: AXE internal motion production
 on:
-  push:
-    branches: [axe-engine]
-    paths: ['.github/workflows/axe-motion.yml','axe/core/choreography.js','axe/assets/geometry.js','axe/scripts/export-cinematic.js','axe/scripts/render-cinematic.py','axe/scripts/assemble-film.py']
   workflow_dispatch:
     inputs:
       quality:
@@ -15,7 +12,7 @@ permissions:
   actions: read
 concurrency:
   group: axe-motion-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   dependencies:
     if: github.ref == 'refs/heads/axe-engine'

@@ -83,7 +83,7 @@ sn=sea.node_tree.nodes;sl=sea.node_tree.links;st=sn.new('ShaderNodeTexCoord');sa
 sr=sn.new('ShaderNodeValToRGB');sr.color_ramp.elements[0].color=(.009,.029,.038,1);sr.color_ramp.elements[1].color=(.045,.14,.14,1);sl.new(sand.outputs['Fac'],sr.inputs[0]);sl.new(sr.outputs['Color'],b.inputs['Base Color'])
 caustic=sn.new('ShaderNodeTexVoronoi');caustic.feature='DISTANCE_TO_EDGE';caustic.inputs['Scale'].default_value=2.8;warp=sn.new('ShaderNodeTexNoise');warp.inputs['Scale'].default_value=1.4;warp.inputs['Detail'].default_value=4.;sl.new(st.outputs['Object'],warp.inputs['Vector']);stretch=sn.new('ShaderNodeVectorMath');stretch.operation='SCALE';stretch.inputs['Scale'].default_value=.58;sl.new(warp.outputs['Color'],stretch.inputs[0]);distort=sn.new('ShaderNodeVectorMath');distort.operation='ADD';sl.new(st.outputs['Object'],distort.inputs[0]);sl.new(stretch.outputs['Vector'],distort.inputs[1]);sl.new(distort.outputs['Vector'],caustic.inputs['Vector']);cr=sn.new('ShaderNodeValToRGB');cr.color_ramp.elements[0].position=.015;cr.color_ramp.elements[0].color=(.06,.31,.29,1);cr.color_ramp.elements[1].position=.095;cr.color_ramp.elements[1].color=(0.,0.,0.,1);sl.new(caustic.outputs['Distance'],cr.inputs[0]);sl.new(cr.outputs['Color'],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=.065
 microdetail(sea,b,22,.18,.012)
-bpy.ops.mesh.primitive_plane_add(size=440,location=(0,0,-6.3));bpy.context.object.data.materials.append(sea)
+bpy.ops.mesh.primitive_plane_add(size=440,location=(0,0,-6.3));seabed=bpy.context.object;seabed.data.materials.append(sea)
 world=bpy.data.worlds.new('Photographic studio illumination');sc.world=world;world.use_nodes=True;n=world.node_tree.nodes;l=world.node_tree.links;env=n.new('ShaderNodeTexEnvironment');env.image=bpy.data.images.load(args.hdr);env.image.pack();l.new(env.outputs['Color'],n.get('Background').inputs['Color']);n.get('Background').inputs['Strength'].default_value=.75
 # Camera-facing horizon is an original sky, while photographic HDR lights the surfaces.
 texcoord=n.new('ShaderNodeTexCoord');sep=n.new('ShaderNodeSeparateXYZ');l.new(texcoord.outputs['Normal'],sep.inputs[0]);ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].color=(.12,.29,.34,1);ramp.color_ramp.elements[1].color=(.70,.40,.40,1);l.new(sep.outputs['Z'],ramp.inputs['Fac']);sky=n.new('ShaderNodeBackground');l.new(ramp.outputs['Color'],sky.inputs['Color']);sky.inputs['Strength'].default_value=.65;lp=n.new('ShaderNodeLightPath');mix=n.new('ShaderNodeMixShader');l.new(lp.outputs['Is Camera Ray'],mix.inputs[0]);l.new(n.get('Background').outputs[0],mix.inputs[1]);l.new(sky.outputs[0],mix.inputs[2]);l.new(mix.outputs[0],n.get('World Output').inputs['Surface'])
@@ -115,7 +115,7 @@ def area(name,loc,power,size,color,target):
  data=bpy.data.lights.new(name,'AREA');data.energy=power;data.shape='DISK';data.size=size;data.color=color;o=bpy.data.objects.new(name,data);sc.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
 area('Warm key',(-3,-4,6),420,4,(1.,.76,.68),(0,0,0));area('Cool fill',(4,2,2),260,3,(.62,.88,1.),(0,0,-.5));area('Underwater edge',(-2,-1,-3),100,2,(.38,.85,1.),(0,-1,-1));area('Pearl bounce',(-1,-3,-1.8),90,2.5,(1.,.68,.56),(0,0,.05));area('Product front',(1.2,-2.8,-1.2),55,2.,(.78,.92,1.),(0,-1,-1.2))
 # Directional light shafts in the bounded volume. Artistic fills, not a physical sunlight forecast.
-spot=bpy.data.lights.new('Surface shafts','SPOT');spot.energy=900;spot.color=(.72,.90,1.);spot.spot_size=.64;spot.spot_blend=.75;spot.shadow_soft_size=.22;sp=bpy.data.objects.new('Surface shafts',spot);sc.collection.objects.link(sp);sp.location=(-2.7,-.7,3.8);sp.rotation_euler=(Vector((.5,-1,-4))-sp.location).to_track_quat('-Z','Y').to_euler()
+spot=bpy.data.lights.new('Surface shafts','SPOT');spot.energy=0;spot.color=(.72,.90,1.);spot.spot_size=.64;spot.spot_blend=.75;spot.shadow_soft_size=.22;sp=bpy.data.objects.new('Surface shafts',spot);sc.collection.objects.link(sp);sp.location=(-2.7,-.7,3.8);sp.rotation_euler=(Vector((.5,-1,-4))-sp.location).to_track_quat('-Z','Y').to_euler()
 # Restrict studio softboxes to hero objects rather than the ocean.
 receivers=bpy.data.collections.new('Product light receivers')
 for o in [base,lid,hinge,*products]:receivers.objects.link(o)
@@ -124,11 +124,17 @@ for o in [x for x in sc.objects if x.type=='LIGHT' and x.data.type=='AREA']:
 sun=bpy.data.lights.new('Low coastal sun','SUN');sun.energy=.72;sun.angle=.32;sun.color=(1.,.79,.67);sun_obj=bpy.data.objects.new('Low coastal sun',sun);sc.collection.objects.link(sun_obj);sun_obj.rotation_euler=(.80,-.40,-.65)
 cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Camera'));sc.collection.objects.link(cam);sc.camera=cam;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=24
 # Large low-intensity underwater fill, restricted to atmosphere and seabed to retain product contrast.
-ambient=bpy.data.lights.new('Deep water gradient','AREA');ambient.energy=380;ambient.shape='DISK';ambient.size=5.;ambient.color=(.19,.52,.62);ao=bpy.data.objects.new('Deep water gradient',ambient);sc.collection.objects.link(ao);ao.location=(-3.6,1.8,-1.6);ao.rotation_euler=(Vector((0.,0.,-4.7))-ao.location).to_track_quat('-Z','Y').to_euler()
+ambient=bpy.data.lights.new('Deep water gradient','AREA');ambient.energy=0;ambient.shape='DISK';ambient.size=5.;ambient.color=(.19,.52,.62);ao=bpy.data.objects.new('Deep water gradient',ambient);sc.collection.objects.link(ao);ao.location=(-3.6,1.8,-1.6);ao.rotation_euler=(Vector((0.,0.,-4.7))-ao.location).to_track_quat('-Z','Y').to_euler()
+# Keep the added fill from appearing as a luminous disk in the surface/ocean reflection.
+underwater_receivers=bpy.data.collections.new('Underwater fill receivers')
+for o in [seabed,fog,po]:underwater_receivers.objects.link(o)
+if hasattr(ao,'light_linking'):ao.light_linking.receiver_collection=underwater_receivers
 # Frame each pose using exactly the same canonical camera and projection as the runtime.
 def pose_at(t):return d['poses'][min(len(d['poses'])-1,max(0,round(t/d['duration']*(len(d['poses'])-1))))]
 def smooth(a,b,x):q=max(0,min(1,(x-a)/(b-a)));return q*q*(3-2*q)
 def set_pose(t):
+ # Stage underwater lights only after the camera has passed the surface; no reflection in opening shots.
+ spot.energy=900*smooth(8.85,10.05,t);ambient.energy=175*smooth(9.15,10.3,t)
  pose=pose_at(t);shell_bsdf.inputs['Emission Strength'].default_value=.075*pose['depth'];lid.rotation_euler.x=-pose['lid'];b=pose['bottle'];R=A@Matrix.Rotation(-b[3],3,'X')@Ai
  # AXE rotateYZ is a negative X rotation. Blender basis conversion preserves X.
  for o in products:o.location=xyz(b[:3]);o.rotation_euler=R.to_euler();o.scale=(pose['scale'],)*3;o.hide_render=not pose['visible']
