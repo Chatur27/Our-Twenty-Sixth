@@ -1,0 +1,29 @@
+{
+  "releaseApproved": false,
+  "gates": {
+    "automatedRegression": {
+      "approved": true,
+      "evidence": "GitHub run 46467781808: 50 unit tests, reproducible build, mandatory WebGL and video integration; applies to 8b568fa, later changes require fresh CI."
+    },
+    "referenceVisualReview": {
+      "approved": false,
+      "evidence": "Offline denoised stills reviewed; still below reference."
+    },
+    "fullMotionReview": {
+      "approved": false,
+      "evidence": "No approved full-length cinematic footage."
+    },
+    "approvedAssets": {
+      "approved": false,
+      "evidence": "Editable original procedural assets; not professionally signed off."
+    },
+    "targetDevicePerformance": {
+      "approved": false,
+      "evidence": "Physical smartphone/GPU benchmark not run."
+    },
+    "commercialDeployment": {
+      "approved": false,
+      "evidence": "Internal branch; no real checkout or stable launch."
+    }
+  }
+}

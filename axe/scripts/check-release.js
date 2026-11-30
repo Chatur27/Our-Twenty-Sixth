@@ -1,0 +1,1 @@
+import {readFileSync} from 'node:fs';import {evaluateRelease} from '../core/release-gate.js';const m=JSON.parse(readFileSync(new URL('../release-status.json',import.meta.url),'utf8'));const result=evaluateRelease(m);console.log(JSON.stringify(result,null,2));if(!result.approved)process.exitCode=1;

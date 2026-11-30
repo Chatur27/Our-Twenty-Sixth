@@ -8,7 +8,8 @@
     "start": "node server.js",
     "build": "node scripts/build-preview.js",
     "export:assets": "node scripts/export-assets.js",
-    "export:cinematic": "node scripts/export-cinematic.js"
+    "export:cinematic": "node scripts/export-cinematic.js",
+    "release:check": "node scripts/check-release.js"
   },
   "engines": {
     "node": ">=20"
