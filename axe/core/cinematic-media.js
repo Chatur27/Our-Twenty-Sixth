@@ -19,7 +19,7 @@ export class CinematicMedia {
  stop(){this.video.pause();this.rate(1);this.show(false)}
  diagnostics(){return {...this.metrics,source:this.source,visible:this.visible}}
  fail(){if(this.source)this.failed.add(this.source);this.stop();this.onError(this.source);this.onRefresh()}
- select(source){if(source===this.source)return;this.stop();this.source=source;this.metrics.sourceChanges++;this.requested=null;this.generation++;this.playPending=false;this.video.removeAttribute('src');if(source&&!this.failed.has(source))this.video.src=source;this.video.load()}
+ select(source){if(source===this.source)return;this.stop();this.source=source;this.metrics.sourceChanges++;this.requested=null;this.generation++;this.playPending=false;this.video.removeAttribute('src');this.video.preload=source?'auto':'metadata';if(source&&!this.failed.has(source))this.video.src=source;this.video.load()}
  render(s,project,width,height,enabled){if(this.disposed)return false;const source=enabled?cinematicSource(project.media,width,height):null;this.latest={s,source,project};this.select(source);return this.refresh()}
  refresh(){if(this.disposed||!this.latest)return false;const {s,source,project}=this.latest;const v=this.video;if(!source||source!==this.source||this.failed.has(source)||v.readyState<2||!Number.isFinite(v.duration)||v.duration<=0){this.stop();return false}
   // Reject media with a mismatched duration instead of stretching an incompatible edit.

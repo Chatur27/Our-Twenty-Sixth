@@ -36,7 +36,7 @@ class CinematicMedia {
  stop(){this.video.pause();this.rate(1);this.show(false)}
  diagnostics(){return {...this.metrics,source:this.source,visible:this.visible}}
  fail(){if(this.source)this.failed.add(this.source);this.stop();this.onError(this.source);this.onRefresh()}
- select(source){if(source===this.source)return;this.stop();this.source=source;this.metrics.sourceChanges++;this.requested=null;this.generation++;this.playPending=false;this.video.removeAttribute('src');if(source&&!this.failed.has(source))this.video.src=source;this.video.load()}
+ select(source){if(source===this.source)return;this.stop();this.source=source;this.metrics.sourceChanges++;this.requested=null;this.generation++;this.playPending=false;this.video.removeAttribute('src');this.video.preload=source?'auto':'metadata';if(source&&!this.failed.has(source))this.video.src=source;this.video.load()}
  render(s,project,width,height,enabled){if(this.disposed)return false;const source=enabled?cinematicSource(project.media,width,height):null;this.latest={s,source,project};this.select(source);return this.refresh()}
  refresh(){if(this.disposed||!this.latest)return false;const {s,source,project}=this.latest;const v=this.video;if(!source||source!==this.source||this.failed.has(source)||v.readyState<2||!Number.isFinite(v.duration)||v.duration<=0){this.stop();return false}
   // Reject media with a mismatched duration instead of stretching an incompatible edit.
@@ -458,7 +458,7 @@ const ember = {...structuredClone(ocean),id:'ember-lab',brand:'EMBER',tint:[1,.6
 
 const $=id=>document.getElementById(id),motion=matchMedia('(prefers-reduced-motion: reduce)'),projects=createProjectRegistry({ocean,ember});let renderer=null,engine=null,expectedY=null,saved=false,variantId=null,cinematic=null,lastVisual=null;const axeExperiences=new ExperienceRegistry().registerFamily('storefront',{validate:validateStorefrontProject,createRenderer:()=>({render(s,p){renderVisual(s,p)}})});for(const project of Object.values(projects))axeExperiences.register('storefront',project);const bag=new ConceptBag();const axePerformance=new PerformanceMonitor();
 // Explicit on-device QA only. Does not send or persist data.
-Object.defineProperty(window,'__axeDiagnostics',{value:Object.freeze({reset:()=>axePerformance.reset(),report:()=>({project:engine?.project.id,viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,quality:$('quality').value,presentation:$('presentation').value,webgl:!!renderer,...axePerformance.report($('cinematic-film'))})}),configurable:false});
+Object.defineProperty(window,'__axeDiagnostics',{value:Object.freeze({reset:()=>axePerformance.reset(),report:()=>({project:engine?.project.id,viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,quality:$('quality').value,presentation:$('presentation').value,webgl:!!renderer,media:cinematic?.diagnostics()??null,...axePerformance.report($('cinematic-film'))})}),configurable:false});
 function initRenderer(){try{renderer=new MeshRenderer($('scene'),{mode:$('quality').value});$('fallback').hidden=true;$('status').textContent='3D experience ready';}catch(e){renderer=null;$('fallback').hidden=false;$('fallback').dataset.reason=e.message;$('status').textContent='WebGL unavailable · manual story';}}
 function syncFallback(){const film=cinematic?.visible===true;$('scene').style.visibility=film?'hidden':'visible';$('fallback').hidden=film||!!renderer;}
 function renderLive(){if(lastVisual&&!cinematic?.visible)renderer?.render(lastVisual.s,lastVisual.p);syncFallback();}

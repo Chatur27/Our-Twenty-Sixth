@@ -36,3 +36,6 @@ Dev.27 all three workflows passed (46475319123, 46475319182, 46475319370). Downl
 
 ## dev.31–32 internal media and playback
 Draft movie bytes are checksum-bound to the render workflow commit, then loaded into a temporary browser test registry (never production project config). Actual-film integration exercises decode, seek, replay, orientation, playback/pause, renderer preference, fallback and reports local cadence. Media contain prevents cropped video on noncanonical aspect ratios; may letterbox. Adaptive bounded playback-rate correction and seek hysteresis reduce excessive resync; verified only after new CI. Full HD remains withheld pending artistic review.
+
+## dev.33 — fail-closed media staging and real-device protocol
+Added reviewed Full HD package staging with exact source commit, independent visual/motion/asset review, two hash-bound 279-frame H.264 films at 24fps, ffprobe and complete decode, and no overwrite or automatic customer registry changes. Added negative gate tests. Local diagnostics now include media switches/seeks/waits and preload only when a source is selected. Physical-device protocol documented; no real hardware evidence. Full HD production deliberately withheld until new art approved. RC4 remains locked.

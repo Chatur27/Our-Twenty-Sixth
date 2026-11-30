@@ -53,7 +53,7 @@ def assemble(root,out,orientation,width,height,fps,duration):
 def main():
     p=argparse.ArgumentParser();p.add_argument('root',type=Path);p.add_argument('out',type=Path);p.add_argument('--fps',type=int,required=True);p.add_argument('--width',type=int,required=True);p.add_argument('--height',type=int,required=True);p.add_argument('--duration',type=float,default=11.6);p.add_argument('--commit',required=True);a=p.parse_args()
     if not 1<=a.fps<=60 or a.width%2 or a.height%2 or min(a.width,a.height)<16 or not math.isfinite(a.duration) or a.duration<=0:raise ValueError('Invalid film settings')
-    report={'schema':1,'commit':a.commit,'approved':False,'purpose':'internal motion QA','films':[assemble(a.root,a.out,'landscape',a.width,a.height,a.fps,a.duration),assemble(a.root,a.out,'portrait',a.height,a.width,a.fps,a.duration)]}
+    report={'schema':1,'commit':a.commit,'brand':'TIDELINE','approved':False,'purpose':'internal motion QA','films':[assemble(a.root,a.out,'landscape',a.width,a.height,a.fps,a.duration),assemble(a.root,a.out,'portrait',a.height,a.width,a.fps,a.duration)]}
     (a.out/'film-evidence.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(report,indent=2))
 if __name__=='__main__':main()
