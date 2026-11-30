@@ -1,0 +1,87 @@
+name: AXE internal motion production
+on:
+  push:
+    branches: [axe-engine]
+    paths: ['.github/workflows/axe-motion.yml']
+  workflow_dispatch:
+    inputs:
+      quality:
+        description: Internal draft or Full HD candidate (not approved media)
+        type: choice
+        options: [draft, fullhd]
+        default: draft
+permissions:
+  contents: read
+concurrency:
+  group: axe-motion-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  render:
+    if: github.ref == 'refs/heads/axe-engine'
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        orientation: [landscape, portrait]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch pinned renderer and photographic environment
+        run: |
+          cd /tmp
+          base=https://download.blender.org/release/Blender4.2
+          archive=blender-4.2.17-linux-x64.tar.xz
+          curl --fail --location --retry 2 --max-time 180 -o "$archive" "$base/$archive"
+          curl --fail --location --retry 2 --max-time 60 -o blender.sha256 "$base/blender-4.2.17.sha256"
+          grep " $archive$" blender.sha256 | sha256sum -c
+          tar -xf "$archive"
+          echo "/tmp/blender-4.2.17-linux-x64" >> "$GITHUB_PATH"
+          curl --fail --location --retry 2 --max-time 90 -o /tmp/studio.hdr https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_03_1k.hdr
+          echo '30933d55e45f0795daf49f3cbefbe0e5ebcb821ee04fb0a2818c02ffc3938817  /tmp/studio.hdr' | sha256sum -c
+      - name: Render contiguous shard
+        env:
+          QUALITY: ${{ inputs.quality || 'draft' }}
+          ORIENTATION: ${{ matrix.orientation }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          if [[ "$QUALITY" == fullhd ]]; then w=1920; h=1080; fps=24; samples=48; else w=384; h=216; fps=12; samples=8; fi
+          if [[ "$ORIENTATION" == portrait ]]; then temp=$w; w=$h; h=$temp; fi
+          node axe/scripts/export-cinematic.js /tmp/cinematic.json TIDELINE "$fps"
+          count=$(python -c "import json; print(len(json.load(open('/tmp/cinematic.json'))['poses']))")
+          start=$(( count * SHARD / 8 )); end=$(( count * (SHARD+1) / 8 ))
+          blender -b -t 4 --python-exit-code 1 --python axe/scripts/render-cinematic.py -- --scene /tmp/cinematic.json --hdr /tmp/studio.hdr --out /tmp/shard --width "$w" --height "$h" --samples "$samples" --denoise --film --frame-start "$start" --frame-end "$end" --no-blend
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.orientation }}-${{ matrix.shard }}
+          path: /tmp/shard/
+          retention-days: 3
+          if-no-files-found: error
+  assemble:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/shards
+      - name: Assemble and decode every frame
+        env:
+          QUALITY: ${{ inputs.quality || 'draft' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          if [[ "$QUALITY" == fullhd ]]; then w=1920; h=1080; fps=24; else w=384; h=216; fps=12; fi
+          python axe/scripts/assemble-film.py /tmp/shards /tmp/films --fps "$fps" --width "$w" --height "$h" --commit "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axe-internal-motion-${{ inputs.quality || 'draft' }}
+          path: /tmp/films/
+          retention-days: 7
+          if-no-files-found: error
