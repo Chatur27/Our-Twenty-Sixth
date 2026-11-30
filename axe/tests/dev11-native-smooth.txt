@@ -3,13 +3,13 @@ shader 35633 1
 shader 35632 1 
 shader 35633 1 
 shader 35632 1 
-00.0 960x540 gl_error=0 draw+read=101.9ms
-01.4 960x540 gl_error=0 draw+read=33.7ms
-02.4 960x540 gl_error=0 draw+read=36.3ms
-05.0 960x540 gl_error=0 draw+read=31.0ms
-06.6 960x540 gl_error=0 draw+read=29.6ms
-07.4 960x540 gl_error=0 draw+read=24.6ms
-07.8 960x540 gl_error=0 draw+read=26.3ms
-08.2 960x540 gl_error=0 draw+read=27.5ms
-09.2 960x540 gl_error=0 draw+read=28.8ms
-11.6 960x540 gl_error=0 draw+read=28.6ms
+00.0 960x540 gl_error=0 draw+read=56.8ms
+01.4 960x540 gl_error=0 draw+read=39.1ms
+02.4 960x540 gl_error=0 draw+read=29.6ms
+05.0 960x540 gl_error=0 draw+read=33.3ms
+06.6 960x540 gl_error=0 draw+read=29.9ms
+07.4 960x540 gl_error=0 draw+read=25.8ms
+07.8 960x540 gl_error=0 draw+read=29.6ms
+08.2 960x540 gl_error=0 draw+read=31.7ms
+09.2 960x540 gl_error=0 draw+read=29.0ms
+11.6 960x540 gl_error=0 draw+read=29.4ms
