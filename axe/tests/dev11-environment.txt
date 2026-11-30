@@ -1,0 +1,10 @@
+Integrated mesh shaders compiled and linked
+00.0s | 1920x1080 | GL error 0 | variance 30.4 | 1216 ms
+02.4s | 1920x1080 | GL error 0 | variance 27.2 | 141 ms
+05.0s | 1920x1080 | GL error 0 | variance 28.4 | 187 ms
+07.4s | 1920x1080 | GL error 0 | variance 41.4 | 111 ms
+07.8s | 1920x1080 | GL error 0 | variance 41.6 | 95 ms
+08.2s | 1920x1080 | GL error 0 | variance 42.6 | 107 ms
+08.5s | 1920x1080 | GL error 0 | variance 43.6 | 110 ms
+09.2s | 1920x1080 | GL error 0 | variance 49.6 | 115 ms
+11.6s | 1920x1080 | GL error 0 | variance 49.7 | 100 ms
