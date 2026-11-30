@@ -1,5 +1,5 @@
 """Blender 4.x headless offline renderer. Original geometry, no reference footage."""
-import bpy, sys, argparse, json, math, os
+import bpy, bmesh, sys, argparse, json, math, os
 from pathlib import Path
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
@@ -9,16 +9,16 @@ bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=Fals
 sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.samples=args.samples;sc.cycles.use_denoising=args.denoise;sc.cycles.max_bounces=10;sc.cycles.transmission_bounces=8;sc.cycles.glossy_bounces=4;sc.cycles.volume_bounces=2;sc.render.resolution_x=args.width;sc.render.resolution_y=args.height;sc.render.resolution_percentage=100;sc.render.image_settings.file_format='PNG';sc.render.fps=d['fps'];sc.render.film_transparent=False
 try: sc.view_settings.view_transform='AgX'
 except: pass
-sc.view_settings.exposure=0.15
+sc.view_settings.exposure=-.12
 sc.cycles.use_adaptive_sampling=True
 sc.cycles.adaptive_threshold=.035
 # Convert AXE's Y-up +Z-forward coordinates to Blender Z-up.
 def xyz(v):return (v[0],-v[2],v[1])
 def material(name,color,rough=.25,metal=0.,trans=0.,ior=1.45):
  m=bpy.data.materials.new(name);m.use_nodes=True;b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*color,1);b.inputs['Roughness'].default_value=rough;b.inputs['Metallic'].default_value=metal;b.inputs['IOR'].default_value=ior;b.inputs['Transmission Weight'].default_value=trans;return m,b
-shell,b=material('Nacre • layered rose ivory',(.65,.30,.32),.32,.02);b.inputs['Coat Weight'].default_value=.30;b.inputs['Coat Roughness'].default_value=.21;b.inputs['Subsurface Weight'].default_value=.045;b.inputs['Subsurface Radius'].default_value=(.24,.10,.055)
+shell,b=material('Nacre • layered rose ivory',(.65,.30,.32),.32,.02);b.inputs['Coat Weight'].default_value=.24;b.inputs['Coat Roughness'].default_value=.26;b.inputs['Subsurface Weight'].default_value=.045;b.inputs['Subsurface Radius'].default_value=(.24,.10,.055)
 # Wide rose/ivory growth bands with restrained microtexture.
-n=shell.node_tree.nodes;l=shell.node_tree.links;tc=n.new('ShaderNodeTexCoord');sep=n.new('ShaderNodeSeparateXYZ');l.new(tc.outputs['Generated'],sep.inputs[0]);noise=n.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=5.5;noise.inputs['Detail'].default_value=4.;l.new(tc.outputs['Generated'],noise.inputs['Vector']);mix=n.new('ShaderNodeMixRGB');mix.blend_type='MIX';mix.inputs[0].default_value=.23;l.new(sep.outputs['Y'],mix.inputs[1]);l.new(noise.outputs['Fac'],mix.inputs[2]);r=n.new('ShaderNodeValToRGB');r.color_ramp.elements[0].position=.06;r.color_ramp.elements[0].color=(.36,.105,.11,1);r.color_ramp.elements[1].position=.94;r.color_ramp.elements[1].color=(.90,.69,.59,1);r.color_ramp.elements.new(.38).color=(.69,.28,.29,1);r.color_ramp.elements.new(.68).color=(.87,.49,.44,1);l.new(mix.outputs[0],r.inputs[0]);l.new(r.outputs['Color'],b.inputs['Base Color']);rough=n.new('ShaderNodeMapRange');rough.inputs['To Min'].default_value=.24;rough.inputs['To Max'].default_value=.40;l.new(noise.outputs['Fac'],rough.inputs['Value']);l.new(rough.outputs['Result'],b.inputs['Roughness'])
+n=shell.node_tree.nodes;l=shell.node_tree.links;tc=n.new('ShaderNodeTexCoord');sep=n.new('ShaderNodeSeparateXYZ');l.new(tc.outputs['Generated'],sep.inputs[0]);noise=n.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=5.5;noise.inputs['Detail'].default_value=4.;l.new(tc.outputs['Generated'],noise.inputs['Vector']);mix=n.new('ShaderNodeMixRGB');mix.blend_type='MIX';mix.inputs[0].default_value=.38;l.new(sep.outputs['Y'],mix.inputs[1]);l.new(noise.outputs['Fac'],mix.inputs[2]);r=n.new('ShaderNodeValToRGB');r.color_ramp.elements[0].position=.06;r.color_ramp.elements[0].color=(.22,.046,.067,1);r.color_ramp.elements[1].position=.94;r.color_ramp.elements[1].color=(.78,.53,.43,1);r.color_ramp.elements.new(.38).color=(.48,.13,.17,1);r.color_ramp.elements.new(.68).color=(.76,.34,.30,1);l.new(mix.outputs[0],r.inputs[0]);l.new(r.outputs['Color'],b.inputs['Base Color']);rough=n.new('ShaderNodeMapRange');rough.inputs['To Min'].default_value=.24;rough.inputs['To Max'].default_value=.40;l.new(noise.outputs['Fac'],rough.inputs['Value']);l.new(rough.outputs['Result'],b.inputs['Roughness'])
 if 'Thin Film Thickness' in b.inputs and 'Thin Film IOR' in b.inputs:b.inputs['Thin Film Thickness'].default_value=280.;b.inputs['Thin Film IOR'].default_value=1.40
 # Fine material maps are evaluated in object coordinates, not painted onto the image.
 def microdetail(m,b,scale,strength,dist):
@@ -27,7 +27,7 @@ microdetail(shell,b,145,.23,.006)
 nodes=shell.node_tree.nodes;links=shell.node_tree.links
 growth=nodes.new('ShaderNodeTexWave');growth.wave_type='RINGS';growth.rings_direction='Y';growth.inputs['Scale'].default_value=16.;growth.inputs['Distortion'].default_value=2.3;growth.inputs['Detail'].default_value=3.;growth.inputs['Detail Scale'].default_value=1.5
 links.new(nodes.new('ShaderNodeTexCoord').outputs['Generated'],growth.inputs['Vector'])
-ridge=nodes.new('ShaderNodeBump');ridge.inputs['Strength'].default_value=.20;ridge.inputs['Distance'].default_value=.005
+ridge=nodes.new('ShaderNodeBump');ridge.inputs['Strength'].default_value=.29;ridge.inputs['Distance'].default_value=.009
 if b.inputs['Normal'].is_linked:links.new(b.inputs['Normal'].links[0].from_socket,ridge.inputs['Normal'])
 links.new(growth.outputs['Color'],ridge.inputs['Height']);links.new(ridge.outputs['Normal'],b.inputs['Normal'])
 shell_bsdf=b;shell_bsdf.inputs['Emission Color'].default_value=(.56,.17,.18,1)
@@ -47,7 +47,7 @@ def obj(name,parts,mat):
  v=[];faces=[]
  for key,reverse in parts:
   m=d['meshes'][key];off=len(v);v.extend(xyz(m['positions'][i:i+3]) for i in range(0,len(m['positions']),3));idx=m['indices'];faces.extend(tuple(off+x for x in (idx[i:i+3][::-1] if reverse else idx[i:i+3])) for i in range(0,len(idx),3))
- mesh=bpy.data.meshes.new(name);mesh.from_pydata(v,[],faces);mesh.update();o=bpy.data.objects.new(name,mesh);sc.collection.objects.link(o);o.data.materials.append(mat)
+ mesh=bpy.data.meshes.new(name);mesh.from_pydata(v,[],faces);mesh.update();bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=0.000001);bm.to_mesh(mesh);bm.free();mesh.update();o=bpy.data.objects.new(name,mesh);sc.collection.objects.link(o);o.data.materials.append(mat)
  for poly in mesh.polygons:poly.use_smooth=True
  if name=='label':
   uv=mesh.uv_layers.new(name='Label');
@@ -66,7 +66,7 @@ lid_origin=Vector(xyz((0,0,-.85)))
 for v in lid.data.vertices:v.co-=lid_origin
 lid.location=lid_origin
 # A physical undulating water surface; materials use transmission, not a screen-space substitute.
-water,b=material('Ocean dielectric',(.56,.83,.84),.115,0,1.,1.333);microdetail(water,b,24,.23,.018)
+water,b=material('Ocean dielectric',(.67,.88,.89),.18,0,1.,1.333);microdetail(water,b,24,.18,.012)
 N=180;span=24.;vs=[];fs=[]
 for j in range(N+1):
  for i in range(N+1):vs.append((span*(i/N-.5),span*(j/N-.5),-.18))
@@ -81,16 +81,16 @@ sea,b=material('Submerged textured sand',(.016,.075,.081),.88)
 # Restrained procedural seabed and refracted-light approximation, not a physical caustic simulation.
 sn=sea.node_tree.nodes;sl=sea.node_tree.links;st=sn.new('ShaderNodeTexCoord');sand=sn.new('ShaderNodeTexNoise');sand.inputs['Scale'].default_value=3.2;sand.inputs['Detail'].default_value=4.;sl.new(st.outputs['Object'],sand.inputs['Vector'])
 sr=sn.new('ShaderNodeValToRGB');sr.color_ramp.elements[0].color=(.009,.029,.038,1);sr.color_ramp.elements[1].color=(.045,.14,.14,1);sl.new(sand.outputs['Fac'],sr.inputs[0]);sl.new(sr.outputs['Color'],b.inputs['Base Color'])
-caustic=sn.new('ShaderNodeTexVoronoi');caustic.feature='DISTANCE_TO_EDGE';caustic.inputs['Scale'].default_value=2.8;sl.new(st.outputs['Object'],caustic.inputs['Vector']);cr=sn.new('ShaderNodeValToRGB');cr.color_ramp.elements[0].position=.015;cr.color_ramp.elements[0].color=(.06,.31,.29,1);cr.color_ramp.elements[1].position=.095;cr.color_ramp.elements[1].color=(0.,0.,0.,1);sl.new(caustic.outputs['Distance'],cr.inputs[0]);sl.new(cr.outputs['Color'],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=.23
+caustic=sn.new('ShaderNodeTexVoronoi');caustic.feature='DISTANCE_TO_EDGE';caustic.inputs['Scale'].default_value=2.8;warp=sn.new('ShaderNodeTexNoise');warp.inputs['Scale'].default_value=1.4;warp.inputs['Detail'].default_value=4.;sl.new(st.outputs['Object'],warp.inputs['Vector']);stretch=sn.new('ShaderNodeVectorMath');stretch.operation='SCALE';stretch.inputs['Scale'].default_value=.58;sl.new(warp.outputs['Color'],stretch.inputs[0]);distort=sn.new('ShaderNodeVectorMath');distort.operation='ADD';sl.new(st.outputs['Object'],distort.inputs[0]);sl.new(stretch.outputs['Vector'],distort.inputs[1]);sl.new(distort.outputs['Vector'],caustic.inputs['Vector']);cr=sn.new('ShaderNodeValToRGB');cr.color_ramp.elements[0].position=.015;cr.color_ramp.elements[0].color=(.06,.31,.29,1);cr.color_ramp.elements[1].position=.095;cr.color_ramp.elements[1].color=(0.,0.,0.,1);sl.new(caustic.outputs['Distance'],cr.inputs[0]);sl.new(cr.outputs['Color'],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=.065
 microdetail(sea,b,22,.18,.012)
 bpy.ops.mesh.primitive_plane_add(size=440,location=(0,0,-6.3));bpy.context.object.data.materials.append(sea)
 world=bpy.data.worlds.new('Photographic studio illumination');sc.world=world;world.use_nodes=True;n=world.node_tree.nodes;l=world.node_tree.links;env=n.new('ShaderNodeTexEnvironment');env.image=bpy.data.images.load(args.hdr);env.image.pack();l.new(env.outputs['Color'],n.get('Background').inputs['Color']);n.get('Background').inputs['Strength'].default_value=.75
 # Camera-facing horizon is an original sky, while photographic HDR lights the surfaces.
 texcoord=n.new('ShaderNodeTexCoord');sep=n.new('ShaderNodeSeparateXYZ');l.new(texcoord.outputs['Normal'],sep.inputs[0]);ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].color=(.12,.29,.34,1);ramp.color_ramp.elements[1].color=(.70,.40,.40,1);l.new(sep.outputs['Z'],ramp.inputs['Fac']);sky=n.new('ShaderNodeBackground');l.new(ramp.outputs['Color'],sky.inputs['Color']);sky.inputs['Strength'].default_value=.65;lp=n.new('ShaderNodeLightPath');mix=n.new('ShaderNodeMixShader');l.new(lp.outputs['Is Camera Ray'],mix.inputs[0]);l.new(n.get('Background').outputs[0],mix.inputs[1]);l.new(sky.outputs[0],mix.inputs[2]);l.new(mix.outputs[0],n.get('World Output').inputs['Surface'])
 # Outdoor sky dominates reflections; studio photograph contributes subtle material lighting.
-n.get('Background').inputs['Strength'].default_value=.45;sky.inputs['Strength'].default_value=.85
+n.get('Background').inputs['Strength'].default_value=.20;sky.inputs['Strength'].default_value=.85
 ramp.color_ramp.elements[0].color=(.16,.32,.38,1);ramp.color_ramp.elements[1].color=(.82,.54,.49,1);ramp.color_ramp.elements.new(.36).color=(.72,.49,.45,1);ramp.color_ramp.elements.new(.72).color=(.25,.49,.59,1)
-l.remove(mix.inputs[0].links[0]);mix.inputs[0].default_value=.95
+l.remove(mix.inputs[0].links[0]);mix.inputs[0].default_value=.985
 # Map the signed sky direction to a true horizon gradient.
 mapping=n.new('ShaderNodeMapRange');mapping.inputs['From Min'].default_value=-1.;mapping.inputs['From Max'].default_value=1.;mapping.inputs['To Min'].default_value=0.;mapping.inputs['To Max'].default_value=1.;l.new(sep.outputs['Z'],mapping.inputs['Value']);l.new(mapping.outputs['Result'],ramp.inputs['Fac'])
 ramp.color_ramp.elements[0].color=(.065,.18,.22,1);ramp.color_ramp.elements[1].color=(.35,.57,.66,1)
@@ -100,19 +100,28 @@ for e in ramp.color_ramp.elements:
 ramp.color_ramp.elements.new(.50).color=(.83,.57,.52,1)
 sky.inputs['Strength'].default_value=1.05
 # Bounded underwater atmosphere. Separate volume avoids placing fog above the waterline.
-vol=bpy.data.materials.new('Underwater atmosphere');vol.use_nodes=True;vn=vol.node_tree.nodes;vl=vol.node_tree.links;vn.remove(vn.get('Principled BSDF'));absorb=vn.new('ShaderNodeVolumeAbsorption');absorb.inputs['Color'].default_value=(.12,.52,.61,1);absorb.inputs['Density'].default_value=.115;scatter=vn.new('ShaderNodeVolumeScatter');scatter.inputs['Color'].default_value=(.20,.47,.54,1);scatter.inputs['Density'].default_value=.032;scatter.inputs['Anisotropy'].default_value=.35;add=vn.new('ShaderNodeAddShader');vl.new(absorb.outputs[0],add.inputs[0]);vl.new(scatter.outputs[0],add.inputs[1]);vl.new(add.outputs[0],vn.get('Material Output').inputs['Volume']);bpy.ops.mesh.primitive_cube_add(size=2,location=(0,0,-12.10));fog=bpy.context.object;fog.name='Underwater volume';fog.scale=(200,200,11.9);fog.data.materials.append(vol)
+vol=bpy.data.materials.new('Underwater atmosphere');vol.use_nodes=True;vn=vol.node_tree.nodes;vl=vol.node_tree.links;vn.remove(vn.get('Principled BSDF'));absorb=vn.new('ShaderNodeVolumeAbsorption');absorb.inputs['Color'].default_value=(.12,.52,.61,1);absorb.inputs['Density'].default_value=.115;scatter=vn.new('ShaderNodeVolumeScatter');scatter.inputs['Color'].default_value=(.20,.47,.54,1);scatter.inputs['Density'].default_value=.045;scatter.inputs['Anisotropy'].default_value=.35;add=vn.new('ShaderNodeAddShader');vl.new(absorb.outputs[0],add.inputs[0]);vl.new(scatter.outputs[0],add.inputs[1]);vl.new(add.outputs[0],vn.get('Material Output').inputs['Volume']);bpy.ops.mesh.primitive_cube_add(size=2,location=(0,0,-12.10));fog=bpy.context.object;fog.name='Underwater volume';fog.scale=(200,200,11.9);fog.data.materials.append(vol)
+# Subtle depth cues: sparse suspended micro-particles. Deterministic mesh; no 2D overlay.
+import random
+rng=random.Random(421);pv=[];pf=[]
+for _ in range(185):
+ x=rng.uniform(-4.5,4.5);y=rng.uniform(-6,3);z=rng.uniform(-5.7,-.34);r=rng.uniform(.003,.012);j=len(pv)
+ pv.extend([(x+r,y,z),(x-r,y,z),(x,y+r,z),(x,y-r,z),(x,y,z+r),(x,y,z-r)])
+ pf.extend(tuple(j+k for k in face) for face in [(0,2,4),(2,1,4),(1,3,4),(3,0,4),(2,0,5),(1,2,5),(3,1,5),(0,3,5)])
+pm=bpy.data.meshes.new('Suspended mineral particles');pm.from_pydata(pv,[],pf);pm.update();po=bpy.data.objects.new('Suspended mineral particles',pm);sc.collection.objects.link(po)
+particle,pb=material('Subtle suspended particles',(.18,.32,.33),.8);pb.inputs['Emission Color'].default_value=(.14,.32,.33,1);pb.inputs['Emission Strength'].default_value=.025;po.data.materials.append(particle)
 # Studio softboxes and warm sun, reusable without reference assets.
 def area(name,loc,power,size,color,target):
  data=bpy.data.lights.new(name,'AREA');data.energy=power;data.shape='DISK';data.size=size;data.color=color;o=bpy.data.objects.new(name,data);sc.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
 area('Warm key',(-3,-4,6),420,4,(1.,.76,.68),(0,0,0));area('Cool fill',(4,2,2),260,3,(.62,.88,1.),(0,0,-.5));area('Underwater edge',(-2,-1,-3),100,2,(.38,.85,1.),(0,-1,-1));area('Pearl bounce',(-1,-3,-1.8),90,2.5,(1.,.68,.56),(0,0,.05));area('Product front',(1.2,-2.8,-1.2),55,2.,(.78,.92,1.),(0,-1,-1.2))
 # Directional light shafts in the bounded volume. Artistic fills, not a physical sunlight forecast.
-spot=bpy.data.lights.new('Surface shafts','SPOT');spot.energy=950;spot.color=(.72,.90,1.);spot.spot_size=.64;spot.spot_blend=.75;spot.shadow_soft_size=.22;sp=bpy.data.objects.new('Surface shafts',spot);sc.collection.objects.link(sp);sp.location=(-2.7,-.7,3.8);sp.rotation_euler=(Vector((.5,-1,-4))-sp.location).to_track_quat('-Z','Y').to_euler()
+spot=bpy.data.lights.new('Surface shafts','SPOT');spot.energy=1150;spot.color=(.72,.90,1.);spot.spot_size=.64;spot.spot_blend=.75;spot.shadow_soft_size=.22;sp=bpy.data.objects.new('Surface shafts',spot);sc.collection.objects.link(sp);sp.location=(-2.7,-.7,3.8);sp.rotation_euler=(Vector((.5,-1,-4))-sp.location).to_track_quat('-Z','Y').to_euler()
 # Restrict studio softboxes to hero objects rather than the ocean.
 receivers=bpy.data.collections.new('Product light receivers')
 for o in [base,lid,hinge,*products]:receivers.objects.link(o)
 for o in [x for x in sc.objects if x.type=='LIGHT' and x.data.type=='AREA']:
  if hasattr(o,'light_linking'):o.light_linking.receiver_collection=receivers
-sun=bpy.data.lights.new('Low coastal sun','SUN');sun.energy=1.4;sun.angle=.09;sun.color=(1.,.79,.67);sun_obj=bpy.data.objects.new('Low coastal sun',sun);sc.collection.objects.link(sun_obj);sun_obj.rotation_euler=(.80,-.40,-.65)
+sun=bpy.data.lights.new('Low coastal sun','SUN');sun.energy=.85;sun.angle=.19;sun.color=(1.,.79,.67);sun_obj=bpy.data.objects.new('Low coastal sun',sun);sc.collection.objects.link(sun_obj);sun_obj.rotation_euler=(.80,-.40,-.65)
 cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Camera'));sc.collection.objects.link(cam);sc.camera=cam;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=24
 # Frame each pose using exactly the same canonical camera and projection as the runtime.
 def pose_at(t):return d['poses'][min(len(d['poses'])-1,max(0,round(t/d['duration']*(len(d['poses'])-1))))]
@@ -124,7 +133,7 @@ def set_pose(t):
  for v,(x,y,z) in zip(wm.vertices,vs):
   # x,y corresponds to AXE x,-z. Shelter around the stationary shell.
   q=-y;wave=.059*sin(1.35*x+.82*q-t*.91)+.026*sin(-2.15*x+2.9*q-t*1.32)+.012*sin(5.1*x-3.4*q+t*1.63)+.0035*sin(11.3*x+9.2*q-t*2.4);v.co.z=-.18+wave*(1-.82*math.exp(-(x*x+q*q)*1.25))*(1-smooth(span*.38,span*.5,max(abs(x),abs(q))))
- wm.update();aspect=args.width/args.height
+ wm.update();po.location=(.035*sin(t*.31),.045*sin(t*.23),.023*cos(t*.26));aspect=args.width/args.height
  if abs(aspect-16/9)<.002:shot=pose['shots']['landscape']
  elif abs(aspect-9/16)<.002:shot=pose['shots']['portrait']
  else:raise ValueError('Production optics require 16:9 or 9:16 output')

@@ -30,3 +30,6 @@ Natural reveal correction: the first draft's complete landscape sequence was loc
 
 ## dev.27 — shared camera and art pass
 Unified live mesh/background projection and exported Blender camera profiles; conservative finale framing now computed once in JS and independently checked in Blender. Added optical regression tests, nacre growth ridges, disk-shaped studio lights and textured seabed with procedural caustic approximation. Retried independent Blender dependencies and added more sampled poses in both orientations. Changes require new actual renderer evidence. No approved release.
+
+## Production Master dev.28–29
+Dev.27 all three workflows passed (46475319123, 46475319182, 46475319370). Downloaded and decoded both 140-frame drafts; landscape and portrait frames inspected, finale framing corrected but materials and seabed still stylized. Quantized seam-weld audit found 256 inconsistent shell edges and inward cap/hinge winding. Corrected canonical geometry and verified all nine solid roles/LOD (zero boundary, nonmanifold, inconsistent edges or degenerate triangles; positive volume). Added export gate and Blender seam weld, reduced synthetic water/caustic highlights, richer nacre, restrained particles. Art changes require fresh rendered review. No production media approval.
