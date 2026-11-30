@@ -3,21 +3,26 @@ import bpy, sys, argparse, json, math, os
 from pathlib import Path
 from mathutils import Vector
 from math import sin, cos, pi, sqrt
-p=argparse.ArgumentParser(); p.add_argument('--scene',required=True);p.add_argument('--hdr',required=True);p.add_argument('--out',required=True);p.add_argument('--width',type=int,default=960);p.add_argument('--height',type=int,default=540);p.add_argument('--samples',type=int,default=24);p.add_argument('--times',default='0,5,11.6');p.add_argument('--film',action='store_true');p.add_argument('--denoise',action='store_true'); args=p.parse_args(sys.argv[sys.argv.index('--')+1:]); d=json.loads(Path(args.scene).read_text());out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
+p=argparse.ArgumentParser(); p.add_argument('--scene',required=True);p.add_argument('--hdr',required=True);p.add_argument('--out',required=True);p.add_argument('--width',type=int,default=960);p.add_argument('--height',type=int,default=540);p.add_argument('--samples',type=int,default=24);p.add_argument('--times',default='0,5,11.6');p.add_argument('--film',action='store_true');p.add_argument('--denoise',action='store_true');p.add_argument('--frame-start',type=int,default=0);p.add_argument('--frame-end',type=int);p.add_argument('--no-blend',action='store_true'); args=p.parse_args(sys.argv[sys.argv.index('--')+1:]); d=json.loads(Path(args.scene).read_text());out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
 sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.samples=args.samples;sc.cycles.use_denoising=args.denoise;sc.cycles.max_bounces=10;sc.cycles.transmission_bounces=8;sc.cycles.glossy_bounces=4;sc.cycles.volume_bounces=2;sc.render.resolution_x=args.width;sc.render.resolution_y=args.height;sc.render.resolution_percentage=100;sc.render.image_settings.file_format='PNG';sc.render.fps=d['fps'];sc.render.film_transparent=False
 try: sc.view_settings.view_transform='AgX'
 except: pass
-sc.view_settings.exposure=0.05
+sc.view_settings.exposure=0.15
+sc.cycles.use_adaptive_sampling=True
+sc.cycles.adaptive_threshold=.035
 # Convert AXE's Y-up +Z-forward coordinates to Blender Z-up.
 def xyz(v):return (v[0],-v[2],v[1])
 def material(name,color,rough=.25,metal=0.,trans=0.,ior=1.45):
  m=bpy.data.materials.new(name);m.use_nodes=True;b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*color,1);b.inputs['Roughness'].default_value=rough;b.inputs['Metallic'].default_value=metal;b.inputs['IOR'].default_value=ior;b.inputs['Transmission Weight'].default_value=trans;return m,b
-shell,b=material('Nacre • layered pink',(.78,.20,.25),.30,.02);b.inputs['Coat Weight'].default_value=.38;b.inputs['Coat Roughness'].default_value=.16;b.inputs['Subsurface Weight'].default_value=.055;b.inputs['Subsurface Radius'].default_value=(.24,.10,.055)
+shell,b=material('Nacre • layered rose ivory',(.65,.30,.32),.32,.02);b.inputs['Coat Weight'].default_value=.30;b.inputs['Coat Roughness'].default_value=.21;b.inputs['Subsurface Weight'].default_value=.045;b.inputs['Subsurface Radius'].default_value=(.24,.10,.055)
+# Wide rose/ivory growth bands with restrained microtexture.
+n=shell.node_tree.nodes;l=shell.node_tree.links;tc=n.new('ShaderNodeTexCoord');sep=n.new('ShaderNodeSeparateXYZ');l.new(tc.outputs['Generated'],sep.inputs[0]);noise=n.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=5.5;noise.inputs['Detail'].default_value=4.;l.new(tc.outputs['Generated'],noise.inputs['Vector']);mix=n.new('ShaderNodeMixRGB');mix.blend_type='MIX';mix.inputs[0].default_value=.23;l.new(sep.outputs['Y'],mix.inputs[1]);l.new(noise.outputs['Fac'],mix.inputs[2]);r=n.new('ShaderNodeValToRGB');r.color_ramp.elements[0].position=.06;r.color_ramp.elements[0].color=(.36,.105,.11,1);r.color_ramp.elements[1].position=.94;r.color_ramp.elements[1].color=(.90,.69,.59,1);r.color_ramp.elements.new(.38).color=(.69,.28,.29,1);r.color_ramp.elements.new(.68).color=(.87,.49,.44,1);l.new(mix.outputs[0],r.inputs[0]);l.new(r.outputs['Color'],b.inputs['Base Color']);rough=n.new('ShaderNodeMapRange');rough.inputs['To Min'].default_value=.24;rough.inputs['To Max'].default_value=.40;l.new(noise.outputs['Fac'],rough.inputs['Value']);l.new(rough.outputs['Result'],b.inputs['Roughness'])
+if 'Thin Film Thickness' in b.inputs and 'Thin Film IOR' in b.inputs:b.inputs['Thin Film Thickness'].default_value=280.;b.inputs['Thin Film IOR'].default_value=1.40
 # Fine material maps are evaluated in object coordinates, not painted onto the image.
 def microdetail(m,b,scale,strength,dist):
  n=m.node_tree.nodes;l=m.node_tree.links;tc=n.new('ShaderNodeTexCoord');noise=n.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=scale;noise.inputs['Detail'].default_value=3.;bump=n.new('ShaderNodeBump');bump.inputs['Strength'].default_value=strength;bump.inputs['Distance'].default_value=dist;l.new(tc.outputs['Object'],noise.inputs['Vector']);l.new(noise.outputs['Fac'],bump.inputs['Height']);l.new(bump.outputs['Normal'],b.inputs['Normal']);return noise
-microdetail(shell,b,145,.14,.009);shell_bsdf=b;shell_bsdf.inputs['Emission Color'].default_value=(.63,.12,.15,1)
+microdetail(shell,b,145,.23,.006);shell_bsdf=b;shell_bsdf.inputs['Emission Color'].default_value=(.56,.17,.18,1)
 metal,b=material('Polished champagne metal',(.72,.51,.26),.17,.95)
 pearl,b=material('Baroque pearl',(.78,.67,.61),.18,.16);b.inputs['Coat Weight'].default_value=.48;microdetail(pearl,b,84,.11,.006)
 glass,b=material('Clear thick-wall perfume glass',(.98,1.,.995),.065,0,1.,1.47)
@@ -53,7 +58,7 @@ lid_origin=Vector(xyz((0,0,-.85)))
 for v in lid.data.vertices:v.co-=lid_origin
 lid.location=lid_origin
 # A physical undulating water surface; materials use transmission, not a screen-space substitute.
-water,b=material('Ocean dielectric',(.43,.75,.77),.14,0,1.,1.333);microdetail(water,b,14,.12,.015)
+water,b=material('Ocean dielectric',(.56,.83,.84),.085,0,1.,1.333);microdetail(water,b,19,.18,.013)
 N=180;span=24.;vs=[];fs=[]
 for j in range(N+1):
  for i in range(N+1):vs.append((span*(i/N-.5),span*(j/N-.5),-.18))
@@ -68,6 +73,10 @@ sea,b=material('Deep ocean',(.006,.045,.055),.84);bpy.ops.mesh.primitive_plane_a
 world=bpy.data.worlds.new('Photographic studio illumination');sc.world=world;world.use_nodes=True;n=world.node_tree.nodes;l=world.node_tree.links;env=n.new('ShaderNodeTexEnvironment');env.image=bpy.data.images.load(args.hdr);env.image.pack();l.new(env.outputs['Color'],n.get('Background').inputs['Color']);n.get('Background').inputs['Strength'].default_value=.75
 # Camera-facing horizon is an original sky, while photographic HDR lights the surfaces.
 texcoord=n.new('ShaderNodeTexCoord');sep=n.new('ShaderNodeSeparateXYZ');l.new(texcoord.outputs['Normal'],sep.inputs[0]);ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].color=(.12,.29,.34,1);ramp.color_ramp.elements[1].color=(.70,.40,.40,1);l.new(sep.outputs['Z'],ramp.inputs['Fac']);sky=n.new('ShaderNodeBackground');l.new(ramp.outputs['Color'],sky.inputs['Color']);sky.inputs['Strength'].default_value=.65;lp=n.new('ShaderNodeLightPath');mix=n.new('ShaderNodeMixShader');l.new(lp.outputs['Is Camera Ray'],mix.inputs[0]);l.new(n.get('Background').outputs[0],mix.inputs[1]);l.new(sky.outputs[0],mix.inputs[2]);l.new(mix.outputs[0],n.get('World Output').inputs['Surface'])
+# Outdoor sky dominates reflections; studio photograph contributes subtle material lighting.
+n.get('Background').inputs['Strength'].default_value=.45;sky.inputs['Strength'].default_value=.85
+ramp.color_ramp.elements[0].color=(.16,.32,.38,1);ramp.color_ramp.elements[1].color=(.82,.54,.49,1);ramp.color_ramp.elements.new(.36).color=(.72,.49,.45,1);ramp.color_ramp.elements.new(.72).color=(.25,.49,.59,1)
+l.remove(mix.inputs[0].links[0]);mix.inputs[0].default_value=.86
 # Bounded underwater atmosphere. Separate volume avoids placing fog above the waterline.
 vol=bpy.data.materials.new('Underwater atmosphere');vol.use_nodes=True;vn=vol.node_tree.nodes;vl=vol.node_tree.links;vn.remove(vn.get('Principled BSDF'));absorb=vn.new('ShaderNodeVolumeAbsorption');absorb.inputs['Color'].default_value=(.12,.52,.61,1);absorb.inputs['Density'].default_value=.19;scatter=vn.new('ShaderNodeVolumeScatter');scatter.inputs['Color'].default_value=(.20,.47,.54,1);scatter.inputs['Density'].default_value=.019;scatter.inputs['Anisotropy'].default_value=.35;add=vn.new('ShaderNodeAddShader');vl.new(absorb.outputs[0],add.inputs[0]);vl.new(scatter.outputs[0],add.inputs[1]);vl.new(add.outputs[0],vn.get('Material Output').inputs['Volume']);bpy.ops.mesh.primitive_cube_add(size=2,location=(0,0,-12.10));fog=bpy.context.object;fog.name='Underwater volume';fog.scale=(200,200,11.9);fog.data.materials.append(vol)
 # Studio softboxes and warm sun, reusable without reference assets.
@@ -76,20 +85,38 @@ def area(name,loc,power,size,color,target):
 area('Warm key',(-3,-4,6),420,4,(1.,.76,.68),(0,0,0));area('Cool fill',(4,2,2),260,3,(.62,.88,1.),(0,0,-.5));area('Underwater edge',(-2,-1,-3),65,2,(.38,.85,1.),(0,-1,-1));area('Pearl bounce',(-1,-3,-1.8),90,2.5,(1.,.68,.56),(0,0,.05));area('Product front',(1.2,-2.8,-1.2),55,2.,(.78,.92,1.),(0,-1,-1.2))
 # Directional light shafts in the bounded volume. Artistic fills, not a physical sunlight forecast.
 spot=bpy.data.lights.new('Surface shafts','SPOT');spot.energy=650;spot.color=(.72,.90,1.);spot.spot_size=.50;spot.spot_blend=.58;spot.shadow_soft_size=.22;sp=bpy.data.objects.new('Surface shafts',spot);sc.collection.objects.link(sp);sp.location=(-2.7,-.7,3.8);sp.rotation_euler=(Vector((.5,-1,-4))-sp.location).to_track_quat('-Z','Y').to_euler()
+# Restrict studio softboxes to hero objects rather than the ocean.
+receivers=bpy.data.collections.new('Product light receivers')
+for o in [base,lid,hinge,*products]:receivers.objects.link(o)
+for o in [x for x in sc.objects if x.type=='LIGHT' and x.data.type=='AREA']:
+ if hasattr(o,'light_linking'):o.light_linking.receiver_collection=receivers
+sun=bpy.data.lights.new('Low coastal sun','SUN');sun.energy=1.4;sun.angle=.09;sun.color=(1.,.79,.67);sun_obj=bpy.data.objects.new('Low coastal sun',sun);sc.collection.objects.link(sun_obj);sun_obj.rotation_euler=(.80,-.40,-.65)
 cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Camera'));sc.collection.objects.link(cam);sc.camera=cam;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=24
 # Frame each pose using exactly the same canonical camera and projection as the runtime.
 def pose_at(t):return d['poses'][min(len(d['poses'])-1,max(0,round(t/d['duration']*(len(d['poses'])-1))))]
 def smooth(a,b,x):q=max(0,min(1,(x-a)/(b-a)));return q*q*(3-2*q)
 def set_pose(t):
- pose=pose_at(t);shell_bsdf.inputs['Emission Strength'].default_value=.22*pose['depth'];lid.rotation_euler.x=-pose['lid'];b=pose['bottle'];R=A@Matrix.Rotation(-b[3],3,'X')@Ai
+ pose=pose_at(t);shell_bsdf.inputs['Emission Strength'].default_value=.075*pose['depth'];lid.rotation_euler.x=-pose['lid'];b=pose['bottle'];R=A@Matrix.Rotation(-b[3],3,'X')@Ai
  # AXE rotateYZ is a negative X rotation. Blender basis conversion preserves X.
  for o in products:o.location=xyz(b[:3]);o.rotation_euler=R.to_euler();o.scale=(pose['scale'],)*3;o.hide_render=not pose['visible']
  for v,(x,y,z) in zip(wm.vertices,vs):
   # x,y corresponds to AXE x,-z. Shelter around the stationary shell.
-  q=-y;wave=.044*sin(1.8*x+1.25*q+t*.73)+.019*sin(-2.7*x+3.7*q-t*1.13)+.008*sin(6.4*x-3.8*q+t*1.45);v.co.z=-.18+wave*(1-.82*math.exp(-(x*x+q*q)*1.25))*(1-smooth(span*.38,span*.5,max(abs(x),abs(q))))
- wm.update();cam.location=xyz(pose['camera']);cam.rotation_euler=(Vector(xyz(pose['target']))-cam.location).to_track_quat('-Z','Y').to_euler();aspect=args.width/args.height;focal=(1.68-.36*smooth(.7,1.6,pose['lid'])*(1-pose['horizon'])-.58*smooth(.05,1.05,-pose['camera'][1]))*min(1,aspect*1.25);prod=smooth(9.6,10,t);cam.data.lens=24*focal*(1+.24*prod);cam.data.shift_x=.095*prod if aspect>1 else 0;cam.data.shift_y=0 if aspect>1 else .08-.195*prod
+  q=-y;wave=.059*sin(1.35*x+.82*q-t*.91)+.026*sin(-2.15*x+2.9*q-t*1.32)+.012*sin(5.1*x-3.4*q+t*1.63)+.0035*sin(11.3*x+9.2*q-t*2.4);v.co.z=-.18+wave*(1-.82*math.exp(-(x*x+q*q)*1.25))*(1-smooth(span*.38,span*.5,max(abs(x),abs(q))))
+ wm.update();cam.location=xyz(pose['camera']);cam.rotation_euler=(Vector(xyz(pose['target']))-cam.location).to_track_quat('-Z','Y').to_euler();aspect=args.width/args.height;focal=(1.68-.36*smooth(.7,1.6,pose['lid'])*(1-pose['horizon'])-.58*smooth(.05,1.05,-pose['camera'][1]))*min(1,aspect*1.25);prod=smooth(9.6,10,t);reveal=smooth(2.55,4.8,t)*(1-smooth(5.25,6.1,t));cam.data.lens=24*focal*(1+.14*reveal+.34*prod);cam.data.shift_x=.095*prod if aspect>1 else 0;cam.data.shift_y=0 if aspect>1 else .06-.17*prod
+ # Final descent: aim slightly downward and close camera distance.
+ if prod>0:
+  cam.location.z+=.40*prod;cam.location.y+=.30*prod
+  cam.rotation_euler=(Vector(xyz(pose['target']))-cam.location).to_track_quat('-Z','Y').to_euler()
 # Film renders to numbered PNGs for deterministic external encoding; no giant render by default.
-times=[i/d['fps'] for i in range(len(d['poses']))] if args.film else [float(t) for t in args.times.split(',')]
-for i,t in enumerate(times):set_pose(t);sc.render.filepath=str(out/(f'frame_{i:05d}.png' if args.film else f'shot_{t:04.1f}.png'));bpy.ops.render.render(write_still=True)
-# Save editable last scene for professional asset iteration.
-bpy.ops.wm.save_as_mainfile(filepath=str(out/'cinematic.blend'))
+if args.width<16 or args.height<16 or args.samples<1:raise ValueError('Invalid render settings')
+if args.film:
+ count=len(d['poses']);end=count if args.frame_end is None else args.frame_end
+ if not 0<=args.frame_start<end<=count:raise ValueError('Invalid frame range')
+ times=[(i,d['duration']*i/(count-1)) for i in range(args.frame_start,end)]
+else:
+ times=list(enumerate(float(t) for t in args.times.split(',')))
+ if not times or any(not math.isfinite(t) or not 0<=t<=d['duration'] for _,t in times):raise ValueError('Invalid shot time')
+for i,t in times:
+ set_pose(t);sc.cycles.seed=17+i;sc.render.filepath=str(out/(f'frame_{i:05d}.png' if args.film else f'shot_{t:04.1f}.png'));bpy.ops.render.render(write_still=True)
+(out/'render-manifest.json').write_text(json.dumps({'schema':1,'brand':d['brand'],'width':args.width,'height':args.height,'samples':args.samples,'fps':d['fps'],'duration':d['duration'],'film':args.film,'frames':[i for i,t in times],'times':[t for i,t in times]},indent=2))
+if not args.no_blend:bpy.ops.wm.save_as_mainfile(filepath=str(out/'cinematic.blend'))
