@@ -5,15 +5,15 @@
   "gates": {
     "automatedRegression": {
       "approved": false,
-      "evidence": "dev.29 topology and dev.32 live/synthetic media regression passed (46479067270,46479299238). dev.33 integrated staging checks require fresh CI."
+      "evidence": "0b989dc complete regression and staging passed, historical actual MP4 browser compatibility passed (46479792376,46479792519). Latest optics changes require new tests."
     },
     "referenceVisualReview": {
       "approved": false,
-      "evidence": "dev.27 actual landscape and portrait samples inspected: no finale clipping, but regular caustic pattern, artificial specular highlights and uniform shell rejected. dev.29 art changes pending review."
+      "evidence": "dev.33 landscape shard samples inspected: improved coherent nacre shading, no closed-shell bottle protrusion; distant product reveal, clipped lid on transition and shell edge intruding into finale. Revised framing, macro lens and underwater gradient pending actual render review."
     },
     "fullMotionReview": {
       "approved": false,
-      "evidence": "dev.27 actual dual draft hash and full decode verified. New motion run 46479299303 blocked by external Blender HTTP 403; cache/recovery from prior verified run added. Full HD remains withheld until visual sign-off."
+      "evidence": "dev.27 full dual draft decoded and hash verified; actual historical MP4 compatibility succeeded on dev.33 (43 decoded frames, zero dropped in brief software CI sample). dev.33 new full draft not yet complete; Full HD not approved."
     },
     "approvedAssets": {
       "approved": false,

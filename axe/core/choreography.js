@@ -26,21 +26,22 @@ export function bottleClearance(p){let d=Infinity;const [bx,by,bz,a]=p.bottle,c=
 export function cameraProjection(pose,aspect){
  if(!Number.isFinite(aspect)||aspect<=0)throw Error('Invalid camera aspect');
  const {t,lid,bottle,horizon,scale}=pose;
- const prod=easeRange(t,9.6,10),reveal=easeRange(t,2.55,4.8)*(1-easeRange(t,5.25,6.1));
+ const prod=easeRange(t,9.15,10.15),reveal=easeRange(t,4.35,5.35)*(1-easeRange(t,5.95,6.75));
  const lerp=(a,b,q)=>a.map((v,i)=>v+(b[i]-v)*q);
  const sub=(a,b)=>a.map((v,i)=>v-b[i]);
  const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
  const norm=v=>{const n=Math.hypot(...v);if(n<1e-9)throw Error('Degenerate camera');return v.map(x=>x/n)};
  const subject=[bottle[0],bottle[1]+.10*scale,bottle[2]];
- const camera=lerp(pose.camera,[.08,-.57,bottle[2]+1.80],prod);
- const target=lerp(pose.target,subject,prod);
- const shift=[aspect>=1?.07*prod:0,aspect>=1?0:.06-.10*prod];
- const raw=(1.68-.36*easeRange(lid,.7,1.6)*(1-horizon)-.58*easeRange(-pose.camera[1],.05,1.05))*Math.min(1,aspect*1.25)*(1+.08*reveal);
- const desired=Math.hypot(...sub(camera,subject))/(aspect>=1?1.60:1.85);
+ const camera=lerp(pose.camera,[.06,-.35,bottle[2]+1.40],prod);
+ const target=lerp(lerp(pose.target,subject,reveal),subject,prod);
+ const shellShift=.085*easeRange(lid,.4,1.5)*(1-easeRange(t,6.65,7.35));
+ const shift=[aspect>=1?.09*prod:0,(aspect>=1?shellShift:.06)*(1-prod)*(1-reveal)-.015*prod];
+ const raw=(1.68-.36*easeRange(lid,.7,1.6)*(1-horizon)-.58*easeRange(-pose.camera[1],.05,1.05))*Math.min(1,aspect*1.25)*(1-.06*easeRange(lid,.7,1.6))*(1+1.24*reveal);
+ const desired=Math.hypot(...sub(camera,subject))/(aspect>=1?1.10:1.35);
  let focal=raw*(1-prod)+desired*prod;
  const f=norm(sub(target,camera)),r=norm(cross(f,[0,1,0])),u=cross(r,f);
- if(t>=9.6){
+ if(t>=8.55||reveal>.01){
   let bound=Infinity;const [bx,by,bz,a]=bottle,c=Math.cos(a),s=Math.sin(a);
   for(const x of [-.38,.38])for(const y of [-.48,.79])for(const z of [-.30,.30]){
    const v=sub([bx+x*scale,by+(c*y+s*z)*scale,bz+(-s*y+c*z)*scale],camera),depth=dot(v,f);

@@ -66,7 +66,7 @@ lid_origin=Vector(xyz((0,0,-.85)))
 for v in lid.data.vertices:v.co-=lid_origin
 lid.location=lid_origin
 # A physical undulating water surface; materials use transmission, not a screen-space substitute.
-water,b=material('Ocean dielectric',(.67,.88,.89),.18,0,1.,1.333);microdetail(water,b,24,.18,.012)
+water,b=material('Ocean dielectric',(.67,.88,.89),.22,0,1.,1.333);microdetail(water,b,29,.15,.009)
 N=180;span=24.;vs=[];fs=[]
 for j in range(N+1):
  for i in range(N+1):vs.append((span*(i/N-.5),span*(j/N-.5),-.18))
@@ -115,14 +115,16 @@ def area(name,loc,power,size,color,target):
  data=bpy.data.lights.new(name,'AREA');data.energy=power;data.shape='DISK';data.size=size;data.color=color;o=bpy.data.objects.new(name,data);sc.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
 area('Warm key',(-3,-4,6),420,4,(1.,.76,.68),(0,0,0));area('Cool fill',(4,2,2),260,3,(.62,.88,1.),(0,0,-.5));area('Underwater edge',(-2,-1,-3),100,2,(.38,.85,1.),(0,-1,-1));area('Pearl bounce',(-1,-3,-1.8),90,2.5,(1.,.68,.56),(0,0,.05));area('Product front',(1.2,-2.8,-1.2),55,2.,(.78,.92,1.),(0,-1,-1.2))
 # Directional light shafts in the bounded volume. Artistic fills, not a physical sunlight forecast.
-spot=bpy.data.lights.new('Surface shafts','SPOT');spot.energy=1150;spot.color=(.72,.90,1.);spot.spot_size=.64;spot.spot_blend=.75;spot.shadow_soft_size=.22;sp=bpy.data.objects.new('Surface shafts',spot);sc.collection.objects.link(sp);sp.location=(-2.7,-.7,3.8);sp.rotation_euler=(Vector((.5,-1,-4))-sp.location).to_track_quat('-Z','Y').to_euler()
+spot=bpy.data.lights.new('Surface shafts','SPOT');spot.energy=900;spot.color=(.72,.90,1.);spot.spot_size=.64;spot.spot_blend=.75;spot.shadow_soft_size=.22;sp=bpy.data.objects.new('Surface shafts',spot);sc.collection.objects.link(sp);sp.location=(-2.7,-.7,3.8);sp.rotation_euler=(Vector((.5,-1,-4))-sp.location).to_track_quat('-Z','Y').to_euler()
 # Restrict studio softboxes to hero objects rather than the ocean.
 receivers=bpy.data.collections.new('Product light receivers')
 for o in [base,lid,hinge,*products]:receivers.objects.link(o)
 for o in [x for x in sc.objects if x.type=='LIGHT' and x.data.type=='AREA']:
  if hasattr(o,'light_linking'):o.light_linking.receiver_collection=receivers
-sun=bpy.data.lights.new('Low coastal sun','SUN');sun.energy=.85;sun.angle=.19;sun.color=(1.,.79,.67);sun_obj=bpy.data.objects.new('Low coastal sun',sun);sc.collection.objects.link(sun_obj);sun_obj.rotation_euler=(.80,-.40,-.65)
+sun=bpy.data.lights.new('Low coastal sun','SUN');sun.energy=.72;sun.angle=.32;sun.color=(1.,.79,.67);sun_obj=bpy.data.objects.new('Low coastal sun',sun);sc.collection.objects.link(sun_obj);sun_obj.rotation_euler=(.80,-.40,-.65)
 cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Camera'));sc.collection.objects.link(cam);sc.camera=cam;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=24
+# Large low-intensity underwater fill, restricted to atmosphere and seabed to retain product contrast.
+ambient=bpy.data.lights.new('Deep water gradient','AREA');ambient.energy=380;ambient.shape='DISK';ambient.size=5.;ambient.color=(.19,.52,.62);ao=bpy.data.objects.new('Deep water gradient',ambient);sc.collection.objects.link(ao);ao.location=(-3.6,1.8,-1.6);ao.rotation_euler=(Vector((0.,0.,-4.7))-ao.location).to_track_quat('-Z','Y').to_euler()
 # Frame each pose using exactly the same canonical camera and projection as the runtime.
 def pose_at(t):return d['poses'][min(len(d['poses'])-1,max(0,round(t/d['duration']*(len(d['poses'])-1))))]
 def smooth(a,b,x):q=max(0,min(1,(x-a)/(b-a)));return q*q*(3-2*q)
@@ -132,7 +134,7 @@ def set_pose(t):
  for o in products:o.location=xyz(b[:3]);o.rotation_euler=R.to_euler();o.scale=(pose['scale'],)*3;o.hide_render=not pose['visible']
  for v,(x,y,z) in zip(wm.vertices,vs):
   # x,y corresponds to AXE x,-z. Shelter around the stationary shell.
-  q=-y;wave=.059*sin(1.35*x+.82*q-t*.91)+.026*sin(-2.15*x+2.9*q-t*1.32)+.012*sin(5.1*x-3.4*q+t*1.63)+.0035*sin(11.3*x+9.2*q-t*2.4);v.co.z=-.18+wave*(1-.82*math.exp(-(x*x+q*q)*1.25))*(1-smooth(span*.38,span*.5,max(abs(x),abs(q))))
+  q=-y;wave=.047*sin(1.35*x+.82*q-t*.91+.33*sin(q*1.7))+.027*sin(-2.15*x+2.9*q-t*1.32+.45*sin(x*.92))+.014*sin(5.1*x-3.4*q+t*1.63)+.007*sin(7.2*x+4.9*q-t*1.77)+.0035*sin(11.3*x+9.2*q-t*2.4);v.co.z=-.18+wave*(1-.82*math.exp(-(x*x+q*q)*1.25))*(1-smooth(span*.38,span*.5,max(abs(x),abs(q))))
  wm.update();po.location=(.035*sin(t*.31),.045*sin(t*.23),.023*cos(t*.26));aspect=args.width/args.height
  if abs(aspect-16/9)<.002:shot=pose['shots']['landscape']
  elif abs(aspect-9/16)<.002:shot=pose['shots']['portrait']
