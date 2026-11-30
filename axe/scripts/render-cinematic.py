@@ -2,6 +2,7 @@
 import bpy, sys, argparse, json, math, os
 from pathlib import Path
 from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
 from math import sin, cos, pi, sqrt
 p=argparse.ArgumentParser(); p.add_argument('--scene',required=True);p.add_argument('--hdr',required=True);p.add_argument('--out',required=True);p.add_argument('--width',type=int,default=960);p.add_argument('--height',type=int,default=540);p.add_argument('--samples',type=int,default=24);p.add_argument('--times',default='0,5,11.6');p.add_argument('--film',action='store_true');p.add_argument('--denoise',action='store_true');p.add_argument('--frame-start',type=int,default=0);p.add_argument('--frame-end',type=int);p.add_argument('--no-blend',action='store_true'); args=p.parse_args(sys.argv[sys.argv.index('--')+1:]); d=json.loads(Path(args.scene).read_text());out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
@@ -76,13 +77,21 @@ texcoord=n.new('ShaderNodeTexCoord');sep=n.new('ShaderNodeSeparateXYZ');l.new(te
 # Outdoor sky dominates reflections; studio photograph contributes subtle material lighting.
 n.get('Background').inputs['Strength'].default_value=.45;sky.inputs['Strength'].default_value=.85
 ramp.color_ramp.elements[0].color=(.16,.32,.38,1);ramp.color_ramp.elements[1].color=(.82,.54,.49,1);ramp.color_ramp.elements.new(.36).color=(.72,.49,.45,1);ramp.color_ramp.elements.new(.72).color=(.25,.49,.59,1)
-l.remove(mix.inputs[0].links[0]);mix.inputs[0].default_value=.86
+l.remove(mix.inputs[0].links[0]);mix.inputs[0].default_value=.95
+# Map the signed sky direction to a true horizon gradient.
+mapping=n.new('ShaderNodeMapRange');mapping.inputs['From Min'].default_value=-1.;mapping.inputs['From Max'].default_value=1.;mapping.inputs['To Min'].default_value=0.;mapping.inputs['To Max'].default_value=1.;l.new(sep.outputs['Z'],mapping.inputs['Value']);l.new(mapping.outputs['Result'],ramp.inputs['Fac'])
+ramp.color_ramp.elements[0].color=(.065,.18,.22,1);ramp.color_ramp.elements[1].color=(.35,.57,.66,1)
+for e in ramp.color_ramp.elements:
+ if abs(e.position-.36)<.001:e.color=(.24,.42,.48,1)
+ if abs(e.position-.72)<.001:e.color=(.48,.62,.68,1)
+ramp.color_ramp.elements.new(.50).color=(.83,.57,.52,1)
+sky.inputs['Strength'].default_value=1.05
 # Bounded underwater atmosphere. Separate volume avoids placing fog above the waterline.
-vol=bpy.data.materials.new('Underwater atmosphere');vol.use_nodes=True;vn=vol.node_tree.nodes;vl=vol.node_tree.links;vn.remove(vn.get('Principled BSDF'));absorb=vn.new('ShaderNodeVolumeAbsorption');absorb.inputs['Color'].default_value=(.12,.52,.61,1);absorb.inputs['Density'].default_value=.19;scatter=vn.new('ShaderNodeVolumeScatter');scatter.inputs['Color'].default_value=(.20,.47,.54,1);scatter.inputs['Density'].default_value=.019;scatter.inputs['Anisotropy'].default_value=.35;add=vn.new('ShaderNodeAddShader');vl.new(absorb.outputs[0],add.inputs[0]);vl.new(scatter.outputs[0],add.inputs[1]);vl.new(add.outputs[0],vn.get('Material Output').inputs['Volume']);bpy.ops.mesh.primitive_cube_add(size=2,location=(0,0,-12.10));fog=bpy.context.object;fog.name='Underwater volume';fog.scale=(200,200,11.9);fog.data.materials.append(vol)
+vol=bpy.data.materials.new('Underwater atmosphere');vol.use_nodes=True;vn=vol.node_tree.nodes;vl=vol.node_tree.links;vn.remove(vn.get('Principled BSDF'));absorb=vn.new('ShaderNodeVolumeAbsorption');absorb.inputs['Color'].default_value=(.12,.52,.61,1);absorb.inputs['Density'].default_value=.115;scatter=vn.new('ShaderNodeVolumeScatter');scatter.inputs['Color'].default_value=(.20,.47,.54,1);scatter.inputs['Density'].default_value=.032;scatter.inputs['Anisotropy'].default_value=.35;add=vn.new('ShaderNodeAddShader');vl.new(absorb.outputs[0],add.inputs[0]);vl.new(scatter.outputs[0],add.inputs[1]);vl.new(add.outputs[0],vn.get('Material Output').inputs['Volume']);bpy.ops.mesh.primitive_cube_add(size=2,location=(0,0,-12.10));fog=bpy.context.object;fog.name='Underwater volume';fog.scale=(200,200,11.9);fog.data.materials.append(vol)
 # Studio softboxes and warm sun, reusable without reference assets.
 def area(name,loc,power,size,color,target):
  data=bpy.data.lights.new(name,'AREA');data.energy=power;data.shape='RECTANGLE';data.size=size;data.size_y=size*.42;data.color=color;o=bpy.data.objects.new(name,data);sc.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
-area('Warm key',(-3,-4,6),420,4,(1.,.76,.68),(0,0,0));area('Cool fill',(4,2,2),260,3,(.62,.88,1.),(0,0,-.5));area('Underwater edge',(-2,-1,-3),65,2,(.38,.85,1.),(0,-1,-1));area('Pearl bounce',(-1,-3,-1.8),90,2.5,(1.,.68,.56),(0,0,.05));area('Product front',(1.2,-2.8,-1.2),55,2.,(.78,.92,1.),(0,-1,-1.2))
+area('Warm key',(-3,-4,6),420,4,(1.,.76,.68),(0,0,0));area('Cool fill',(4,2,2),260,3,(.62,.88,1.),(0,0,-.5));area('Underwater edge',(-2,-1,-3),100,2,(.38,.85,1.),(0,-1,-1));area('Pearl bounce',(-1,-3,-1.8),90,2.5,(1.,.68,.56),(0,0,.05));area('Product front',(1.2,-2.8,-1.2),55,2.,(.78,.92,1.),(0,-1,-1.2))
 # Directional light shafts in the bounded volume. Artistic fills, not a physical sunlight forecast.
 spot=bpy.data.lights.new('Surface shafts','SPOT');spot.energy=650;spot.color=(.72,.90,1.);spot.spot_size=.50;spot.spot_blend=.58;spot.shadow_soft_size=.22;sp=bpy.data.objects.new('Surface shafts',spot);sc.collection.objects.link(sp);sp.location=(-2.7,-.7,3.8);sp.rotation_euler=(Vector((.5,-1,-4))-sp.location).to_track_quat('-Z','Y').to_euler()
 # Restrict studio softboxes to hero objects rather than the ocean.
@@ -102,11 +111,25 @@ def set_pose(t):
  for v,(x,y,z) in zip(wm.vertices,vs):
   # x,y corresponds to AXE x,-z. Shelter around the stationary shell.
   q=-y;wave=.059*sin(1.35*x+.82*q-t*.91)+.026*sin(-2.15*x+2.9*q-t*1.32)+.012*sin(5.1*x-3.4*q+t*1.63)+.0035*sin(11.3*x+9.2*q-t*2.4);v.co.z=-.18+wave*(1-.82*math.exp(-(x*x+q*q)*1.25))*(1-smooth(span*.38,span*.5,max(abs(x),abs(q))))
- wm.update();cam.location=xyz(pose['camera']);cam.rotation_euler=(Vector(xyz(pose['target']))-cam.location).to_track_quat('-Z','Y').to_euler();aspect=args.width/args.height;focal=(1.68-.36*smooth(.7,1.6,pose['lid'])*(1-pose['horizon'])-.58*smooth(.05,1.05,-pose['camera'][1]))*min(1,aspect*1.25);prod=smooth(9.6,10,t);reveal=smooth(2.55,4.8,t)*(1-smooth(5.25,6.1,t));cam.data.lens=24*focal*(1+.14*reveal+.34*prod);cam.data.shift_x=.095*prod if aspect>1 else 0;cam.data.shift_y=0 if aspect>1 else .06-.17*prod
- # Final descent: aim slightly downward and close camera distance.
+ wm.update();cam.location=xyz(pose['camera']);cam.rotation_euler=(Vector(xyz(pose['target']))-cam.location).to_track_quat('-Z','Y').to_euler();aspect=args.width/args.height;focal=(1.68-.36*smooth(.7,1.6,pose['lid'])*(1-pose['horizon'])-.58*smooth(.05,1.05,-pose['camera'][1]))*min(1,aspect*1.25);prod=smooth(9.6,10,t);reveal=smooth(2.55,4.8,t)*(1-smooth(5.25,6.1,t));cam.data.lens=24*focal*(1+.08*reveal);cam.data.shift_x=.07*prod if aspect>1 else 0;cam.data.shift_y=0 if aspect>1 else .06-.10*prod
+ # Product-centered underwater finale. Use a down-looking camera rather than
+ # enlarging the prior shot until the bottle is cropped at the lower boundary.
  if prod>0:
-  cam.location.z+=.40*prod;cam.location.y+=.30*prod
-  cam.rotation_euler=(Vector(xyz(pose['target']))-cam.location).to_track_quat('-Z','Y').to_euler()
+  subject=Vector(xyz((b[0],b[1]+.10*pose['scale'],b[2])))
+  final_camera=Vector(xyz((.08,-.57,b[2]+1.80)))
+  cam.location=cam.location.lerp(final_camera,prod)
+  target=Vector(xyz(pose['target'])).lerp(subject,prod)
+  cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
+  desired=24*(cam.location-subject).length/(1.60 if aspect>1 else 1.85)
+  cam.data.lens=cam.data.lens*(1-prod)+desired*prod
+  # Geometric framing gate over all bottle components, independent of the rendered pixels.
+  if t>=9.6 and pose['visible']:
+   bpy.context.view_layer.update()
+   for attempt in range(12):
+    pts=[world_to_camera_view(sc,cam,o.matrix_world@Vector(v)) for o in products for v in o.bound_box]
+    if all(q.z>0 and .035<=q.x<=.965 and .035<=q.y<=.965 for q in pts):break
+    cam.data.lens*=.91;bpy.context.view_layer.update()
+   else:raise RuntimeError('Product cannot be safely framed at '+str(t))
 # Film renders to numbered PNGs for deterministic external encoding; no giant render by default.
 if args.width<16 or args.height<16 or args.samples<1:raise ValueError('Invalid render settings')
 if args.film:

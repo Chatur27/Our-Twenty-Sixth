@@ -16,7 +16,31 @@ concurrency:
   group: axe-motion-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  dependencies:
+    if: github.ref == 'refs/heads/axe-engine'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Download verified dependencies once
+        run: |
+          mkdir -p /tmp/axe-deps
+          cd /tmp/axe-deps
+          base=https://download.blender.org/release/Blender4.2
+          archive=blender-4.2.17-linux-x64.tar.xz
+          curl --fail --location --retry 4 --retry-all-errors --retry-delay 5 --max-time 180 -o "$archive" "$base/$archive"
+          curl --fail --location --retry 4 --retry-all-errors --retry-delay 5 --max-time 60 -o blender.sha256 "$base/blender-4.2.17.sha256"
+          grep " $archive$" blender.sha256 | sha256sum -c
+          curl --fail --location --retry 4 --retry-all-errors --retry-delay 5 --max-time 90 -o studio.hdr https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_03_1k.hdr
+          echo '30933d55e45f0795daf49f3cbefbe0e5ebcb821ee04fb0a2818c02ffc3938817  studio.hdr' | sha256sum -c
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axe-render-deps
+          path: /tmp/axe-deps/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
   render:
+    needs: dependencies
     if: github.ref == 'refs/heads/axe-engine'
     strategy:
       fail-fast: false
@@ -31,18 +55,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Fetch pinned renderer and photographic environment
+      - uses: actions/download-artifact@v4
+        with:
+          name: axe-render-deps
+          path: /tmp/axe-deps
+      - name: Verify and unpack shared renderer
         run: |
-          cd /tmp
-          base=https://download.blender.org/release/Blender4.2
+          cd /tmp/axe-deps
           archive=blender-4.2.17-linux-x64.tar.xz
-          curl --fail --location --retry 2 --max-time 180 -o "$archive" "$base/$archive"
-          curl --fail --location --retry 2 --max-time 60 -o blender.sha256 "$base/blender-4.2.17.sha256"
           grep " $archive$" blender.sha256 | sha256sum -c
-          tar -xf "$archive"
+          echo '30933d55e45f0795daf49f3cbefbe0e5ebcb821ee04fb0a2818c02ffc3938817  studio.hdr' | sha256sum -c
+          tar -xf "$archive" -C /tmp
+          cp studio.hdr /tmp/studio.hdr
           echo "/tmp/blender-4.2.17-linux-x64" >> "$GITHUB_PATH"
-          curl --fail --location --retry 2 --max-time 90 -o /tmp/studio.hdr https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_03_1k.hdr
-          echo '30933d55e45f0795daf49f3cbefbe0e5ebcb821ee04fb0a2818c02ffc3938817  /tmp/studio.hdr' | sha256sum -c
       - name: Render contiguous shard
         env:
           QUALITY: ${{ inputs.quality || 'draft' }}
@@ -71,6 +96,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: /tmp/shards
+          pattern: '[lp]*-*'
       - name: Assemble and decode every frame
         env:
           QUALITY: ${{ inputs.quality || 'draft' }}

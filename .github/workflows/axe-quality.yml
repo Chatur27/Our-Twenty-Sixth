@@ -28,3 +28,4 @@ jobs:
 
       - run: ffmpeg -version || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
       - run: python tests/cinematic_browser.py
+      - run: python tests/film_assembly_test.py

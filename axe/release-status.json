@@ -5,15 +5,15 @@
   "gates": {
     "automatedRegression": {
       "approved": false,
-      "evidence": "dev.17 completed still render run 46468962669; intermediate regression checkpoints 46471402973 and 46471265958 green; final integrated build requires fresh CI."
+      "evidence": "dev.25 run 46472162352: 57/57 unit tests, reproducible build, mandatory WebGL passed. Real-media fixture failed because it mutated data after registry registration; corrected fixture pending CI."
     },
     "referenceVisualReview": {
       "approved": false,
-      "evidence": "dev.17 artifact visually inspected and rejected: studio reflections, flat shell, weak ocean atmosphere. New art pass awaiting renders."
+      "evidence": "dev.20 artifact and draft frames visually inspected; landscape finale crops bottle and underwater depth insufficient. Product-centered framing and geometric margin gate added, awaiting new render."
     },
     "fullMotionReview": {
       "approved": false,
-      "evidence": "Draft motion run 46471459333 queued; no approved full-length film."
+      "evidence": "First draft run 46471459333: 15/16 shards passed; one external Blender download returned 403. Shared verified dependency artifact and replacement draft workflow configured. No approved film."
     },
     "approvedAssets": {
       "approved": false,
