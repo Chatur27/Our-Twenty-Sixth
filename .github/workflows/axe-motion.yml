@@ -2,7 +2,7 @@ name: AXE internal motion production
 on:
   push:
     branches: [axe-engine]
-    paths: ['.github/workflows/axe-motion.yml','axe/core/choreography.js','axe/assets/geometry.js','axe/scripts/export-cinematic.js','axe/scripts/render-cinematic.py']
+    paths: ['.github/workflows/axe-motion.yml','axe/core/choreography.js','axe/assets/geometry.js','axe/scripts/export-cinematic.js','axe/scripts/render-cinematic.py','axe/scripts/assemble-film.py']
   workflow_dispatch:
     inputs:
       quality:
@@ -12,6 +12,7 @@ on:
         default: draft
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: axe-motion-${{ github.ref }}
   cancel-in-progress: true
@@ -21,10 +22,30 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - name: Download verified dependencies once
+      - uses: actions/cache@v4
+        id: deps-cache
+        with:
+          path: /tmp/axe-deps
+          key: axe-blender-4.2.17-studio-small-03-v1
+      - name: Recover dependencies from previously successful run
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46473474326
+          name: axe-render-deps
+          path: /tmp/axe-deps
+      - name: Verify cached dependencies or download from official sources
         run: |
+          set -euo pipefail
           mkdir -p /tmp/axe-deps
           cd /tmp/axe-deps
+          if test -s blender-4.2.17-linux-x64.tar.xz && test -s blender.sha256 && test -s studio.hdr && grep ' blender-4.2.17-linux-x64.tar.xz$' blender.sha256 | sha256sum -c && echo '30933d55e45f0795daf49f3cbefbe0e5ebcb821ee04fb0a2818c02ffc3938817  studio.hdr' | sha256sum -c; then
+            echo 'Verified cached renderer and HDRI'
+            exit 0
+          fi
+          rm -f blender-4.2.17-linux-x64.tar.xz blender.sha256 studio.hdr
           base=https://download.blender.org/release/Blender4.2
           archive=blender-4.2.17-linux-x64.tar.xz
           curl --fail --location --retry 4 --retry-all-errors --retry-delay 5 --max-time 180 -o "$archive" "$base/$archive"

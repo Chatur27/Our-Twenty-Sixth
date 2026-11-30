@@ -1,0 +1,51 @@
+name: AXE historical rendered media compatibility
+on:
+  push:
+    branches: [axe-engine]
+    paths: ['.github/workflows/axe-media-compat.yml']
+  workflow_dispatch:
+    inputs:
+      render_run:
+        description: Previously successful AXE motion workflow run ID
+        default: '46475319370'
+        required: true
+      render_commit:
+        description: Exact source SHA of the artifact (not current code)
+        default: '9f4edfeeb9e98d213278b8035a637e4a9be10361'
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  historic-media:
+    if: github.ref == 'refs/heads/axe-engine'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.render_run || '46475319370' }}
+          name: axe-internal-motion-draft
+          path: /tmp/axe-actual-films
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - name: Historical draft compatibility on current source
+        env:
+          AXE_RENDERED_MEDIA_DIR: /tmp/axe-actual-films
+          AXE_RENDERED_COMMIT: ${{ inputs.render_commit || '9f4edfeeb9e98d213278b8035a637e4a9be10361' }}
+          AXE_MEDIA_QA_REPORT: /tmp/axe-media-browser.json
+        run: python axe/tests/cinematic_browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axe-historical-media-browser-evidence
+          path: /tmp/axe-media-browser.json
+          retention-days: 7
+          if-no-files-found: error

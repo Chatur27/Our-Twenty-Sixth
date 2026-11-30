@@ -5,7 +5,7 @@
   "gates": {
     "automatedRegression": {
       "approved": false,
-      "evidence": "dev.27 regression 46475319123 passed; new topology and media changes require fresh CI."
+      "evidence": "dev.29 topology and dev.32 live/synthetic media regression passed (46479067270,46479299238). dev.33 integrated staging checks require fresh CI."
     },
     "referenceVisualReview": {
       "approved": false,
@@ -13,7 +13,7 @@
     },
     "fullMotionReview": {
       "approved": false,
-      "evidence": "dev.27 workflow 46475319370 succeeded, independently decoded 280/280 frames (both orientations, 12 fps low-res) and verified SHA-256. Full HD not approved or launched."
+      "evidence": "dev.27 actual dual draft hash and full decode verified. New motion run 46479299303 blocked by external Blender HTTP 403; cache/recovery from prior verified run added. Full HD remains withheld until visual sign-off."
     },
     "approvedAssets": {
       "approved": false,
