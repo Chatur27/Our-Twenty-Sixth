@@ -2,7 +2,7 @@ name: AXE offline cinematic asset QA
 on:
   push:
     branches: [axe-engine]
-    paths: ['axe/scripts/export-cinematic.js','axe/scripts/render-cinematic.py','.github/workflows/axe-cinematic.yml']
+    paths: ['axe/scripts/export-cinematic.js','axe/scripts/render-cinematic.py','axe/core/choreography.js','.github/workflows/axe-cinematic.yml']
   workflow_dispatch:
 permissions:
   contents: read

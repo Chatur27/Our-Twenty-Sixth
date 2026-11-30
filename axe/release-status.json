@@ -5,15 +5,15 @@
   "gates": {
     "automatedRegression": {
       "approved": false,
-      "evidence": "dev.25 run 46472162352: 57/57 unit tests, reproducible build, mandatory WebGL passed. Real-media fixture failed because it mutated data after registry registration; corrected fixture pending CI."
+      "evidence": "Complete dev.25 correction run 46472870275 passed unit tests, reproducible build, WebGL, actual browser media and film assembly; new always-present choreography needs fresh CI."
     },
     "referenceVisualReview": {
       "approved": false,
-      "evidence": "dev.20 artifact and draft frames visually inspected; landscape finale crops bottle and underwater depth insufficient. Product-centered framing and geometric margin gate added, awaiting new render."
+      "evidence": "First draft rejected: abrupt visibility switch, cropped finale and stylized visuals. New centered camera and physically present bottle require fresh rendered inspection."
     },
     "fullMotionReview": {
       "approved": false,
-      "evidence": "First draft run 46471459333: 15/16 shards passed; one external Blender download returned 403. Shared verified dependency artifact and replacement draft workflow configured. No approved film."
+      "evidence": "First landscape sequence assembled locally (140 contiguous frames, 11.666667s, complete H.264 decode); portrait failed one download, no approved film. Replacement render queued with shared verified dependencies and revised reveal."
     },
     "approvedAssets": {
       "approved": false,

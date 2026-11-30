@@ -2,7 +2,7 @@ name: AXE internal motion production
 on:
   push:
     branches: [axe-engine]
-    paths: ['.github/workflows/axe-motion.yml']
+    paths: ['.github/workflows/axe-motion.yml','axe/core/choreography.js']
   workflow_dispatch:
     inputs:
       quality:
