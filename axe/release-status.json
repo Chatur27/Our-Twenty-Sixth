@@ -5,7 +5,7 @@
   "gates": {
     "automatedRegression": {
       "approved": false,
-      "evidence": "2ed85b4 final regression and cross-browser checks passed; latest runtime suspension and DOM update optimization pending tests."
+      "evidence": "22e11a3 full regression and cross-browser passed 46483389349; historical actual MP4 complete playback passed 46483389440. Exact frame timing changes pending fresh regression."
     },
     "referenceVisualReview": {
       "approved": false,
@@ -21,7 +21,7 @@
     },
     "targetDevicePerformance": {
       "approved": false,
-      "evidence": "Adaptive playback drift control and actual-film browser QA instrumented; physical devices untested."
+      "evidence": "Historical fixed dev.27 draft: dev.38 3/136 drops each orientation; dev.39 2/136 (1.47%) each, below prior result but above 1% target. Software only; physical device evidence missing."
     },
     "commercialDeployment": {
       "approved": false,

@@ -44,7 +44,7 @@ def stage(folder,review_path,dest,commit):
             target=root/'media'/names[f['file']];shutil.copyfile(p,target)
             with target.open('rb') as s:
                 if hashlib.file_digest(s,'sha256').hexdigest()!=f['sha256']:raise ValueError('Staged copy mismatch')
-        (root/'media-descriptor.json').write_text(json.dumps({'schema':1,'approved':True,'duration':11.6,'landscape':'media/tideline-wide.mp4','portrait':'media/tideline-tall.mp4'},indent=2)+'\n')
+        (root/'media-descriptor.json').write_text(json.dumps({'schema':1,'approved':True,'duration':11.6,'frameRate':24,'frameCount':279,'landscape':'media/tideline-wide.mp4','portrait':'media/tideline-tall.mp4'},indent=2)+'\n')
         (root/'review.json').write_text(json.dumps(review,indent=2)+'\n');(root/'film-evidence.json').write_text(json.dumps(evidence,indent=2)+'\n')
         root.rename(dest)
     print('Reviewed assets staged only; customer registry and release gate remain unchanged.')

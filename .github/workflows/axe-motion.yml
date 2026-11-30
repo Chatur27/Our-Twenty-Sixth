@@ -146,16 +146,22 @@ jobs:
           name: axe-internal-motion-${{ inputs.quality || 'draft' }}
           path: /tmp/axe-actual-films
       - run: pip install playwright
+      - run: ffmpeg -version || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+      - name: Audit assembled film continuity
+        run: python axe/scripts/audit-film.py /tmp/axe-actual-films --report /tmp/axe-film-audit.json
       - run: playwright install --with-deps chromium
       - name: Actual rendered film integration (temporary test site only)
         env:
           AXE_RENDERED_MEDIA_DIR: /tmp/axe-actual-films
           AXE_RENDERED_COMMIT: ${{ github.sha }}
           AXE_MEDIA_QA_REPORT: /tmp/axe-media-browser.json
+          AXE_FULL_PLAYBACK: '1'
         run: python axe/tests/cinematic_browser.py
       - uses: actions/upload-artifact@v4
         with:
           name: axe-rendered-media-browser-evidence
-          path: /tmp/axe-media-browser.json
+          path: |
+            /tmp/axe-media-browser.json
+            /tmp/axe-film-audit.json
           retention-days: 7
           if-no-files-found: error

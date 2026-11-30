@@ -22,7 +22,8 @@ with tempfile.TemporaryDirectory(prefix='axe-media-test-') as td:
    if custom:opts['executable_path']=custom
    b=pw.chromium.launch(**opts);page=b.new_page(viewport={'width':960,'height':540});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto(f'http://127.0.0.1:{port}/index.html');expect(page.locator('#title')).not_to_be_empty();
    # Test-only temporary registry; never alter production project configuration.
-   page.evaluate("(ext)=>{projects.ocean={...projects.ocean,id:'test-ocean-film',media:{schema:1,approved:true,duration:11.6,landscape:'media/wide.'+ext,portrait:'media/tall.'+ext}};axeExperiences.register('storefront',projects.ocean);mount('ocean')}",ext)
+   timing={'frameRate':evidence['films'][0]['fps'],'frameCount':evidence['films'][0]['frames']} if evidence else {}
+   page.evaluate("({ext,timing})=>{projects.ocean={...projects.ocean,id:'test-ocean-film',media:{schema:1,approved:true,duration:11.6,landscape:'media/wide.'+ext,portrait:'media/tall.'+ext,...timing}};axeExperiences.register('storefront',projects.ocean);mount('ocean')}",{'ext':ext,'timing':timing})
    page.wait_for_function("!document.querySelector('#cinematic-film').hidden",timeout=20000);assert page.locator('#scene').evaluate("e=>e.style.visibility==='hidden'");assert page.evaluate("()=>!renderer||renderer.suspended===true")
    page.locator('#progress').fill('500');page.wait_for_function("()=>{let v=document.querySelector('#cinematic-film');return !v.hidden&&Math.abs(v.currentTime-v.duration*.5)<.08}",timeout=15000)
    page.locator('#restart').click();page.wait_for_function("()=>{let v=document.querySelector('#cinematic-film');return !v.hidden&&v.currentTime<.08}",timeout=15000)
@@ -42,7 +43,7 @@ with tempfile.TemporaryDirectory(prefix='axe-media-test-') as td:
      page.wait_for_function("()=>+document.querySelector('#progress').value>=999",timeout=35000)
      page.wait_for_function("()=>{const v=document.querySelector('#cinematic-film');return !v.hidden&&v.paused&&v.currentTime>11.4}",timeout=20000)
      diag=page.evaluate("window.__axeDiagnostics.report()");assert diag['video']['totalFrames']>before['total']
-     full_runs.append({'viewport':[w,h],'completed':True,'decodedDelta':diag['video']['totalFrames']-before['total'],'droppedDelta':max(0,diag['video']['droppedFrames']-before['dropped']),'diagnostics':diag})
+     full_runs.append({'viewport':[w,h],'completed':True,'totalFrameCounterDelta':diag['video']['totalFrames']-before['total'],'decodedDelta':diag['video']['totalFrames']-before['total'],'droppedDelta':max(0,diag['video']['droppedFrames']-before['dropped']),'droppedPercent':100*max(0,diag['video']['droppedFrames']-before['dropped'])/(diag['video']['totalFrames']-before['total']),'diagnostics':diag})
     # Restore portrait for the subsequent missing-file fallback scenario.
 
    page.locator('#settings').click();page.locator('#presentation').select_option('live');page.locator('#close-settings').click();expect(page.locator('#cinematic-film')).to_be_hidden();assert page.locator('#scene').evaluate("e=>e.style.visibility==='visible'");assert page.evaluate("()=>!renderer||renderer.suspended===false")
