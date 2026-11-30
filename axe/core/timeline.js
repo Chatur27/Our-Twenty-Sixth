@@ -1,3 +1,4 @@
+import {validateCinematicMedia} from './cinematic-media.js';
 export const clamp = (x) => Math.max(0, Math.min(1, x));
 export function validateProject(p) {
   if (!p || typeof p.id !== 'string' || !p.id || typeof p.brand !== 'string' || !p.brand || !Number.isFinite(p.duration) || p.duration <= 0) throw new Error('Invalid project identity or duration');
@@ -9,6 +10,7 @@ export function validateProject(p) {
     if (!Array.isArray(keys)||keys.length<2||keys[0][0]!==0||keys.at(-1)[0]!==1) throw new Error('Track must span [0,1]: '+name);
     keys.forEach((k,i)=>{if(!Array.isArray(k)||k.length!==2||!Number.isFinite(k[0])||!Number.isFinite(k[1])||k[0]<0||k[0]>1||(i&&k[0]<=keys[i-1][0])) throw new Error('Invalid keyframe: '+name);});
   }
+  const media=validateCinematicMedia(p.media);if(media&&Math.abs(media.duration-p.duration)>.20)throw Error('Cinematic duration must match project');
   return p;
 }
 export function sampleTrack(keys, progress) {

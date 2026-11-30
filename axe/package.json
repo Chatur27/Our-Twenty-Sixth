@@ -1,1 +1,16 @@
-{"name": "aurex-experience-engine", "version": "1.0.0-dev.11", "private": true, "type": "module", "scripts": {"test": "node --test tests/*.test.js", "start": "node server.js", "build": "node scripts/build-preview.js", "export:assets": "node scripts/export-assets.js"}, "engines": {"node": ">=20"}}
+{
+  "name": "aurex-experience-engine",
+  "version": "1.0.0-dev.17",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "node server.js",
+    "build": "node scripts/build-preview.js",
+    "export:assets": "node scripts/export-assets.js",
+    "export:cinematic": "node scripts/export-cinematic.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
