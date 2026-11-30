@@ -5,15 +5,15 @@
   "gates": {
     "automatedRegression": {
       "approved": false,
-      "evidence": "22e11a3 full regression and cross-browser passed 46483389349; historical actual MP4 complete playback passed 46483389440. Exact frame timing changes pending fresh regression."
+      "evidence": "Exact runtime 7018b7ae111e6df373de12c211b3bfdbd82acb09: regression, reproducible build, Chromium/Firefox/WebKit and staging tests passed run 46484442091; historical rendered MP4 full playback passed 46484442100. Not a final candidate approval."
     },
     "referenceVisualReview": {
       "approved": false,
-      "evidence": "Actual dev.35 draft landscape samples show enlarged product reveal, but new broad underwater fill visibly reflects as a bright patch before dive. Removed above-water fill contribution and linked underwater fill to atmosphere/seabed; fresh still QA required. No approval."
+      "evidence": "Inspected all available corrected-lighting stills from 2ed85b4 run 46482259227 artifact 15407758364 including native Full HD finale. Bright above-water patch substantially reduced; shell and sea remain stylized, 8.4s bottle strongly refracted. Latest optical correction 0219c9d still run 46483259270 incomplete at review. Original reference unavailable. No artistic lock."
     },
     "fullMotionReview": {
       "approved": false,
-      "evidence": "dev.35 complete 0f7f16a two films downloaded, checksum matched, 280 frames decoded. Normalized grayscale adjacent-frame mean difference peaked at .269 at 8.417s in both orientations; bright water reflection rejected. Camera-only optical transmission change and dense crossing samples pending review."
+      "evidence": "dev.35 complete motion decoded 280/280 frames but peak adjacent-frame grayscale difference .269 at 8.417s. Corrected optical samples pending. Full HD master not authorized."
     },
     "approvedAssets": {
       "approved": false,
@@ -21,7 +21,7 @@
     },
     "targetDevicePerformance": {
       "approved": false,
-      "evidence": "Historical fixed dev.27 draft: dev.38 3/136 drops each orientation; dev.39 2/136 (1.47%) each, below prior result but above 1% target. Software only; physical device evidence missing."
+      "evidence": "Fixed dev.27 historical draft at runtime 7018b7a, run 46484442100 artifact 15407824723: landscape 1/136 (0.7353%), portrait 0/136 (0%), p95 callback 17.2/16.8ms. Software sample meets <=1% but not physical devices or Full HD. No approval."
     },
     "commercialDeployment": {
       "approved": false,
