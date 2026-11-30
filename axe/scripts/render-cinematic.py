@@ -8,18 +8,18 @@ bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=Fals
 sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.samples=args.samples;sc.cycles.use_denoising=args.denoise;sc.cycles.max_bounces=10;sc.cycles.transmission_bounces=8;sc.cycles.glossy_bounces=4;sc.cycles.volume_bounces=2;sc.render.resolution_x=args.width;sc.render.resolution_y=args.height;sc.render.resolution_percentage=100;sc.render.image_settings.file_format='PNG';sc.render.fps=d['fps'];sc.render.film_transparent=False
 try: sc.view_settings.view_transform='AgX'
 except: pass
-sc.view_settings.exposure=0.35
+sc.view_settings.exposure=-.10
 # Convert AXE's Y-up +Z-forward coordinates to Blender Z-up.
 def xyz(v):return (v[0],-v[2],v[1])
 def material(name,color,rough=.25,metal=0.,trans=0.,ior=1.45):
  m=bpy.data.materials.new(name);m.use_nodes=True;b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*color,1);b.inputs['Roughness'].default_value=rough;b.inputs['Metallic'].default_value=metal;b.inputs['IOR'].default_value=ior;b.inputs['Transmission Weight'].default_value=trans;return m,b
-shell,b=material('Nacre • layered pink',(.65,.18,.23),.29,.02);b.inputs['Coat Weight'].default_value=.38;b.inputs['Coat Roughness'].default_value=.16;b.inputs['Subsurface Weight'].default_value=.055;b.inputs['Subsurface Radius'].default_value=(.24,.10,.055)
+shell,b=material('Nacre • layered pink',(.78,.20,.25),.30,.02);b.inputs['Coat Weight'].default_value=.38;b.inputs['Coat Roughness'].default_value=.16;b.inputs['Subsurface Weight'].default_value=.055;b.inputs['Subsurface Radius'].default_value=(.24,.10,.055)
 # Fine material maps are evaluated in object coordinates, not painted onto the image.
 def microdetail(m,b,scale,strength,dist):
  n=m.node_tree.nodes;l=m.node_tree.links;tc=n.new('ShaderNodeTexCoord');noise=n.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=scale;noise.inputs['Detail'].default_value=3.;bump=n.new('ShaderNodeBump');bump.inputs['Strength'].default_value=strength;bump.inputs['Distance'].default_value=dist;l.new(tc.outputs['Object'],noise.inputs['Vector']);l.new(noise.outputs['Fac'],bump.inputs['Height']);l.new(bump.outputs['Normal'],b.inputs['Normal']);return noise
 microdetail(shell,b,145,.14,.009)
 metal,b=material('Polished champagne metal',(.72,.51,.26),.17,.95)
-pearl,b=material('Baroque pearl',(.73,.59,.54),.19,.17);b.inputs['Coat Weight'].default_value=.48;microdetail(pearl,b,84,.11,.006)
+pearl,b=material('Baroque pearl',(.78,.67,.61),.18,.16);b.inputs['Coat Weight'].default_value=.48;microdetail(pearl,b,84,.11,.006)
 glass,b=material('Clear thick-wall perfume glass',(.98,1.,.995),.065,0,1.,1.47)
 liquid,b=material('Fragrance liquid',(.82,.94,.89),.085,0,1.,1.36)
 # Bottle label uses the same original typographic mask. Correct texture orientation via UVs.
@@ -53,7 +53,7 @@ lid_origin=Vector(xyz((0,0,-.85)))
 for v in lid.data.vertices:v.co-=lid_origin
 lid.location=lid_origin
 # A physical undulating water surface; materials use transmission, not a screen-space substitute.
-water,b=material('Ocean dielectric',(.65,.89,.91),.10,0,1.,1.333);microdetail(water,b,14,.12,.015)
+water,b=material('Ocean dielectric',(.43,.75,.77),.14,0,1.,1.333);microdetail(water,b,14,.12,.015)
 N=180;span=24.;vs=[];fs=[]
 for j in range(N+1):
  for i in range(N+1):vs.append((span*(i/N-.5),span*(j/N-.5),-.18))
@@ -62,16 +62,16 @@ for j in range(N):
 wm=bpy.data.meshes.new('Wave surface');wm.from_pydata(vs,[],fs);wm.update();wo=bpy.data.objects.new('Ocean',wm);sc.collection.objects.link(wo);wo.data.materials.append(water)
 for f in wm.polygons:f.use_smooth=True
 # A dark teal seabed provides a credible refracted background instead of a flat color.
-sea,b=material('Deep ocean',(.012,.095,.105),.84);bpy.ops.mesh.primitive_plane_add(size=90,location=(0,0,-6));bpy.context.object.data.materials.append(sea)
+sea,b=material('Deep ocean',(.006,.045,.055),.84);bpy.ops.mesh.primitive_plane_add(size=90,location=(0,0,-6));bpy.context.object.data.materials.append(sea)
 world=bpy.data.worlds.new('Photographic studio illumination');sc.world=world;world.use_nodes=True;n=world.node_tree.nodes;l=world.node_tree.links;env=n.new('ShaderNodeTexEnvironment');env.image=bpy.data.images.load(args.hdr);env.image.pack();l.new(env.outputs['Color'],n.get('Background').inputs['Color']);n.get('Background').inputs['Strength'].default_value=.75
 # Camera-facing horizon is an original sky, while photographic HDR lights the surfaces.
-texcoord=n.new('ShaderNodeTexCoord');sep=n.new('ShaderNodeSeparateXYZ');l.new(texcoord.outputs['Normal'],sep.inputs[0]);ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].color=(.12,.29,.34,1);ramp.color_ramp.elements[1].color=(.70,.40,.40,1);l.new(sep.outputs['Z'],ramp.inputs['Fac']);sky=n.new('ShaderNodeBackground');l.new(ramp.outputs['Color'],sky.inputs['Color']);sky.inputs['Strength'].default_value=.9;lp=n.new('ShaderNodeLightPath');mix=n.new('ShaderNodeMixShader');l.new(lp.outputs['Is Camera Ray'],mix.inputs[0]);l.new(n.get('Background').outputs[0],mix.inputs[1]);l.new(sky.outputs[0],mix.inputs[2]);l.new(mix.outputs[0],n.get('World Output').inputs['Surface'])
+texcoord=n.new('ShaderNodeTexCoord');sep=n.new('ShaderNodeSeparateXYZ');l.new(texcoord.outputs['Normal'],sep.inputs[0]);ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].color=(.12,.29,.34,1);ramp.color_ramp.elements[1].color=(.70,.40,.40,1);l.new(sep.outputs['Z'],ramp.inputs['Fac']);sky=n.new('ShaderNodeBackground');l.new(ramp.outputs['Color'],sky.inputs['Color']);sky.inputs['Strength'].default_value=.65;lp=n.new('ShaderNodeLightPath');mix=n.new('ShaderNodeMixShader');l.new(lp.outputs['Is Camera Ray'],mix.inputs[0]);l.new(n.get('Background').outputs[0],mix.inputs[1]);l.new(sky.outputs[0],mix.inputs[2]);l.new(mix.outputs[0],n.get('World Output').inputs['Surface'])
 # Bounded underwater atmosphere. Separate volume avoids placing fog above the waterline.
-vol=bpy.data.materials.new('Underwater atmosphere');vol.use_nodes=True;vn=vol.node_tree.nodes;vl=vol.node_tree.links;vn.remove(vn.get('Principled BSDF'));absorb=vn.new('ShaderNodeVolumeAbsorption');absorb.inputs['Color'].default_value=(.22,.67,.76,1);absorb.inputs['Density'].default_value=.13;scatter=vn.new('ShaderNodeVolumeScatter');scatter.inputs['Color'].default_value=(.35,.67,.71,1);scatter.inputs['Density'].default_value=.025;scatter.inputs['Anisotropy'].default_value=.35;add=vn.new('ShaderNodeAddShader');vl.new(absorb.outputs[0],add.inputs[0]);vl.new(scatter.outputs[0],add.inputs[1]);vl.new(add.outputs[0],vn.get('Material Output').inputs['Volume']);bpy.ops.mesh.primitive_cube_add(size=2,location=(0,0,-3.11));fog=bpy.context.object;fog.name='Underwater volume';fog.scale=(30,30,2.91);fog.data.materials.append(vol)
+vol=bpy.data.materials.new('Underwater atmosphere');vol.use_nodes=True;vn=vol.node_tree.nodes;vl=vol.node_tree.links;vn.remove(vn.get('Principled BSDF'));absorb=vn.new('ShaderNodeVolumeAbsorption');absorb.inputs['Color'].default_value=(.12,.52,.61,1);absorb.inputs['Density'].default_value=.19;scatter=vn.new('ShaderNodeVolumeScatter');scatter.inputs['Color'].default_value=(.20,.47,.54,1);scatter.inputs['Density'].default_value=.009;scatter.inputs['Anisotropy'].default_value=.35;add=vn.new('ShaderNodeAddShader');vl.new(absorb.outputs[0],add.inputs[0]);vl.new(scatter.outputs[0],add.inputs[1]);vl.new(add.outputs[0],vn.get('Material Output').inputs['Volume']);bpy.ops.mesh.primitive_cube_add(size=2,location=(0,0,-3.11));fog=bpy.context.object;fog.name='Underwater volume';fog.scale=(30,30,2.91);fog.data.materials.append(vol)
 # Studio softboxes and warm sun, reusable without reference assets.
 def area(name,loc,power,size,color,target):
- data=bpy.data.lights.new(name,'AREA');data.energy=power;data.shape='DISK';data.size=size;data.color=color;o=bpy.data.objects.new(name,data);sc.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
-area('Warm key',(-3,-4,6),550,4,(1.,.76,.68),(0,0,0));area('Cool fill',(4,2,2),380,3,(.62,.88,1.),(0,0,-.5));area('Underwater edge',(-2,-1,-3),85,2,(.38,.85,1.),(0,-1,-1))
+ data=bpy.data.lights.new(name,'AREA');data.energy=power;data.shape='RECTANGLE';data.size=size;data.size_y=size*.42;data.color=color;o=bpy.data.objects.new(name,data);sc.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
+area('Warm key',(-3,-4,6),420,4,(1.,.76,.68),(0,0,0));area('Cool fill',(4,2,2),260,3,(.62,.88,1.),(0,0,-.5));area('Underwater edge',(-2,-1,-3),35,2,(.38,.85,1.),(0,-1,-1))
 cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Camera'));sc.collection.objects.link(cam);sc.camera=cam;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=24
 # Frame each pose using exactly the same canonical camera and projection as the runtime.
 def pose_at(t):return d['poses'][min(len(d['poses'])-1,max(0,round(t/d['duration']*(len(d['poses'])-1))))]
@@ -83,7 +83,7 @@ def set_pose(t):
  for v,(x,y,z) in zip(wm.vertices,vs):
   # x,y corresponds to AXE x,-z. Shelter around the stationary shell.
   q=-y;wave=.044*sin(1.8*x+1.25*q+t*.73)+.019*sin(-2.7*x+3.7*q-t*1.13)+.008*sin(6.4*x-3.8*q+t*1.45);v.co.z=-.18+wave*(1-.82*math.exp(-(x*x+q*q)*1.25))
- wm.update();cam.location=xyz(pose['camera']);cam.rotation_euler=(Vector(xyz(pose['target']))-cam.location).to_track_quat('-Z','Y').to_euler();aspect=args.width/args.height;focal=(1.68-.36*smooth(.7,1.6,pose['lid'])*(1-pose['horizon'])-.58*smooth(.05,1.05,-pose['camera'][1]))*min(1,aspect*1.25);cam.data.lens=24*focal;prod=smooth(9.6,10,t);cam.data.shift_x=.20*prod if aspect>1 else 0;cam.data.shift_y=0 if aspect>1 else .08-.195*prod
+ wm.update();cam.location=xyz(pose['camera']);cam.rotation_euler=(Vector(xyz(pose['target']))-cam.location).to_track_quat('-Z','Y').to_euler();aspect=args.width/args.height;focal=(1.68-.36*smooth(.7,1.6,pose['lid'])*(1-pose['horizon'])-.58*smooth(.05,1.05,-pose['camera'][1]))*min(1,aspect*1.25);prod=smooth(9.6,10,t);cam.data.lens=24*focal*(1+.24*prod);cam.data.shift_x=.095*prod if aspect>1 else 0;cam.data.shift_y=0 if aspect>1 else .08-.195*prod
 # Film renders to numbered PNGs for deterministic external encoding; no giant render by default.
 times=[i/d['fps'] for i in range(len(d['poses']))] if args.film else [float(t) for t in args.times.split(',')]
 for i,t in enumerate(times):set_pose(t);sc.render.filepath=str(out/(f'frame_{i:05d}.png' if args.film else f'shot_{t:04.1f}.png'));bpy.ops.render.render(write_still=True)

@@ -17,18 +17,26 @@ jobs:
           node-version: '22'
       - name: Install Blender and fetch licensed environment
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y blender
-          blender --version
+          cd /tmp
+          base=https://download.blender.org/release/Blender4.2
+          archive=blender-4.2.17-linux-x64.tar.xz
+          curl --fail --location --retry 2 --max-time 180 -o "$archive" "$base/$archive"
+          curl --fail --location --retry 2 --max-time 60 -o blender.sha256 "$base/blender-4.2.17.sha256"
+          grep " $archive$" blender.sha256 | sha256sum -c
+          tar -xf "$archive"
+          echo "/tmp/blender-4.2.17-linux-x64" >> "$GITHUB_PATH"
+          /tmp/blender-4.2.17-linux-x64/blender --version
           curl --fail --location --retry 2 --max-time 90 -o /tmp/studio.hdr https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_03_1k.hdr
           echo '30933d55e45f0795daf49f3cbefbe0e5ebcb821ee04fb0a2818c02ffc3938817  /tmp/studio.hdr' | sha256sum -c
       - name: Export canonical assets and render internal cinematic frames
         run: |
           node axe/scripts/export-cinematic.js /tmp/cinematic.json TIDELINE 24
           mkdir -p /tmp/cinematic
-          blender -b -t 4 --python-exit-code 1 --python axe/scripts/render-cinematic.py -- --scene /tmp/cinematic.json --hdr /tmp/studio.hdr --out /tmp/cinematic --width 640 --height 360 --samples 12 --times 0,5,11.6
-          test -s /tmp/cinematic/shot_11.6.png
-          test -s /tmp/cinematic/cinematic.blend
+          blender -b -t 4 --python-exit-code 1 --python axe/scripts/render-cinematic.py -- --scene /tmp/cinematic.json --hdr /tmp/studio.hdr --out /tmp/cinematic/landscape --width 960 --height 540 --samples 32 --denoise --times 0,5,11.6
+          blender -b -t 4 --python-exit-code 1 --python axe/scripts/render-cinematic.py -- --scene /tmp/cinematic.json --hdr /tmp/studio.hdr --out /tmp/cinematic/portrait --width 540 --height 960 --samples 32 --denoise --times 11.6
+          test -s /tmp/cinematic/landscape/shot_11.6.png
+          test -s /tmp/cinematic/portrait/shot_11.6.png
+          test -s /tmp/cinematic/landscape/cinematic.blend
       - uses: actions/upload-artifact@v4
         with:
           name: axe-internal-cinematic-qa
