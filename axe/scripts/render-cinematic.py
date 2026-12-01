@@ -4,7 +4,7 @@ from pathlib import Path
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 from math import sin, cos, pi, sqrt
-p=argparse.ArgumentParser(); p.add_argument('--scene',required=True);p.add_argument('--hdr',required=True);p.add_argument('--out',required=True);p.add_argument('--width',type=int,default=960);p.add_argument('--height',type=int,default=540);p.add_argument('--samples',type=int,default=24);p.add_argument('--times',default='0,5,11.6');p.add_argument('--film',action='store_true');p.add_argument('--denoise',action='store_true');p.add_argument('--frame-start',type=int,default=0);p.add_argument('--frame-end',type=int);p.add_argument('--no-blend',action='store_true');p.add_argument('--optical-test',choices=['baseline','cap-glossy-off','clear-crossing','clear-sky-crossing'],default='baseline'); args=p.parse_args(sys.argv[sys.argv.index('--')+1:]); d=json.loads(Path(args.scene).read_text());out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
+p=argparse.ArgumentParser(); p.add_argument('--scene',required=True);p.add_argument('--hdr',required=True);p.add_argument('--out',required=True);p.add_argument('--width',type=int,default=960);p.add_argument('--height',type=int,default=540);p.add_argument('--samples',type=int,default=24);p.add_argument('--times',default='0,5,11.6');p.add_argument('--film',action='store_true');p.add_argument('--denoise',action='store_true');p.add_argument('--frame-start',type=int,default=0);p.add_argument('--frame-end',type=int);p.add_argument('--no-blend',action='store_true');p.add_argument('--optical-test',choices=['baseline','cap-glossy-off','clear-crossing','clear-sky-crossing','hdr-visible-isolation'],default='baseline'); args=p.parse_args(sys.argv[sys.argv.index('--')+1:]); d=json.loads(Path(args.scene).read_text());out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
 sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.samples=args.samples;sc.cycles.use_denoising=args.denoise;sc.cycles.max_bounces=10;sc.cycles.transmission_bounces=8;sc.cycles.glossy_bounces=4;sc.cycles.volume_bounces=2;sc.render.resolution_x=args.width;sc.render.resolution_y=args.height;sc.render.resolution_percentage=100;sc.render.image_settings.file_format='PNG';sc.render.fps=d['fps'];sc.render.film_transparent=False
 try: sc.view_settings.view_transform='AgX'
@@ -109,6 +109,10 @@ for e in ramp.color_ramp.elements:
  if abs(e.position-.72)<.001:e.color=(.48,.62,.68,1)
 ramp.color_ramp.elements.new(.50).color=(.83,.57,.52,1)
 sky.inputs['Strength'].default_value=1.05
+# Evidence-driven candidate: exclude HDR from directly visible and transmitted sky only.
+if args.optical_test=='hdr-visible-isolation':
+ visible=n.new('ShaderNodeMath');visible.operation='MAXIMUM';l.new(lp.outputs['Is Camera Ray'],visible.inputs[0]);l.new(lp.outputs['Is Transmission Ray'],visible.inputs[1])
+ blend=n.new('ShaderNodeMapRange');blend.inputs['From Min'].default_value=0.;blend.inputs['From Max'].default_value=1.;blend.inputs['To Min'].default_value=.985;blend.inputs['To Max'].default_value=1.;l.new(visible.outputs[0],blend.inputs['Value']);l.new(blend.outputs['Result'],mix.inputs[0])
 # Bounded underwater atmosphere. Separate volume avoids placing fog above the waterline.
 vol=bpy.data.materials.new('Underwater atmosphere');vol.use_nodes=True;vn=vol.node_tree.nodes;vl=vol.node_tree.links;vn.remove(vn.get('Principled BSDF'));absorb=vn.new('ShaderNodeVolumeAbsorption');absorb.inputs['Color'].default_value=(.12,.52,.61,1);absorb.inputs['Density'].default_value=.115;scatter=vn.new('ShaderNodeVolumeScatter');scatter.inputs['Color'].default_value=(.20,.47,.54,1);scatter.inputs['Density'].default_value=.045;scatter.inputs['Anisotropy'].default_value=.35;add=vn.new('ShaderNodeAddShader');vl.new(absorb.outputs[0],add.inputs[0]);vl.new(scatter.outputs[0],add.inputs[1]);vl.new(add.outputs[0],vn.get('Material Output').inputs['Volume']);bpy.ops.mesh.primitive_cube_add(size=2,location=(0,0,-12.10));fog=bpy.context.object;fog.name='Underwater volume';fog.scale=(200,200,11.9);fog.data.materials.append(vol)
 # Subtle depth cues: sparse suspended micro-particles. Deterministic mesh; no 2D overlay.
@@ -162,7 +166,7 @@ def set_pose(t):
  # Isolated diagnostic variants; baseline is unchanged and no runtime source is modified.
  if args.optical_test=='cap-glossy-off':
   products[3].visible_glossy=not (8.25<=t<=8.90)
- elif args.optical_test in ('clear-crossing','clear-sky-crossing'):
+ elif args.optical_test in ('clear-crossing','clear-sky-crossing','hdr-visible-isolation'):
   # Test whether a complete camera-ray window removes the competing dielectric image.
   # Preserve the physical shader for indirect rays and taper before/after the crossing.
   window=smooth(8.12,8.40,t)*(1-smooth(8.85,9.15,t))
