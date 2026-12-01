@@ -1,8 +1,8 @@
 name: AXE internal motion production
 on:
   push:
-    branches: [axe-engine]
-    paths: ['axe/qa/final-motion-request.json']
+    branches: [axe-engine, axe-optical-qualification]
+    paths: ['axe/qa/final-motion-request.json', 'axe/qa/optical-diagnostic-motion-request.json']
   workflow_dispatch:
     inputs:
       quality:
@@ -17,8 +17,27 @@ concurrency:
   group: axe-motion-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  diagnostic-guard:
+    if: github.ref == 'refs/heads/axe-optical-qualification' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Validate explicit draft-only request and candidate binding
+        run: |
+          set -euo pipefail
+          test "$(git diff --name-only HEAD^ HEAD)" = axe/qa/optical-diagnostic-motion-request.json
+          python - <<'PY'
+          import json,subprocess
+          r=json.load(open('axe/qa/optical-diagnostic-motion-request.json'))
+          assert r['quality']=='draft' and r['purpose']=='internal-diagnostic-only'
+          assert r['candidate']==subprocess.check_output(['git','rev-parse','HEAD^'],text=True).strip()
+          assert r['rendererBlob']==subprocess.check_output(['git','rev-parse','HEAD:axe/scripts/render-cinematic.py'],text=True).strip()
+          PY
   dependencies:
-    if: github.ref == 'refs/heads/axe-engine'
+    needs: diagnostic-guard
+    if: always() && ((github.ref == 'refs/heads/axe-engine' && needs.diagnostic-guard.result == 'skipped') || (github.ref == 'refs/heads/axe-optical-qualification' && needs.diagnostic-guard.result == 'success'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -62,7 +81,7 @@ jobs:
           if-no-files-found: error
   render:
     needs: dependencies
-    if: github.ref == 'refs/heads/axe-engine'
+    if: github.ref == 'refs/heads/axe-engine' || (github.ref == 'refs/heads/axe-optical-qualification' && github.event_name == 'push')
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -91,7 +110,7 @@ jobs:
           echo "/tmp/blender-4.2.17-linux-x64" >> "$GITHUB_PATH"
       - name: Render contiguous shard
         env:
-          QUALITY: ${{ inputs.quality || 'draft' }}
+          QUALITY: ${{ github.ref == 'refs/heads/axe-optical-qualification' && 'draft' || inputs.quality || 'draft' }}
           ORIENTATION: ${{ matrix.orientation }}
           SHARD: ${{ matrix.shard }}
         run: |
@@ -120,7 +139,7 @@ jobs:
           pattern: '[lp]*-*'
       - name: Assemble and decode every frame
         env:
-          QUALITY: ${{ inputs.quality || 'draft' }}
+          QUALITY: ${{ github.ref == 'refs/heads/axe-optical-qualification' && 'draft' || inputs.quality || 'draft' }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
@@ -128,7 +147,7 @@ jobs:
           python axe/scripts/assemble-film.py /tmp/shards /tmp/films --fps "$fps" --width "$w" --height "$h" --commit "$GITHUB_SHA"
       - uses: actions/upload-artifact@v4
         with:
-          name: axe-internal-motion-${{ inputs.quality || 'draft' }}
+          name: axe-internal-motion-${{ github.ref == 'refs/heads/axe-optical-qualification' && 'draft' || inputs.quality || 'draft' }}
           path: /tmp/films/
           retention-days: 7
           if-no-files-found: error
@@ -146,7 +165,7 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          name: axe-internal-motion-${{ inputs.quality || 'draft' }}
+          name: axe-internal-motion-${{ github.ref == 'refs/heads/axe-optical-qualification' && 'draft' || inputs.quality || 'draft' }}
           path: /tmp/axe-actual-films
       - run: pip install playwright pillow
       - run: ffmpeg -version || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
