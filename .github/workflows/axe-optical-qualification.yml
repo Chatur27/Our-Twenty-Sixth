@@ -2,7 +2,7 @@ name: AXE optical A-B qualification
 on:
   push:
     branches: [axe-optical-qualification]
-    paths: ['.github/workflows/axe-optical-qualification.yml', 'axe/scripts/render-cinematic.py']
+    paths: ['axe/qualification/optical-candidate-request.txt']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
       max-parallel: 3
       matrix:
         orientation: [landscape, portrait]
-        variant: [clear-sky-crossing]
+        variant: [clear-sky-crossing, hdr-visible-isolation]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
