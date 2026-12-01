@@ -4,7 +4,7 @@ from pathlib import Path
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 from math import sin, cos, pi, sqrt
-p=argparse.ArgumentParser(); p.add_argument('--scene',required=True);p.add_argument('--hdr',required=True);p.add_argument('--out',required=True);p.add_argument('--width',type=int,default=960);p.add_argument('--height',type=int,default=540);p.add_argument('--samples',type=int,default=24);p.add_argument('--times',default='0,5,11.6');p.add_argument('--film',action='store_true');p.add_argument('--denoise',action='store_true');p.add_argument('--frame-start',type=int,default=0);p.add_argument('--frame-end',type=int);p.add_argument('--no-blend',action='store_true'); args=p.parse_args(sys.argv[sys.argv.index('--')+1:]); d=json.loads(Path(args.scene).read_text());out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
+p=argparse.ArgumentParser(); p.add_argument('--scene',required=True);p.add_argument('--hdr',required=True);p.add_argument('--out',required=True);p.add_argument('--width',type=int,default=960);p.add_argument('--height',type=int,default=540);p.add_argument('--samples',type=int,default=24);p.add_argument('--times',default='0,5,11.6');p.add_argument('--film',action='store_true');p.add_argument('--denoise',action='store_true');p.add_argument('--frame-start',type=int,default=0);p.add_argument('--frame-end',type=int);p.add_argument('--no-blend',action='store_true');p.add_argument('--optical-test',choices=['baseline','cap-glossy-off','clear-crossing'],default='baseline'); args=p.parse_args(sys.argv[sys.argv.index('--')+1:]); d=json.loads(Path(args.scene).read_text());out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
 sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.samples=args.samples;sc.cycles.use_denoising=args.denoise;sc.cycles.max_bounces=10;sc.cycles.transmission_bounces=8;sc.cycles.glossy_bounces=4;sc.cycles.volume_bounces=2;sc.render.resolution_x=args.width;sc.render.resolution_y=args.height;sc.render.resolution_percentage=100;sc.render.image_settings.file_format='PNG';sc.render.fps=d['fps'];sc.render.film_transparent=False
 try: sc.view_settings.view_transform='AgX'
@@ -155,6 +155,14 @@ def set_pose(t):
  cam.data.lens=24*shot['focal'];cam.data.shift_x=shot['shift'][0];cam.data.shift_y=shot['shift'][1]
  # Smooth camera-facing transmission through the meniscus, keeping the physical world stationary.
  distance=abs(shot['camera'][1]+.18);lens_factor.outputs[0].default_value=.94*(1-smooth(.065,.40,distance))*(smooth(7.9,8.12,t)*(1-smooth(8.75,9.05,t)))
+ # Isolated diagnostic variants; baseline is unchanged and no runtime source is modified.
+ if args.optical_test=='cap-glossy-off':
+  products[3].visible_glossy=not (8.25<=t<=8.90)
+ elif args.optical_test=='clear-crossing':
+  # Test whether a complete camera-ray window removes the competing dielectric image.
+  # Preserve the physical shader for indirect rays and taper before/after the crossing.
+  window=smooth(8.12,8.40,t)*(1-smooth(8.85,9.15,t))
+  lens_factor.outputs[0].default_value=max(lens_factor.outputs[0].default_value,window)
  # Independent Blender projection assertion; no silent lens adjustment.
  if t>=9.6 and pose['visible']:
   bpy.context.view_layer.update()
@@ -171,5 +179,5 @@ else:
  if not times or any(not math.isfinite(t) or not 0<=t<=d['duration'] for _,t in times):raise ValueError('Invalid shot time')
 for i,t in times:
  set_pose(t);sc.cycles.seed=17+i;sc.render.filepath=str(out/(f'frame_{i:05d}.png' if args.film else f'shot_{t:04.1f}.png'));bpy.ops.render.render(write_still=True)
-(out/'render-manifest.json').write_text(json.dumps({'schema':1,'brand':d['brand'],'width':args.width,'height':args.height,'samples':args.samples,'fps':d['fps'],'duration':d['duration'],'film':args.film,'frames':[i for i,t in times],'times':[t for i,t in times]},indent=2))
+(out/'render-manifest.json').write_text(json.dumps({'schema':1,'brand':d['brand'],'width':args.width,'height':args.height,'samples':args.samples,'fps':d['fps'],'duration':d['duration'],'film':args.film,'opticalTest':args.optical_test,'frames':[i for i,t in times],'times':[t for i,t in times]},indent=2))
 if not args.no_blend:bpy.ops.wm.save_as_mainfile(filepath=str(out/'cinematic.blend'))
