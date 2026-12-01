@@ -9,11 +9,11 @@
     },
     "referenceVisualReview": {
       "approved": false,
-      "evidence": "Optical correction 0219c9d render 46483259270 completed, artifact 15409792607. Internal review workflow 46489545065 decoded and inspected all 23 images. 8.4s bottle visibly clearer but bright stretched cap reflection persists at 8.5–8.7s; shell and ocean still stylized. Diagnostic motion authorized to quantify continuity, not artistic lock. Original reference unavailable."
+      "evidence": "2026-12-01: reviewed actual original motion contact sheets 46489808661 and isolated HDR-visible-isolation diagnostic run 46660843878, commit 33555bb3. Root-cause and matched still evidence on axe-optical-qualification identify world/HDR leakage; newer crossing removes stretched white cap artifact, preserving bottle silhouette. Residual hard horizon, dark shell underside/contact shadow, diffuse shell reflection, broad glass highlight and stylized shell/ocean remain. Retain optical winner on qualification branch only. No artistic lock, reference unavailable."
     },
     "fullMotionReview": {
       "approved": false,
-      "evidence": "One low-resolution dual-orientation diagnostic draft authorized from unchanged frozen runtime/art after inspection of corrected stills. Full motion, decoded audit and browser evidence required; no Full HD authorization."
+      "evidence": "Isolated diagnostic run 46660843878: 16 shards passed, 280 frames decoded, no dark frames or abrupt-transition flags; max adjacent normalized grayscale difference .11254/.08455 landscape/portrait, near-static landscape pairs 9 and 14. Actual contact sheets inspected. Full HD withheld; no master approval."
     },
     "approvedAssets": {
       "approved": false,
@@ -21,7 +21,7 @@
     },
     "targetDevicePerformance": {
       "approved": false,
-      "evidence": "Fixed dev.27 historical draft at runtime 7018b7a, run 46484442100 artifact 15407824723: landscape 1/136 (0.7353%), portrait 0/136 (0%), p95 callback 17.2/16.8ms. Software sample meets <=1% but not physical devices or Full HD. No approval."
+      "evidence": "Prior run 46489808661 met software target (1/136 and 0/136). New isolated run 46660843878 full playback functional pass, but dropped 6/136 landscape (4.41%) and 2/136 portrait (1.47%), p95 41.1/19.8ms; same runtime, differing CI results do not establish root cause. Repeat controlled performance checks needed; no physical device or Full HD evidence."
     },
     "commercialDeployment": {
       "approved": false,

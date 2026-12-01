@@ -25,3 +25,6 @@ No new engine feature, art change or motion run was initiated in this release-de
 
 ## Final Motion Qualification
 Optical render 46483259270 completed, 23 stills verified and actually inspected through internal contact sheets from artifact 15409792607, review run 46489545065. Bottle reads clearly at 8.4s, but a bright elongated optical reflection around cap persists at 8.5–8.7s in both orientations. The 1920×1080 finale is cleanly framed with legible label, but materials and ocean remain stylized. Authorized one internal low-resolution diagnostic motion draft, not artistic acceptance, to evaluate the reflection in motion and measure continuity. Push trigger limited to exact explicit QA request file, uses draft default; Full HD remains manual and withheld. Motion review sheets generated internally, no public preview. Runtime and artistic source unchanged.
+
+## Artistic Quality Lock review — 2026-12-01
+See ARTISTIC_LOCK_DECISION.md. New isolated HDR diagnostic removes cap halo, reduces measured discontinuities, but latest software dropped-frame target missed and artistic materials remain below target. Hold Full HD and RC4; retain optical candidate separately. No runtime or artistic source modification.
