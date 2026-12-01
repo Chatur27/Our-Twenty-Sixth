@@ -1,1 +1,3 @@
-2026-12-01: matched clear-sky-crossing control versus hdr-visible-isolation candidate; source 668704b19e5da19519f9eec135a4a34b22022e80; diagnostic only, no artistic approval.
+Stage 3 controlled material still checks only
+Renderer candidate 38abe9eb034f8e6ae6cc7720838b24ef37f907ac
+Compare hdr-visible-isolation vs hdr-material-refinement in both orientations. No motion or Full HD authorization.
