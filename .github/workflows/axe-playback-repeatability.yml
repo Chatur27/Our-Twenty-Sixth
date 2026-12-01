@@ -1,0 +1,49 @@
+name: AXE matched playback repeatability
+on:
+  push:
+    branches: [axe-art-qualification]
+    paths: ['axe/qualification/art-direction-request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: axe-matched-playback
+  cancel-in-progress: false
+jobs:
+  repeated:
+    if: github.ref == 'refs/heads/axe-art-qualification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46489808661
+          name: axe-internal-motion-draft
+          path: /tmp/axe-ab/control
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46660843878
+          name: axe-internal-motion-draft
+          path: /tmp/axe-ab/hdr
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - run: ffmpeg -version || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+      - name: Repeated controlled film playback
+        run: python axe/qualification/repeat-playback.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axe-repeatability-evidence
+          path: /tmp/axe-repeatability/
+          if-no-files-found: error
+          retention-days: 7

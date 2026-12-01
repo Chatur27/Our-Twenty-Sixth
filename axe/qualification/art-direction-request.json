@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "scope": "matched art direction and repeatability diagnostics",
+  "baseline": "33555bb33c628eea65d88cba2cf1a4212d9040b0",
+  "artControl": "hdr-visible-isolation",
+  "artCandidate": "hdr-art-direction",
+  "sourceRuns": [
+    46489808661,
+    46660843878
+  ],
+  "releaseApproved": false,
+  "fullhdAuthorized": false
+}
