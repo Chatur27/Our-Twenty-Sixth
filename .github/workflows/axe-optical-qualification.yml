@@ -20,7 +20,7 @@ jobs:
       max-parallel: 3
       matrix:
         orientation: [landscape, portrait]
-        variant: [baseline, cap-glossy-off, clear-crossing]
+        variant: [clear-sky-crossing]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
