@@ -1,0 +1,81 @@
+name: AXE optical A-B qualification
+on:
+  push:
+    branches: [axe-optical-qualification]
+    paths: ['.github/workflows/axe-optical-qualification.yml', 'axe/scripts/render-cinematic.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: axe-optical-qualification
+  cancel-in-progress: false
+jobs:
+  samples:
+    if: github.ref == 'refs/heads/axe-optical-qualification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        orientation: [landscape, portrait]
+        variant: [baseline, cap-glossy-off, clear-crossing]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m py_compile axe/scripts/render-cinematic.py
+      - uses: actions/cache@v4
+        id: deps-cache
+        with:
+          path: /tmp/axe-deps
+          key: axe-blender-4.2.17-studio-small-03-v1
+      - name: Recover known renderer
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46473474326
+          name: axe-render-deps
+          path: /tmp/axe-deps
+      - name: Verify renderer and HDRI
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/axe-deps
+          cd /tmp/axe-deps
+          archive=blender-4.2.17-linux-x64.tar.xz
+          if ! (test -s "$archive" && test -s blender.sha256 && grep " $archive$" blender.sha256 | sha256sum -c && echo '30933d55e45f0795daf49f3cbefbe0e5ebcb821ee04fb0a2818c02ffc3938817  studio.hdr' | sha256sum -c); then
+            base=https://download.blender.org/release/Blender4.2
+            curl -fL --retry 4 --max-time 180 -o "$archive" "$base/$archive"
+            curl -fL --retry 4 --max-time 60 -o blender.sha256 "$base/blender-4.2.17.sha256"
+            curl -fL --retry 4 --max-time 90 -o studio.hdr https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_03_1k.hdr
+          fi
+          grep " $archive$" blender.sha256 | sha256sum -c
+          echo '30933d55e45f0795daf49f3cbefbe0e5ebcb821ee04fb0a2818c02ffc3938817  studio.hdr' | sha256sum -c
+          tar -xf "$archive" -C /tmp
+          echo "/tmp/blender-4.2.17-linux-x64" >> "$GITHUB_PATH"
+      - name: Matched optical samples
+        env:
+          ORIENTATION: ${{ matrix.orientation }}
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          set -euo pipefail
+          w=576; h=324
+          if [[ "$ORIENTATION" == portrait ]]; then w=324; h=576; fi
+          node axe/scripts/export-cinematic.js /tmp/cinematic.json TIDELINE 24
+          blender -b -t 4 --python-exit-code 1 --python axe/scripts/render-cinematic.py -- --scene /tmp/cinematic.json --hdr /tmp/axe-deps/studio.hdr --out /tmp/optical --width "$w" --height "$h" --samples 24 --denoise --times 8.1,8.3,8.4,8.5,8.6,8.7,8.8,8.9,9.1,11.6 --no-blend --optical-test "$VARIANT"
+          test "$(find /tmp/optical -name '*.png' | wc -l)" -eq 10
+          printf '%s\n' "$GITHUB_SHA" > /tmp/optical/source-commit.txt
+          (cd /tmp/optical && sha256sum *.png render-manifest.json source-commit.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: optical-${{ matrix.orientation }}-${{ matrix.variant }}
+          path: /tmp/optical
+          retention-days: 7
+          if-no-files-found: error
