@@ -20,7 +20,7 @@ jobs:
       max-parallel: 3
       matrix:
         orientation: [landscape, portrait]
-        variant: [clear-sky-crossing, hdr-visible-isolation]
+        variant: [hdr-visible-isolation, hdr-material-refinement]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -69,7 +69,7 @@ jobs:
           w=576; h=324
           if [[ "$ORIENTATION" == portrait ]]; then w=324; h=576; fi
           node axe/scripts/export-cinematic.js /tmp/cinematic.json TIDELINE 24
-          blender -b -t 4 --python-exit-code 1 --python axe/scripts/render-cinematic.py -- --scene /tmp/cinematic.json --hdr /tmp/axe-deps/studio.hdr --out /tmp/optical --width "$w" --height "$h" --samples 24 --denoise --times 8.1,8.3,8.4,8.5,8.6,8.7,8.8,8.9,9.1,11.6 --no-blend --optical-test "$VARIANT"
+          blender -b -t 4 --python-exit-code 1 --python axe/scripts/render-cinematic.py -- --scene /tmp/cinematic.json --hdr /tmp/axe-deps/studio.hdr --out /tmp/optical --width "$w" --height "$h" --samples 24 --denoise --times 0,5,8.3,8.5,8.7,8.9,9.1,10.3,11.0,11.6 --no-blend --optical-test "$VARIANT"
           test "$(find /tmp/optical -name '*.png' | wc -l)" -eq 10
           printf '%s\n' "$GITHUB_SHA" > /tmp/optical/source-commit.txt
           (cd /tmp/optical && sha256sum *.png render-manifest.json source-commit.txt > SHA256SUMS)
