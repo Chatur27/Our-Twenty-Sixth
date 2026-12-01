@@ -1,0 +1,94 @@
+name: AXE optical root-cause ablation
+on:
+  push:
+    branches: [axe-optical-qualification]
+    paths: ['.github/workflows/axe-optical-root-cause.yml', 'axe/scripts/instrument-optical-ablation.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: axe-optical-root-cause
+  cancel-in-progress: false
+jobs:
+  samples:
+    if: github.ref == 'refs/heads/axe-optical-qualification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        orientation: [landscape, portrait]
+        group: [lighting-a, lighting-b, geometry]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m py_compile axe/scripts/render-cinematic.py axe/scripts/instrument-optical-ablation.py
+      - uses: actions/cache@v4
+        id: deps-cache
+        with:
+          path: /tmp/axe-deps
+          key: axe-blender-4.2.17-studio-small-03-v1
+      - name: Recover known renderer
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46473474326
+          name: axe-render-deps
+          path: /tmp/axe-deps
+      - name: Verify renderer and HDRI
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/axe-deps
+          cd /tmp/axe-deps
+          archive=blender-4.2.17-linux-x64.tar.xz
+          if ! (test -s "$archive" && test -s blender.sha256 && grep " $archive$" blender.sha256 | sha256sum -c && echo '30933d55e45f0795daf49f3cbefbe0e5ebcb821ee04fb0a2818c02ffc3938817  studio.hdr' | sha256sum -c); then
+            base=https://download.blender.org/release/Blender4.2
+            curl -fL --retry 4 --max-time 180 -o "$archive" "$base/$archive"
+            curl -fL --retry 4 --max-time 60 -o blender.sha256 "$base/blender-4.2.17.sha256"
+            curl -fL --retry 4 --max-time 90 -o studio.hdr https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_03_1k.hdr
+          fi
+          grep " $archive$" blender.sha256 | sha256sum -c
+          echo '30933d55e45f0795daf49f3cbefbe0e5ebcb821ee04fb0a2818c02ffc3938817  studio.hdr' | sha256sum -c
+          tar -xf "$archive" -C /tmp
+          echo "/tmp/blender-4.2.17-linux-x64" >> "$GITHUB_PATH"
+      - name: Matched single-factor ablations
+        env:
+          ORIENTATION: ${{ matrix.orientation }}
+          GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          w=576; h=324
+          if [[ "$ORIENTATION" == portrait ]]; then w=324; h=576; fi
+          case "$GROUP" in
+            lighting-a) variants=(control warm-key-off cool-fill-off underwater-edge-off pearl-bounce-off);;
+            lighting-b) variants=(product-front-off coastal-sun-off all-explicit-lights-off world-off);;
+            geometry) variants=(water-camera-off water-all-rays-off fog-off cap-all-rays-off glass-liquid-off);;
+            *) exit 1;;
+          esac
+          mkdir -p /tmp/ablation
+          node axe/scripts/export-cinematic.js /tmp/cinematic.json TIDELINE 24
+          for variant in "${variants[@]}"; do
+            dest="/tmp/ablation/$variant"
+            mkdir -p "$dest"
+            python axe/scripts/instrument-optical-ablation.py --source axe/scripts/render-cinematic.py --output /tmp/ablation-renderer.py --variant "$variant" > "$dest/instrumentation.json"
+            blender -b -t 4 --python-exit-code 1 --python /tmp/ablation-renderer.py -- --scene /tmp/cinematic.json --hdr /tmp/axe-deps/studio.hdr --out "$dest" --width "$w" --height "$h" --samples 24 --denoise --times 8.5,8.7 --no-blend --optical-test clear-sky-crossing
+            test "$(find "$dest" -name '*.png' | wc -l)" -eq 2
+            test -s "$dest/ablation-evidence.json"
+            printf '%s\n' "$GITHUB_SHA" > "$dest/source-commit.txt"
+            (cd "$dest" && sha256sum *.png *.json source-commit.txt > SHA256SUMS)
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: root-cause-${{ matrix.orientation }}-${{ matrix.group }}
+          path: /tmp/ablation
+          retention-days: 7
+          if-no-files-found: error
