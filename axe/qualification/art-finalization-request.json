@@ -1,13 +1,12 @@
 {
   "schema": 1,
-  "previousArtEvidence": 46677842755,
-  "previousPerformanceEvidence": 46677842632,
-  "baseline": "293a209eaefa5d3a75fa3b0f359f3b131d8d8baa",
-  "variants": [
-    "hdr-art-direction",
-    "hdr-art-dry-bowl",
-    "hdr-art-label-probe",
-    "hdr-art-final"
-  ],
-  "purpose": "matched shell cavity and label diagnostic; no fullhd or artistic approval"
+  "scope": "closure-diagnostics-and-draft",
+  "quality": "draft",
+  "purpose": "internal-diagnostic-only",
+  "variant": "hdr-art-dry-bowl",
+  "reviewRun": 46826203720,
+  "artisticApproved": false,
+  "candidate": "35a27330982a737744cd781854d0992d63efba3c",
+  "rendererBlob": "7c20769e72bd4461780c235db4a5799780684873",
+  "fullhdAuthorized": false
 }
