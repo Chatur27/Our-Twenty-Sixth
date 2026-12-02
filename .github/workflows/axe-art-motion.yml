@@ -1,4 +1,4 @@
-name: AXE art candidate diagnostic motion
+name: AXE final edge-lighting motion
 on:
   push:
     branches: [axe-art-qualification]
@@ -24,8 +24,10 @@ jobs:
           python - <<'PY'
           import json,subprocess
           r=json.load(open('axe/qa/art-diagnostic-motion-request.json'))
-          assert r['quality']=='draft' and r['purpose']=='internal-diagnostic-only' and r['variant'] in ('hdr-art-direction','hdr-art-dry-bowl','hdr-art-final')
-          assert r['reviewRun'] and r['artisticApproved'] is False
+          assert r['quality']=='draft' and r['purpose']=='internal-diagnostic-only' and r['variant']=='hdr-art-edge-rig'
+          assert r['reviewRun']==46933478665 and r['artisticApproved'] is False and r['fullhdAuthorized'] is False
+          assert r['reviewSource']=='c2fc56bd06215dd42ec76ba5db588cf624bc291f'
+          assert r['rendererBlob']=='d46620958fe5439d66c3019127d17cde069b88d2'
           assert r['candidate']==subprocess.check_output(['git','rev-parse','HEAD^'],text=True).strip()
           assert r['rendererBlob']==subprocess.check_output(['git','rev-parse','HEAD:axe/scripts/render-cinematic.py'],text=True).strip()
           PY
@@ -116,6 +118,8 @@ jobs:
           count=$(python -c "import json; print(len(json.load(open('/tmp/cinematic.json'))['poses']))")
           start=$(( count * SHARD / 8 )); end=$(( count * (SHARD+1) / 8 ))
           blender -b -t 4 --python-exit-code 1 --python axe/scripts/render-cinematic.py -- --scene /tmp/cinematic.json --hdr /tmp/studio.hdr --out /tmp/shard --width "$w" --height "$h" --samples "$samples" --denoise --film --frame-start "$start" --frame-end "$end" --no-blend --optical-test "$variant"
+          printf '%s\n' "$GITHUB_SHA" > /tmp/shard/source-commit.txt
+          (cd /tmp/shard && sha256sum frame_*.png render-manifest.json source-commit.txt > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.orientation }}-${{ matrix.shard }}
@@ -145,6 +149,10 @@ jobs:
           r=json.load(open('axe/qa/art-diagnostic-motion-request.json'))
           m=list(Path('/tmp/shards').glob('*/render-manifest.json'))
           assert len(m)==16 and all(json.loads(p.read_text()).get('opticalTest')==r['variant'] for p in m)
+          import os,subprocess
+          for p in m:
+              assert (p.parent/'source-commit.txt').read_text().strip()==os.environ['GITHUB_SHA']
+              subprocess.run(['sha256sum','-c','SHA256SUMS'],cwd=p.parent,check=True)
           PY
           python axe/scripts/assemble-film.py /tmp/shards /tmp/films --fps "$fps" --width "$w" --height "$h" --commit "$GITHUB_SHA"
       - uses: actions/upload-artifact@v4
@@ -156,7 +164,7 @@ jobs:
   browser-integration:
     needs: assemble
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -188,7 +196,7 @@ jobs:
               w,h=(288,162) if orient=='landscape' else (162,288)
               raw=subprocess.check_output(['ffmpeg','-v','error','-xerror','-i',str(root/item['file']),'-vf',f'scale={w}:{h},format=rgb24','-f','rawvideo','-pix_fmt','rgb24','-'])
               assert len(raw)==count*w*h*3
-              for phase,indices in [('sequence',sorted(set(min(count-1,round(t*fps)) for t in [0,1,2.2,3,4.8,5.35,5.85,6.55,7.15,7.82,8.2,8.4,8.5,8.6,8.7,9.3,10.3,11.6]))),('crossing',list(range(round(8*fps),round(9*fps)+1)))]:
+              for phase,indices in [('sequence',sorted(set(min(count-1,round(t*fps)) for t in [0,1,2.2,3,4.8,5.35,5.85,6.55,7.15,7.82,8.2,8.4,8.5,8.6,8.7,9.3,10.3,11.6]))),('crossing',list(range(round(8*fps),round(9*fps)+1))),('lighting-handover',list(range(round(9.33*fps),round(10.42*fps)+1)))]:
                   cols=4 if orient=='landscape' else 6
                   sheet=Image.new('RGB',(cols*w,((len(indices)+cols-1)//cols)*(h+20)),(24,24,24))
                   draw=ImageDraw.Draw(sheet)
@@ -228,9 +236,11 @@ jobs:
           assert all(len(r)==2 for r in rows)
           result={'approved':False,'softwareTargetMet':all(q['completed'] and q['droppedPercent']<=1 for r in rows for q in r),'trials':rows}
           print('AXE_ART_REPEAT_TARGET',result['softwareTargetMet'])
+          print('AXE_ART_REPEAT_SUMMARY',json.dumps([{'trial':i+1,'orientations':[{'viewport':q['viewport'],'completed':q['completed'],'frames':q['totalFrameCounterDelta'],'dropped':q['droppedDelta'],'dropPercent':q['droppedPercent'],'p95Ms':q['diagnostics']['modes']['film']['cadence']['p95Ms']} for q in row]} for i,row in enumerate(rows)]))
           json.dump(result,open('/tmp/axe-art-repeat.json','w'),indent=2)
           PY
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: axe-rendered-media-browser-evidence
           path: |
