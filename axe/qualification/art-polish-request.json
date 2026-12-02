@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "purpose": "still-diagnostics-only",
+  "candidate": "481f8986b023a5f5eebe28d06e973da7490352fc",
+  "rendererBlob": "d46620958fe5439d66c3019127d17cde069b88d2",
+  "baselineMotionRun": 46930010745,
+  "ablationRun": 46932240534,
+  "approved": false,
+  "fullhdAuthorized": false
+}
