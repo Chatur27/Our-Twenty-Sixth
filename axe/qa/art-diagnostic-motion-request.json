@@ -1,9 +1,12 @@
 {
+  "schema": 1,
   "quality": "draft",
   "purpose": "internal-diagnostic-only",
-  "variant": "hdr-art-dry-bowl",
-  "reviewRun": 46826203720,
+  "variant": "hdr-art-edge-rig",
+  "reviewRun": 46933478665,
+  "reviewSource": "c2fc56bd06215dd42ec76ba5db588cf624bc291f",
   "artisticApproved": false,
-  "candidate": "c33491c6a6db7a555b788bf7264dc3c925fa446f",
-  "rendererBlob": "1cadacec393bdf79ef75cb004e2971849b924213"
+  "fullhdAuthorized": false,
+  "candidate": "f97d990e9132cad2963e386dda01c230fd425158",
+  "rendererBlob": "d46620958fe5439d66c3019127d17cde069b88d2"
 }
