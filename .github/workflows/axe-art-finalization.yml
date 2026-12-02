@@ -1,0 +1,106 @@
+name: AXE shell cavity and label qualification
+on:
+  push:
+    branches: [axe-art-qualification]
+    paths: ['axe/qualification/art-finalization-request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: axe-art-qualification
+  cancel-in-progress: false
+jobs:
+  samples:
+    if: github.ref == 'refs/heads/axe-art-qualification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        orientation: [landscape, portrait]
+        variant: [hdr-art-direction, hdr-art-dry-bowl, hdr-art-label-probe, hdr-art-final]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m py_compile axe/scripts/render-cinematic.py
+      - uses: actions/cache@v4
+        id: deps-cache
+        with:
+          path: /tmp/axe-deps
+          key: axe-blender-4.2.17-studio-small-03-v1
+      - name: Recover known renderer
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46473474326
+          name: axe-render-deps
+          path: /tmp/axe-deps
+      - name: Verify renderer and HDRI
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/axe-deps
+          cd /tmp/axe-deps
+          archive=blender-4.2.17-linux-x64.tar.xz
+          if ! (test -s "$archive" && test -s blender.sha256 && grep " $archive$" blender.sha256 | sha256sum -c && echo '30933d55e45f0795daf49f3cbefbe0e5ebcb821ee04fb0a2818c02ffc3938817  studio.hdr' | sha256sum -c); then
+            base=https://download.blender.org/release/Blender4.2
+            curl -fL --retry 4 --max-time 180 -o "$archive" "$base/$archive"
+            curl -fL --retry 4 --max-time 60 -o blender.sha256 "$base/blender-4.2.17.sha256"
+            curl -fL --retry 4 --max-time 90 -o studio.hdr https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_03_1k.hdr
+          fi
+          grep " $archive$" blender.sha256 | sha256sum -c
+          echo '30933d55e45f0795daf49f3cbefbe0e5ebcb821ee04fb0a2818c02ffc3938817  studio.hdr' | sha256sum -c
+          tar -xf "$archive" -C /tmp
+          echo "/tmp/blender-4.2.17-linux-x64" >> "$GITHUB_PATH"
+      - name: Matched optical samples
+        env:
+          ORIENTATION: ${{ matrix.orientation }}
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          set -euo pipefail
+          w=960; h=540
+          if [[ "$ORIENTATION" == portrait ]]; then w=540; h=960; fi
+          node axe/scripts/export-cinematic.js /tmp/cinematic.json TIDELINE 24
+          times=0,5.35,7.8,8.5,8.7,9.1,11.6; expected=7
+          if [[ "$VARIANT" == hdr-art-dry-bowl ]]; then times=5.35,8.7,9.1; expected=3; fi
+          if [[ "$VARIANT" == hdr-art-label-probe ]]; then times=11.6; expected=1; fi
+          blender -b -t 4 --python-exit-code 1 --python axe/scripts/render-cinematic.py -- --scene /tmp/cinematic.json --hdr /tmp/axe-deps/studio.hdr --out /tmp/optical --width "$w" --height "$h" --samples 32 --denoise --times "$times" --no-blend --optical-test "$VARIANT"
+          test "$(find /tmp/optical -name '*.png' | wc -l)" -eq "$expected"
+          printf '%s\n' "$GITHUB_SHA" > /tmp/optical/source-commit.txt
+          git rev-parse HEAD:axe/scripts/render-cinematic.py > /tmp/optical/renderer-blob.txt
+          (cd /tmp/optical && sha256sum *.png render-manifest.json source-commit.txt renderer-blob.txt > SHA256SUMS)
+      - run: pip install pillow
+      - run: cd /tmp/optical && sha256sum -c SHA256SUMS
+      - name: Produce internal matched contact sheet
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          import io,base64
+          paths=sorted(Path('/tmp/optical').glob('shot_*.png'))
+          portrait=paths and Image.open(paths[0]).height>Image.open(paths[0]).width
+          w,h=(225,400) if portrait else (400,225)
+          cols=4 if portrait else 3
+          sheet=Image.new('RGB',(cols*w,((len(paths)+cols-1)//cols)*(h+22)),(24,24,24))
+          draw=ImageDraw.Draw(sheet)
+          for i,p in enumerate(paths):
+              with Image.open(p) as im:
+                  im=im.convert('RGB');im.thumbnail((w,h));x=i%cols*w;y=i//cols*(h+22);sheet.paste(im,(x,y));draw.text((x+4,y+h+3),p.stem,fill='white')
+          out=io.BytesIO();sheet.save(out,'JPEG',quality=85,optimize=True);data=base64.b64encode(out.getvalue()).decode()
+          print('AXE_ART_SHEET_BEGIN',len(data))
+          for i in range(0,len(data),3000):print('AXE_ART_SHEET_CHUNK',i//3000,data[i:i+3000])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: optical-${{ matrix.orientation }}-${{ matrix.variant }}
+          path: /tmp/optical
+          retention-days: 7
+          if-no-files-found: error

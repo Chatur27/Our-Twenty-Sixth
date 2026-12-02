@@ -4,7 +4,10 @@ from pathlib import Path
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 from math import sin, cos, pi, sqrt
-p=argparse.ArgumentParser(); p.add_argument('--scene',required=True);p.add_argument('--hdr',required=True);p.add_argument('--out',required=True);p.add_argument('--width',type=int,default=960);p.add_argument('--height',type=int,default=540);p.add_argument('--samples',type=int,default=24);p.add_argument('--times',default='0,5,11.6');p.add_argument('--film',action='store_true');p.add_argument('--denoise',action='store_true');p.add_argument('--frame-start',type=int,default=0);p.add_argument('--frame-end',type=int);p.add_argument('--no-blend',action='store_true');p.add_argument('--optical-test',choices=['baseline','cap-glossy-off','clear-crossing','clear-sky-crossing','hdr-visible-isolation','hdr-material-refinement','hdr-art-direction'],default='hdr-visible-isolation'); args=p.parse_args(sys.argv[sys.argv.index('--')+1:]); d=json.loads(Path(args.scene).read_text());out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
+p=argparse.ArgumentParser(); p.add_argument('--scene',required=True);p.add_argument('--hdr',required=True);p.add_argument('--out',required=True);p.add_argument('--width',type=int,default=960);p.add_argument('--height',type=int,default=540);p.add_argument('--samples',type=int,default=24);p.add_argument('--times',default='0,5,11.6');p.add_argument('--film',action='store_true');p.add_argument('--denoise',action='store_true');p.add_argument('--frame-start',type=int,default=0);p.add_argument('--frame-end',type=int);p.add_argument('--no-blend',action='store_true');p.add_argument('--optical-test',choices=['baseline','cap-glossy-off','clear-crossing','clear-sky-crossing','hdr-visible-isolation','hdr-material-refinement','hdr-art-direction','hdr-art-dry-bowl','hdr-art-label-probe','hdr-art-final'],default='hdr-visible-isolation'); args=p.parse_args(sys.argv[sys.argv.index('--')+1:]); d=json.loads(Path(args.scene).read_text());out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
+art_variant=args.optical_test in ('hdr-art-direction','hdr-art-dry-bowl','hdr-art-label-probe','hdr-art-final')
+dry_bowl=args.optical_test in ('hdr-art-dry-bowl','hdr-art-final')
+label_final=args.optical_test=='hdr-art-final'
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
 sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.samples=args.samples;sc.cycles.use_denoising=args.denoise;sc.cycles.max_bounces=10;sc.cycles.transmission_bounces=8;sc.cycles.glossy_bounces=4;sc.cycles.volume_bounces=2;sc.render.resolution_x=args.width;sc.render.resolution_y=args.height;sc.render.resolution_percentage=100;sc.render.image_settings.file_format='PNG';sc.render.fps=d['fps'];sc.render.film_transparent=False
 try: sc.view_settings.view_transform='AgX'
@@ -31,7 +34,7 @@ ridge=nodes.new('ShaderNodeBump');ridge.inputs['Strength'].default_value=.29;rid
 if b.inputs['Normal'].is_linked:links.new(b.inputs['Normal'].links[0].from_socket,ridge.inputs['Normal'])
 links.new(growth.outputs['Color'],ridge.inputs['Height']);links.new(ridge.outputs['Normal'],b.inputs['Normal'])
 shell_bsdf=b;shell_bsdf.inputs['Emission Color'].default_value=(.56,.17,.18,1)
-if args.optical_test=='hdr-art-direction':
+if art_variant:
  # Ivory nacre with rose growth layers and spatially varying thin-film interference.
  for e in r.color_ramp.elements:
   p0=e.position
@@ -46,7 +49,7 @@ metal,b=material('Polished champagne metal',(.72,.51,.26),.17,.95)
 pearl,b=material('Baroque pearl',(.78,.67,.61),.18,.16);b.inputs['Coat Weight'].default_value=.48;microdetail(pearl,b,84,.11,.006)
 glass,b=material('Clear thick-wall perfume glass',(.98,1.,.995),.065,0,1.,1.47)
 if args.optical_test=='hdr-material-refinement':b.inputs['Roughness'].default_value=.095
-if args.optical_test=='hdr-art-direction':b.inputs['Roughness'].default_value=.083
+if art_variant:b.inputs['Roughness'].default_value=.083
 liquid,b=material('Fragrance liquid',(.82,.94,.89),.085,0,1.,1.36)
 # Bottle label uses the same original typographic mask. Correct texture orientation via UVs.
 label,b=material('Printed ivory label',(.9,.84,.73),.48);im=bpy.data.images.new('Brand mask',width=d['label']['width'],height=d['label']['height'],alpha=False);import array
@@ -70,6 +73,18 @@ def obj(name,parts,mat):
  return o
 base=obj('shell',[('shell',False)],shell);lid=obj('lid',[('shell',True)],shell);hinge=obj('hinge',[('hinge',False)],shell)
 products=[obj('glass',[('glass',False),('glassInner',True)],glass),obj('liquid',[('liquid',False)],liquid),obj('neck',[('neck',False)],metal),obj('cap',[('cap',False)],pearl),obj('label',[('label',False)],label)]
+# Offline printed label attachment: keep the original X/Y outline and UVs, but
+# place the label outside the planar glass surface at AXE z=.2600. The original
+# rounded solid spans .239.. .283 and intersects the glass. This is a bounded
+# offline asset adjustment, not a change to the shared motion envelope.
+if label_final:
+ printed=products[4]
+ for v in printed.data.vertices:v.co.y=-(.2617+(-v.co.y-.261)*(.003/.044))
+ printed.data.update()
+ adhesive,ab=material('Matte label adhesive backing',(.28,.25,.20),.73)
+ printed.data.materials.append(adhesive)
+ for face in printed.data.polygons:
+  if face.normal.y>0.1:face.material_index=1
 # Match the runtime transforms via vertex transforms (lid) and rigid matrices (bottle).
 from mathutils import Matrix
 A=Matrix(((1,0,0),(0,0,-1),(0,1,0)));Ai=A.inverted()
@@ -86,6 +101,31 @@ clear=wn.new('ShaderNodeBsdfTransparent');clear.inputs['Color'].default_value=(.
 camera_path=wn.new('ShaderNodeLightPath');lens_factor=wn.new('ShaderNodeValue');lens_factor.name='Waterline optical transmission';lens_factor.outputs[0].default_value=0
 camera_factor=wn.new('ShaderNodeMath');camera_factor.operation='MULTIPLY';wl.new(camera_path.outputs['Is Camera Ray'],camera_factor.inputs[0]);wl.new(lens_factor.outputs[0],camera_factor.inputs[1])
 lens_mix=wn.new('ShaderNodeMixShader');wl.new(camera_factor.outputs[0],lens_mix.inputs[0]);wl.new(original,lens_mix.inputs[1]);wl.new(clear.outputs[0],lens_mix.inputs[2]);wl.new(lens_mix.outputs[0],surface_out)
+# Exclude water from the stationary shell's dry interior. The masking
+# boundary lies INSIDE the opaque hull, at its middle surface rather than
+# an arbitrary floating disk. It follows local world height, so displaced
+# water meets the hull instead of intersecting the visible concave interior.
+if dry_bowl:
+ pos=wn.new('ShaderNodeNewGeometry');sepw=wn.new('ShaderNodeSeparateXYZ');wl.new(pos.outputs['Position'],sepw.inputs[0])
+ def op(operation,a,b=None):
+  node=wn.new('ShaderNodeMath');node.operation=operation
+  for i,v in enumerate((a,b)):
+   if v is None:continue
+   if isinstance(v,(float,int)):node.inputs[i].default_value=v
+   else:wl.new(v,node.inputs[i])
+  return node.outputs[0]
+ zforward=op('MULTIPLY',sepw.outputs['Y'],-1.)
+ widthmap=wn.new('ShaderNodeMapRange');widthmap.clamp=True;widthmap.interpolation_type='SMOOTHSTEP'
+ widthmap.inputs['From Min'].default_value=-.95;widthmap.inputs['From Max'].default_value=.30
+ widthmap.inputs['To Min'].default_value=.57;widthmap.inputs['To Max'].default_value=1.05
+ wl.new(zforward,widthmap.inputs['Value'])
+ rx=op('DIVIDE',sepw.outputs['X'],widthmap.outputs['Result'])
+ rz=op('DIVIDE',op('SUBTRACT',zforward,.02),1.02)
+ r2=op('ADD',op('MULTIPLY',rx,rx),op('MULTIPLY',rz,rz))
+ middle=op('ADD',op('MULTIPLY',r2,.30),-.30)
+ inside=op('MULTIPLY',op('LESS_THAN',middle,sepw.outputs['Z']),op('LESS_THAN',r2,.81))
+ boundary=wn.new('ShaderNodeBsdfTransparent');boundary.inputs['Color'].default_value=(1,1,1,1)
+ hullmix=wn.new('ShaderNodeMixShader');wl.new(inside,hullmix.inputs[0]);wl.new(lens_mix.outputs[0],hullmix.inputs[1]);wl.new(boundary.outputs[0],hullmix.inputs[2]);wl.new(hullmix.outputs[0],surface_out)
 N=180;span=24.;vs=[];fs=[]
 for j in range(N+1):
  for i in range(N+1):vs.append((span*(i/N-.5),span*(j/N-.5),-.18))
@@ -95,7 +135,7 @@ wm=bpy.data.meshes.new('Wave surface');wm.from_pydata(vs,[],fs);wm.update();wo=b
 for f in wm.polygons:f.use_smooth=True
 # The finite central tessellated patch joins a flat outer skirt. No exposed edge within the camera field.
 outer=220.;edge=span*.5;sv=[(-edge,-edge,-.18),(edge,-edge,-.18),(edge,edge,-.18),(-edge,edge,-.18),(-outer,-outer,-.18),(outer,-outer,-.18),(outer,outer,-.18),(-outer,outer,-.18)];sf=[(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)];sm=bpy.data.meshes.new('Ocean horizon skirt');sm.from_pydata(sv,[],sf);sm.update();so=bpy.data.objects.new('Ocean horizon skirt',sm);sc.collection.objects.link(so);so.data.materials.append(water)
-if args.optical_test=='hdr-art-direction':
+if art_variant:
  # Multiscale roughness; preserve the proven crossing window and ray isolation.
  wn=water.node_tree.nodes;wl=water.node_tree.links;wb=wn.get('Principled BSDF')
  rn=wn.new('ShaderNodeTexNoise');rn.inputs['Scale'].default_value=1.65;rn.inputs['Detail'].default_value=4.5
@@ -108,7 +148,7 @@ sn=sea.node_tree.nodes;sl=sea.node_tree.links;st=sn.new('ShaderNodeTexCoord');sa
 sr=sn.new('ShaderNodeValToRGB');sr.color_ramp.elements[0].color=(.009,.029,.038,1);sr.color_ramp.elements[1].color=(.045,.14,.14,1);sl.new(sand.outputs['Fac'],sr.inputs[0]);sl.new(sr.outputs['Color'],b.inputs['Base Color'])
 caustic=sn.new('ShaderNodeTexVoronoi');caustic.feature='DISTANCE_TO_EDGE';caustic.inputs['Scale'].default_value=2.8;warp=sn.new('ShaderNodeTexNoise');warp.inputs['Scale'].default_value=1.4;warp.inputs['Detail'].default_value=4.;sl.new(st.outputs['Object'],warp.inputs['Vector']);stretch=sn.new('ShaderNodeVectorMath');stretch.operation='SCALE';stretch.inputs['Scale'].default_value=.58;sl.new(warp.outputs['Color'],stretch.inputs[0]);distort=sn.new('ShaderNodeVectorMath');distort.operation='ADD';sl.new(st.outputs['Object'],distort.inputs[0]);sl.new(stretch.outputs['Vector'],distort.inputs[1]);sl.new(distort.outputs['Vector'],caustic.inputs['Vector']);cr=sn.new('ShaderNodeValToRGB');cr.color_ramp.elements[0].position=.015;cr.color_ramp.elements[0].color=(.06,.31,.29,1);cr.color_ramp.elements[1].position=.095;cr.color_ramp.elements[1].color=(0.,0.,0.,1);sl.new(caustic.outputs['Distance'],cr.inputs[0]);sl.new(cr.outputs['Color'],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=.065
 microdetail(sea,b,22,.18,.012)
-if args.optical_test=='hdr-art-direction':
+if art_variant:
  b.inputs['Emission Strength'].default_value=.027;caustic.inputs['Scale'].default_value=1.65;stretch.inputs['Scale'].default_value=1.3
 bpy.ops.mesh.primitive_plane_add(size=440,location=(0,0,-6.3));seabed=bpy.context.object;seabed.data.materials.append(sea)
 world=bpy.data.worlds.new('Photographic studio illumination');sc.world=world;world.use_nodes=True;n=world.node_tree.nodes;l=world.node_tree.links;env=n.new('ShaderNodeTexEnvironment');env.image=bpy.data.images.load(args.hdr);env.image.pack();l.new(env.outputs['Color'],n.get('Background').inputs['Color']);n.get('Background').inputs['Strength'].default_value=.75
@@ -131,7 +171,7 @@ for e in ramp.color_ramp.elements:
 ramp.color_ramp.elements.new(.50).color=(.83,.57,.52,1)
 sky.inputs['Strength'].default_value=1.05
 # Evidence-driven candidate: exclude HDR from directly visible and transmitted sky only.
-if args.optical_test in ('hdr-visible-isolation','hdr-material-refinement','hdr-art-direction'):
+if args.optical_test in ('hdr-visible-isolation','hdr-material-refinement','hdr-art-direction','hdr-art-dry-bowl','hdr-art-label-probe','hdr-art-final'):
  visible=n.new('ShaderNodeMath');visible.operation='MAXIMUM';l.new(lp.outputs['Is Camera Ray'],visible.inputs[0]);l.new(lp.outputs['Is Transmission Ray'],visible.inputs[1])
  blend=n.new('ShaderNodeMapRange');blend.inputs['From Min'].default_value=0.;blend.inputs['From Max'].default_value=1.;blend.inputs['To Min'].default_value=.985;blend.inputs['To Max'].default_value=1.;l.new(visible.outputs[0],blend.inputs['Value']);l.new(blend.outputs['Result'],mix.inputs[0])
 # Bounded underwater atmosphere. Separate volume avoids placing fog above the waterline.
@@ -156,7 +196,7 @@ receivers=bpy.data.collections.new('Product light receivers')
 for o in [base,lid,hinge,*products]:receivers.objects.link(o)
 for o in [x for x in sc.objects if x.type=='LIGHT' and x.data.type=='AREA']:
  if hasattr(o,'light_linking'):o.light_linking.receiver_collection=receivers
-if args.optical_test=='hdr-art-direction':
+if art_variant:
  # Narrow reflection cards for glass; broad, shell-only bounce for the dark underside.
  key=bpy.data.objects['Warm key'];key.data.energy=245;key.data.shape='RECTANGLE';key.data.size=1.15;key.data.size_y=4.2;key.location=(-3.8,-1.6,4.2);key.rotation_euler=(Vector((0,0,0))-key.location).to_track_quat('-Z','Y').to_euler()
  fill=bpy.data.objects['Cool fill'];fill.data.energy=155;fill.data.shape='RECTANGLE';fill.data.size=.7;fill.data.size_y=3.6;fill.location=(3.5,1.3,2.5);fill.rotation_euler=(Vector((0,0,-.5))-fill.location).to_track_quat('-Z','Y').to_euler()
@@ -187,6 +227,7 @@ def set_pose(t):
  pose=pose_at(t);shell_bsdf.inputs['Emission Strength'].default_value=(.105 if args.optical_test=='hdr-material-refinement' else .075)*pose['depth'];lid.rotation_euler.x=-pose['lid'];b=pose['bottle'];R=A@Matrix.Rotation(-b[3],3,'X')@Ai
  # AXE rotateYZ is a negative X rotation. Blender basis conversion preserves X.
  for o in products:o.location=xyz(b[:3]);o.rotation_euler=R.to_euler();o.scale=(pose['scale'],)*3;o.hide_render=not pose['visible']
+ if args.optical_test=='hdr-art-label-probe':products[4].hide_render=True
  for v,(x,y,z) in zip(wm.vertices,vs):
   # x,y corresponds to AXE x,-z. Shelter around the stationary shell.
   q=-y;wave=.047*sin(1.35*x+.82*q-t*.91+.33*sin(q*1.7))+.027*sin(-2.15*x+2.9*q-t*1.32+.45*sin(x*.92))+.014*sin(5.1*x-3.4*q+t*1.63)+.007*sin(7.2*x+4.9*q-t*1.77)+.0035*sin(11.3*x+9.2*q-t*2.4);v.co.z=-.18+wave*(1-.82*math.exp(-(x*x+q*q)*1.25))*(1-smooth(span*.38,span*.5,max(abs(x),abs(q))))
@@ -201,7 +242,7 @@ def set_pose(t):
  # Isolated diagnostic variants; baseline is unchanged and no runtime source is modified.
  if args.optical_test=='cap-glossy-off':
   products[3].visible_glossy=not (8.25<=t<=8.90)
- elif args.optical_test in ('clear-crossing','clear-sky-crossing','hdr-visible-isolation','hdr-material-refinement','hdr-art-direction'):
+ elif args.optical_test in ('clear-crossing','clear-sky-crossing','hdr-visible-isolation','hdr-material-refinement','hdr-art-direction','hdr-art-dry-bowl','hdr-art-label-probe','hdr-art-final'):
   # Test whether a complete camera-ray window removes the competing dielectric image.
   # Preserve the physical shader for indirect rays and taper before/after the crossing.
   window=smooth(8.12,8.40,t)*(1-smooth(8.85,9.15,t))
