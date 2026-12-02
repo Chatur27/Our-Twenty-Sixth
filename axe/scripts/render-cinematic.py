@@ -4,9 +4,9 @@ from pathlib import Path
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 from math import sin, cos, pi, sqrt
-p=argparse.ArgumentParser(); p.add_argument('--scene',required=True);p.add_argument('--hdr',required=True);p.add_argument('--out',required=True);p.add_argument('--width',type=int,default=960);p.add_argument('--height',type=int,default=540);p.add_argument('--samples',type=int,default=24);p.add_argument('--times',default='0,5,11.6');p.add_argument('--film',action='store_true');p.add_argument('--denoise',action='store_true');p.add_argument('--frame-start',type=int,default=0);p.add_argument('--frame-end',type=int);p.add_argument('--no-blend',action='store_true');p.add_argument('--optical-test',choices=['baseline','cap-glossy-off','clear-crossing','clear-sky-crossing','hdr-visible-isolation','hdr-material-refinement','hdr-art-direction','hdr-art-dry-bowl','hdr-art-label-probe','hdr-art-final'],default='hdr-visible-isolation'); args=p.parse_args(sys.argv[sys.argv.index('--')+1:]); d=json.loads(Path(args.scene).read_text());out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
-art_variant=args.optical_test in ('hdr-art-direction','hdr-art-dry-bowl','hdr-art-label-probe','hdr-art-final')
-dry_bowl=args.optical_test in ('hdr-art-dry-bowl','hdr-art-final')
+p=argparse.ArgumentParser(); p.add_argument('--scene',required=True);p.add_argument('--hdr',required=True);p.add_argument('--out',required=True);p.add_argument('--width',type=int,default=960);p.add_argument('--height',type=int,default=540);p.add_argument('--samples',type=int,default=24);p.add_argument('--times',default='0,5,11.6');p.add_argument('--film',action='store_true');p.add_argument('--denoise',action='store_true');p.add_argument('--frame-start',type=int,default=0);p.add_argument('--frame-end',type=int);p.add_argument('--no-blend',action='store_true');p.add_argument('--optical-test',choices=['baseline','cap-glossy-off','clear-crossing','clear-sky-crossing','hdr-visible-isolation','hdr-material-refinement','hdr-art-direction','hdr-art-dry-bowl','hdr-art-label-probe','hdr-art-final','hdr-art-no-liquid','hdr-art-no-studio','hdr-art-no-world','hdr-art-volume-probe','hdr-art-underfill'],default='hdr-visible-isolation'); args=p.parse_args(sys.argv[sys.argv.index('--')+1:]); d=json.loads(Path(args.scene).read_text());out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
+art_variant=args.optical_test.startswith('hdr-art-')
+dry_bowl=args.optical_test in ('hdr-art-dry-bowl','hdr-art-final','hdr-art-no-liquid','hdr-art-no-studio','hdr-art-no-world','hdr-art-volume-probe','hdr-art-underfill')
 label_final=args.optical_test=='hdr-art-final'
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
 sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.samples=args.samples;sc.cycles.use_denoising=args.denoise;sc.cycles.max_bounces=10;sc.cycles.transmission_bounces=8;sc.cycles.glossy_bounces=4;sc.cycles.volume_bounces=2;sc.render.resolution_x=args.width;sc.render.resolution_y=args.height;sc.render.resolution_percentage=100;sc.render.image_settings.file_format='PNG';sc.render.fps=d['fps'];sc.render.film_transparent=False
@@ -171,9 +171,15 @@ for e in ramp.color_ramp.elements:
 ramp.color_ramp.elements.new(.50).color=(.83,.57,.52,1)
 sky.inputs['Strength'].default_value=1.05
 # Evidence-driven candidate: exclude HDR from directly visible and transmitted sky only.
-if args.optical_test in ('hdr-visible-isolation','hdr-material-refinement','hdr-art-direction','hdr-art-dry-bowl','hdr-art-label-probe','hdr-art-final'):
+if args.optical_test in ('hdr-visible-isolation','hdr-material-refinement','hdr-art-direction','hdr-art-dry-bowl','hdr-art-label-probe','hdr-art-final','hdr-art-no-liquid','hdr-art-no-studio','hdr-art-no-world','hdr-art-volume-probe','hdr-art-underfill'):
  visible=n.new('ShaderNodeMath');visible.operation='MAXIMUM';l.new(lp.outputs['Is Camera Ray'],visible.inputs[0]);l.new(lp.outputs['Is Transmission Ray'],visible.inputs[1])
  blend=n.new('ShaderNodeMapRange');blend.inputs['From Min'].default_value=0.;blend.inputs['From Max'].default_value=1.;blend.inputs['To Min'].default_value=.985;blend.inputs['To Max'].default_value=1.;l.new(visible.outputs[0],blend.inputs['Value']);l.new(blend.outputs['Result'],mix.inputs[0])
+# Diagnostic only: keep camera-visible background but isolate all world
+# illumination on non-camera paths. Do not use as a production correction.
+if args.optical_test=='hdr-art-no-world':
+ output=n.get('World Output').inputs['Surface'];previous=output.links[0].from_socket
+ black=n.new('ShaderNodeBackground');black.inputs['Color'].default_value=(0,0,0,1);black.inputs['Strength'].default_value=0
+ ablate=n.new('ShaderNodeMixShader');l.new(lp.outputs['Is Camera Ray'],ablate.inputs[0]);l.new(black.outputs[0],ablate.inputs[1]);l.new(previous,ablate.inputs[2]);l.new(ablate.outputs[0],output)
 # Bounded underwater atmosphere. Separate volume avoids placing fog above the waterline.
 vol=bpy.data.materials.new('Underwater atmosphere');vol.use_nodes=True;vn=vol.node_tree.nodes;vl=vol.node_tree.links;vn.remove(vn.get('Principled BSDF'));absorb=vn.new('ShaderNodeVolumeAbsorption');absorb.inputs['Color'].default_value=(.12,.52,.61,1);absorb.inputs['Density'].default_value=.115;scatter=vn.new('ShaderNodeVolumeScatter');scatter.inputs['Color'].default_value=(.20,.47,.54,1);scatter.inputs['Density'].default_value=.045;scatter.inputs['Anisotropy'].default_value=.35;add=vn.new('ShaderNodeAddShader');vl.new(absorb.outputs[0],add.inputs[0]);vl.new(scatter.outputs[0],add.inputs[1]);vl.new(add.outputs[0],vn.get('Material Output').inputs['Volume']);bpy.ops.mesh.primitive_cube_add(size=2,location=(0,0,-12.10));fog=bpy.context.object;fog.name='Underwater volume';fog.scale=(200,200,11.9);fog.data.materials.append(vol)
 # Subtle depth cues: sparse suspended micro-particles. Deterministic mesh; no 2D overlay.
@@ -210,6 +216,15 @@ if art_variant:
   o=bpy.data.objects[name]
   if not hasattr(o,'light_linking'):raise RuntimeError('Required light linking unavailable')
   o.light_linking.receiver_collection=shell_only
+if args.optical_test=='hdr-art-no-studio':
+ for name in ('Warm key','Cool fill','Underwater edge','Pearl bounce','Product front','Nacre broad bounce','Nacre underside bounce'):
+  bpy.data.objects[name].data.energy=0
+if args.optical_test=='hdr-art-underfill':
+ # Soft, submerged shell-only source. The existing optical paths and product
+ # illumination remain intact. Test before deciding whether to retain.
+ area('Closure submerged nacre fill',(0,-.65,-1.2),0,2.4,(.60,.80,1.),(0,0,-.23))
+ closure_fill=bpy.data.objects['Closure submerged nacre fill']
+ closure_fill.light_linking.receiver_collection=shell_only
 sun=bpy.data.lights.new('Low coastal sun','SUN');sun.energy=.72;sun.angle=.32;sun.color=(1.,.79,.67);sun_obj=bpy.data.objects.new('Low coastal sun',sun);sc.collection.objects.link(sun_obj);sun_obj.rotation_euler=(.80,-.40,-.65)
 cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Camera'));sc.collection.objects.link(cam);sc.camera=cam;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=24
 # Large low-intensity underwater fill, restricted to atmosphere and seabed to retain product contrast.
@@ -228,6 +243,9 @@ def set_pose(t):
  # AXE rotateYZ is a negative X rotation. Blender basis conversion preserves X.
  for o in products:o.location=xyz(b[:3]);o.rotation_euler=R.to_euler();o.scale=(pose['scale'],)*3;o.hide_render=not pose['visible']
  if args.optical_test=='hdr-art-label-probe':products[4].hide_render=True
+ if args.optical_test=='hdr-art-no-liquid':products[1].hide_render=True
+ if args.optical_test=='hdr-art-volume-probe':fog.hide_render=True
+ if args.optical_test=='hdr-art-underfill':closure_fill.data.energy=110*smooth(7.6,8.5,t)*(1-smooth(9.35,10.0,t))
  for v,(x,y,z) in zip(wm.vertices,vs):
   # x,y corresponds to AXE x,-z. Shelter around the stationary shell.
   q=-y;wave=.047*sin(1.35*x+.82*q-t*.91+.33*sin(q*1.7))+.027*sin(-2.15*x+2.9*q-t*1.32+.45*sin(x*.92))+.014*sin(5.1*x-3.4*q+t*1.63)+.007*sin(7.2*x+4.9*q-t*1.77)+.0035*sin(11.3*x+9.2*q-t*2.4);v.co.z=-.18+wave*(1-.82*math.exp(-(x*x+q*q)*1.25))*(1-smooth(span*.38,span*.5,max(abs(x),abs(q))))
@@ -242,7 +260,7 @@ def set_pose(t):
  # Isolated diagnostic variants; baseline is unchanged and no runtime source is modified.
  if args.optical_test=='cap-glossy-off':
   products[3].visible_glossy=not (8.25<=t<=8.90)
- elif args.optical_test in ('clear-crossing','clear-sky-crossing','hdr-visible-isolation','hdr-material-refinement','hdr-art-direction','hdr-art-dry-bowl','hdr-art-label-probe','hdr-art-final'):
+ elif args.optical_test in ('clear-crossing','clear-sky-crossing','hdr-visible-isolation','hdr-material-refinement','hdr-art-direction','hdr-art-dry-bowl','hdr-art-label-probe','hdr-art-final','hdr-art-no-liquid','hdr-art-no-studio','hdr-art-no-world','hdr-art-volume-probe','hdr-art-underfill'):
   # Test whether a complete camera-ray window removes the competing dielectric image.
   # Preserve the physical shader for indirect rays and taper before/after the crossing.
   window=smooth(8.12,8.40,t)*(1-smooth(8.85,9.15,t))
