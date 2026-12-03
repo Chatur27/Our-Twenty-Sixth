@@ -1,0 +1,66 @@
+name: AXE runtime single-factor ablation
+on:
+  push:
+    branches: [axe-art-qualification]
+    paths: ['axe/qualification/runtime-ablation-request.json']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: axe-runtime-ablation
+  cancel-in-progress: false
+jobs:
+  ablation:
+    if: github.ref == 'refs/heads/axe-art-qualification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [A, B]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify isolated diagnostic request and immutable runtime
+        run: |
+          set -euo pipefail
+          test "$(git diff --name-only HEAD^ HEAD)" = axe/qualification/runtime-ablation-request.json
+          git diff --exit-code 6bc25e1ffa8f0348846177b0f16c8472f7eda500 HEAD -- . ':(exclude)axe/qualification/**' ':(exclude).github/workflows/axe-runtime-ablation.yml'
+          python - <<'PY'
+          import json,subprocess
+          r=json.load(open('axe/qualification/runtime-ablation-request.json'))
+          def rev(x):return subprocess.check_output(['git','rev-parse',x],text=True).strip()
+          assert r['purpose']=='test-only-runtime-ablation' and r['releaseApproved'] is False
+          assert r['candidate']==rev('HEAD^') and r['filmRun']==46947520449
+          assert r['harnessBlob']==rev('HEAD:axe/qualification/runtime-ablation.py')
+          assert r['browserBlob']==rev('HEAD:axe/tests/cinematic_browser.py')
+          assert r['runtimeBlob']==rev('HEAD:axe/index.html')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46947520449
+          name: axe-internal-motion-draft
+          path: /tmp/axe-runtime-edge
+      - run: python -m py_compile axe/qualification/runtime-ablation.py
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - run: ffmpeg -version || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+      - name: Run single-factor runtime ablations
+        env:
+          AXE_ABLATION_RUNNER: ${{ matrix.runner }}
+        run: python axe/qualification/runtime-ablation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axe-runtime-ablation-${{ matrix.runner }}
+          path: /tmp/axe-runtime-ablation/
+          retention-days: 7
+          if-no-files-found: warn
