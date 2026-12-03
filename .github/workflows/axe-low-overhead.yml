@@ -1,0 +1,73 @@
+name: AXE low-overhead scroll qualification
+on:
+  push:
+    branches: [axe-art-qualification]
+    paths: ['axe/qualification/low-overhead-request.json']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: axe-low-overhead
+  cancel-in-progress: false
+jobs:
+  paired:
+    if: github.ref == 'refs/heads/axe-art-qualification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [A, B]
+        mode: [baseline, low-overhead]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify isolated diagnostic request
+        run: |
+          set -euo pipefail
+          test "$(git diff --name-only HEAD^ HEAD)" = axe/qualification/low-overhead-request.json
+          python - <<'PY'
+          import json,subprocess
+          r=json.load(open('axe/qualification/low-overhead-request.json'))
+          assert r['purpose']=='low-overhead-comparison-only' and r['releaseApproved'] is False
+          assert r['candidate']==subprocess.check_output(['git','rev-parse','HEAD^'],text=True).strip()
+          assert r['edgeRun']==46947520449 and r['dryRun']==46930010745
+          assert r['harnessBlob']==subprocess.check_output(['git','rev-parse','HEAD:axe/tests/cinematic_browser.py'],text=True).strip()
+          assert r['indexBlob']==subprocess.check_output(['git','rev-parse','HEAD:axe/index.html'],text=True).strip()
+          assert r['rendererBlob']==subprocess.check_output(['git','rev-parse','HEAD:axe/scripts/render-cinematic.py'],text=True).strip()
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46930010745
+          name: axe-internal-motion-draft
+          path: /tmp/axe-ab/dry
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46947520449
+          name: axe-internal-motion-draft
+          path: /tmp/axe-ab/edge
+      - run: python -m py_compile axe/qualification/low-overhead.py axe/qualification/edge-performance.py
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - run: ffmpeg -version || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+      - name: Paired exact-artifact playback and native controls
+        env:
+          AXE_PAIR_RUNNER: ${{ matrix.runner }}
+          AXE_LOW_OVERHEAD_MODE: ${{ matrix.mode }}
+        run: python axe/qualification/low-overhead.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axe-low-overhead-${{ matrix.mode }}-${{ matrix.runner }}
+          path: /tmp/axe-perf-paired/
+          retention-days: 7
+          if-no-files-found: error
