@@ -1,0 +1,9 @@
+{
+  "purpose": "test-only-runtime-ablation",
+  "candidate": "552f5b150fdce167d7d3e713ced3d0e59b70152a",
+  "filmRun": 46947520449,
+  "harnessBlob": "bffc01ed7e257b377cc18c097030f504631f05b8",
+  "browserBlob": "844507c238889116a903c12d7b0bc813d3de6209",
+  "runtimeBlob": "285da99ac3a889b8bdfc5305bc8fee9a46ebb947",
+  "releaseApproved": false
+}
