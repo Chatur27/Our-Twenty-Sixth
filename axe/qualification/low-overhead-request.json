@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "purpose": "low-overhead-comparison-only",
+  "candidate": "6fac6675725779632041c28aeb81e5dcc8e2f46b",
+  "edgeRun": 46947520449,
+  "dryRun": 46930010745,
+  "indexBlob": "285da99ac3a889b8bdfc5305bc8fee9a46ebb947",
+  "harnessBlob": "844507c238889116a903c12d7b0bc813d3de6209",
+  "rendererBlob": "d46620958fe5439d66c3019127d17cde069b88d2",
+  "releaseApproved": false,
+  "fullhdAuthorized": false
+}
