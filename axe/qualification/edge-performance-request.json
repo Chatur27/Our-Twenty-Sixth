@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "purpose": "paired-software-diagnostics-only",
+  "candidate": "b6203076361f276a36ab3a133e5c199103d3db4a",
+  "edgeRun": 46947520449,
+  "dryRun": 46930010745,
+  "harnessBlob": "844507c238889116a903c12d7b0bc813d3de6209",
+  "rendererBlob": "d46620958fe5439d66c3019127d17cde069b88d2",
+  "releaseApproved": false,
+  "fullhdAuthorized": false
+}
