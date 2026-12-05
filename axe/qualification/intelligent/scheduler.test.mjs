@@ -1,0 +1,10 @@
+import {readFileSync} from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const ctx=vm.createContext({});vm.runInContext(readFileSync(new URL('./scheduler.js',import.meta.url),'utf8')+'\nthis.build=createAdaptiveFrameScheduler;',ctx);
+let now=100,eligible=true,id=0;const frames=new Map(),rafs=new Map(),timers=new Map();const put=(m,cb)=>{m.set(++id,cb);return id};const run=(m,k)=>{const cb=m.get(k);m.delete(k);cb?.()};
+const video={requestVideoFrameCallback:cb=>put(frames,cb),cancelVideoFrameCallback:k=>frames.delete(k)};
+const s=ctx.build({video,eligible:()=>eligible,raf:cb=>put(rafs,cb),caf:k=>rafs.delete(k),setTimer:cb=>put(timers,cb),clearTimer:k=>timers.delete(k),clock:()=>now});
+let got=[];let t=s.request(x=>got.push(x));const late=timers.get(t.timer);now=150;run(frames,t.video);late();assert.deepEqual(got,[150]);assert.equal(timers.size,0);
+t=s.request(x=>got.push(x));const stale=frames.get(t.video);now=250;run(timers,t.timer);stale();assert.deepEqual(got,[150,250]);assert.equal(frames.size,0);
+t=s.request(x=>got.push(x));s.cancel(t);assert.equal(timers.size,0);assert.equal(frames.size,0);
+eligible=false;t=s.request(x=>got.push(x));now=266;run(rafs,t.raf);assert.deepEqual(got,[150,250,266]);
+eligible=true;delete video.requestVideoFrameCallback;t=s.request(x=>got.push(x));assert.ok(t.raf);s.cancel(t);assert.equal(rafs.size,0);assert.equal(s.report().video,1);assert.equal(s.report().watchdog,1);assert.equal(s.report().raf,1);assert.equal(s.report().cancelled,2);console.log('AXE_SCHEDULER_UNIT_PASS');
