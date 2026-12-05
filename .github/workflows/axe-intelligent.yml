@@ -1,0 +1,65 @@
+name: AXE intelligent scheduling diagnostics
+on:
+  push:
+    branches: [axe-art-qualification]
+    paths: ['axe/qualification/intelligent/request.json']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: axe-intelligent-scheduling
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    if: github.ref == 'refs/heads/axe-art-qualification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [A, B]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Guard exact source and diagnostic-only request
+        run: |
+          set -euo pipefail
+          test "$(git diff --name-only HEAD^ HEAD)" = axe/qualification/intelligent/request.json
+          python - <<'PY'
+          import json,subprocess
+          r=json.load(open('axe/qualification/intelligent/request.json'))
+          assert r['purpose']=='intelligent-diagnostics-only' and r['releaseApproved'] is False and r['fullhdAuthorized'] is False
+          assert r['candidate']==subprocess.check_output(['git','rev-parse','HEAD^'],text=True).strip()
+          assert r['edgeRun']==46947520449
+          for path,blob in r['frozenBlobs'].items():
+              assert blob==subprocess.check_output(['git','rev-parse','HEAD:'+path],text=True).strip()
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node axe/qualification/intelligent/scheduler.test.mjs
+      - run: python -m compileall -q axe/qualification/intelligent
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46947520449
+          name: axe-internal-motion-draft
+          path: /tmp/axe-runtime-edge
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - run: ffmpeg -version || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+      - name: Independent one-factor diagnostics
+        env:
+          AXE_ABLATION_RUNNER: ${{ matrix.runner }}
+        run: python axe/qualification/intelligent/run.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axe-intelligent-${{ matrix.runner }}
+          path: /tmp/axe-intelligent/
+          if-no-files-found: warn
+          retention-days: 7
