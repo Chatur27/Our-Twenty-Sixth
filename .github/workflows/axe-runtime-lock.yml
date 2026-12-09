@@ -1,0 +1,60 @@
+name: AXE runtime lock paired qualification
+on:
+  push:
+    branches: [axe-art-qualification]
+    paths: ['axe/qualification/runtime-lock/request.json']
+permissions:
+  contents: read
+concurrency:
+  group: axe-runtime-lock-qualification
+  cancel-in-progress: false
+jobs:
+  paired:
+    if: github.ref == 'refs/heads/axe-art-qualification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [A, B]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Guard isolated qualification request
+        run: |
+          python - <<'PY'
+          import json,subprocess
+          r=json.load(open('axe/qualification/runtime-lock/request.json'))
+          assert r['purpose']=='runtime-lock-paired-qualification-only' and r['releaseApproved'] is False and r['fullhdAuthorized'] is False
+          assert r['candidate']==subprocess.check_output(['git','rev-parse','HEAD^'],text=True).strip()
+          assert r['expected']=={'candidateIntegrated':24,'baselineIntegrated':24,'native':8,'edgeCandidate':12}
+          for path,blob in r['frozenBlobs'].items():
+              assert blob==subprocess.check_output(['git','rev-parse','HEAD:'+path],text=True).strip()
+          changed=set(subprocess.check_output(['git','diff','--name-only','HEAD^','HEAD'],text=True).splitlines())
+          assert all(p.startswith('axe/qualification/runtime-lock/') or p=='.github/workflows/axe-runtime-lock.yml' for p in changed),changed
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact-anchor compatibility tests
+        run: |
+          python -m compileall -q axe/qualification/runtime-lock
+          python axe/qualification/runtime-lock/test_dom.py axe/index.html
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - run: ffmpeg -version || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+      - name: Independent uninstrumented paired qualification
+        env:
+          AXE_PAIR_RUNNER: ${{ matrix.runner }}
+        run: python axe/qualification/runtime-lock/run.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axe-runtime-lock-${{ matrix.runner }}
+          path: /tmp/axe-runtime-lock/
+          if-no-files-found: warn
+          retention-days: 14

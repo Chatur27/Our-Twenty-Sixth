@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "purpose": "runtime-lock-paired-qualification-only",
+  "candidate": "46428ea778448336496b9d81839c1442b4f2d111",
+  "releaseApproved": false,
+  "fullhdAuthorized": false,
+  "expected": {
+    "candidateIntegrated": 24,
+    "baselineIntegrated": 24,
+    "native": 8,
+    "edgeCandidate": 12
+  },
+  "frozenBlobs": {
+    "axe/index.html": "285da99ac3a889b8bdfc5305bc8fee9a46ebb947",
+    "axe/tests/cinematic_browser.py": "844507c238889116a903c12d7b0bc813d3de6209",
+    "axe/scripts/render-cinematic.py": "d46620958fe5439d66c3019127d17cde069b88d2"
+  }
+}
