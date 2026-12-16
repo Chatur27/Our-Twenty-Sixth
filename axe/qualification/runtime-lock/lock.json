@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "lockDate": "2026-12-16",
+  "status": "SOFTWARE_CI_QUALIFIED_LOCKED",
+  "scope": "Isolated DOM-coalescing candidate only; original production runtime remains frozen",
+  "releaseApproved": false,
+  "mergeApproved": false,
+  "deployApproved": false,
+  "fullhdAuthorized": false,
+  "physicalDeviceCertified": false,
+  "artisticAccepted": false,
+  "qualificationBranch": "axe-art-qualification",
+  "preLockHead": "0461aef7d7973aa0e762046d24b20af4ee0b7994",
+  "candidate": {
+    "mode": "dom-coalesced",
+    "sourceCommit": "e05a195d0c3392c68086ec9c90fe824109a94478",
+    "integrationCommit": "46428ea778448336496b9d81839c1442b4f2d111",
+    "patchPath": "axe/qualification/runtime-lock/dom.py",
+    "patchBlob": "f837efe6c21a54e652796b38f8061afdd2537903",
+    "materializerBlob": "e8a6276b27b823b9a7aa444b27ba42447b7c739a",
+    "servedIndexSha256": "38c8a3d0997ee29b0addb51e20a126d17d83a7b67257ca6191473bf6c15ee1ac",
+    "servedIndexBlob": "3829da5e2fbc01fff2ad9432c51dc51e6a483682"
+  },
+  "protected": {
+    "branches": {
+      "axe-engine": "3f43376b1ab2eb2f3f2a103cb431f6cc925fed3b",
+      "master": "b526ab079f8c8171d2c8e224ed5053d95e2f5fde"
+    },
+    "blobs": {
+      "axe/index.html": "285da99ac3a889b8bdfc5305bc8fee9a46ebb947",
+      "axe/tests/cinematic_browser.py": "844507c238889116a903c12d7b0bc813d3de6209",
+      "axe/scripts/render-cinematic.py": "d46620958fe5439d66c3019127d17cde069b88d2",
+      "axe/server.js": "c5f48bb5c64df129f6171f0b474e6a4354a3fa04",
+      "axe/qualification/runtime-lock/originals/axe-original-dry-46930010745.zip": "08ed8fc13ea2f896ee2bc3b4e310c26c8b981a3c",
+      "axe/qualification/runtime-lock/originals/axe-original-edge-46947520449.zip": "43cea8f46dfdc68d8eeb0ae39476a84d17b51f5b"
+    },
+    "baselineIndexSha256": "842b3fac104833a488e1558296869948ad8f64602df120b2a6deab4f781838b2"
+  },
+  "performance": {
+    "run": 48349298057,
+    "head": "d0f3789cf597b4de49e97ddee10e56e2486a32b1",
+    "evidenceCommit": "08e5638e38dd0739ec77046775b0f9c33f5a3f6f",
+    "candidateMeasurements": 24,
+    "baselineMeasurements": 24,
+    "candidateEdgeMeasurements": 12,
+    "candidateFrames": 3264,
+    "candidateDrops": 0,
+    "baselineFrames": 3264,
+    "baselineDrops": 18,
+    "nativeControls": 8,
+    "nativeFrames": 1088,
+    "nativeDrops": 0,
+    "worstCandidateLandscapeP95Ms": 19,
+    "worstCandidatePortraitP95Ms": 17.1,
+    "gatesPassed": true
+  },
+  "stability": {
+    "run": 48444166535,
+    "head": "0461aef7d7973aa0e762046d24b20af4ee0b7994",
+    "runnerA": {
+      "candidatePeakRetainedHeap": 106484,
+      "baselinePeakRetainedHeap": 101784
+    },
+    "runnerB": {
+      "candidatePeakRetainedHeap": 99464,
+      "baselinePeakRetainedHeap": 98384
+    },
+    "candidateCycles": 20,
+    "baselineCycles": 20,
+    "measuredCandidateRepetitions": 16,
+    "measuredBaselineRepetitions": 16,
+    "nodeGrowth": 0,
+    "documentGrowth": 0,
+    "listenerGrowth": 0,
+    "teardownPassed": true,
+    "gatesPassed": true
+  },
+  "evidence": {
+    "p5-run-A.zip": "47c6f04676883a6d534ac2dd195fb127200eaa59a4b59793098c183d176b08f7",
+    "p5-run-B.zip": "4f86cc69813314e2d2456df40d54d7dc9293e5be6265ce21ec3e0db56f1933af",
+    "p6-run-A.zip": "42d8bbfce8199c4a03fefcf9547bfc72dd6b6645c3296626808b80835edfe43e",
+    "p6-run-B.zip": "216827896e178ae3c0b691aea077c5484b039771939afc8e8c9fd2d902617a8e"
+  },
+  "rollback": "Discard disposable candidate; rematerialize baseline from unchanged axe/index.html. Do not reset, merge, deploy or modify protected branches."
+}
