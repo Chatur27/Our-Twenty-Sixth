@@ -1,0 +1,203 @@
+{
+  "scope": "decoded RGB luma proxy across whole frame; not product ROI or artistic score",
+  "timestampsSeconds": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    11.5
+  ],
+  "films": {
+    "dry-landscape": {
+      "sha256": "7cf78b14478531245a4720cba52b09ff13f543eed0f1ec8019ac52b0c06306ec",
+      "samples": [
+        {
+          "seconds": 0,
+          "meanLuma": 46.89,
+          "nearBlackPercent": 0.022,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 2,
+          "meanLuma": 44.91,
+          "nearBlackPercent": 0.04,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 4,
+          "meanLuma": 46.13,
+          "nearBlackPercent": 0.004,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 6,
+          "meanLuma": 87.85,
+          "nearBlackPercent": 0.024,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 8,
+          "meanLuma": 117.6,
+          "nearBlackPercent": 0.033,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 10,
+          "meanLuma": 41.93,
+          "nearBlackPercent": 0.153,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 11.5,
+          "meanLuma": 42.71,
+          "nearBlackPercent": 0.135,
+          "nearWhitePercent": 0.001
+        }
+      ]
+    },
+    "dry-portrait": {
+      "sha256": "9abab9812fcb8bd7f3409566db49634890439132e8260736a54df28ddcad1ffa",
+      "samples": [
+        {
+          "seconds": 0,
+          "meanLuma": 61.49,
+          "nearBlackPercent": 0.028,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 2,
+          "meanLuma": 58.01,
+          "nearBlackPercent": 0.072,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 4,
+          "meanLuma": 58.74,
+          "nearBlackPercent": 0.007,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 6,
+          "meanLuma": 141.57,
+          "nearBlackPercent": 0.168,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 8,
+          "meanLuma": 118.15,
+          "nearBlackPercent": 0.071,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 10,
+          "meanLuma": 57.9,
+          "nearBlackPercent": 0.3,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 11.5,
+          "meanLuma": 59.51,
+          "nearBlackPercent": 0.211,
+          "nearWhitePercent": 0.001
+        }
+      ]
+    },
+    "edge-landscape": {
+      "sha256": "880fef3c7640f35cdfc3e36fa01ae69741e1a635557f32f7ae3baf237f251a20",
+      "samples": [
+        {
+          "seconds": 0,
+          "meanLuma": 46.9,
+          "nearBlackPercent": 0.022,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 2,
+          "meanLuma": 44.91,
+          "nearBlackPercent": 0.041,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 4,
+          "meanLuma": 46.14,
+          "nearBlackPercent": 0.001,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 6,
+          "meanLuma": 87.85,
+          "nearBlackPercent": 0.024,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 8,
+          "meanLuma": 117.6,
+          "nearBlackPercent": 0.023,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 10,
+          "meanLuma": 37.59,
+          "nearBlackPercent": 0.076,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 11.5,
+          "meanLuma": 35.69,
+          "nearBlackPercent": 0.158,
+          "nearWhitePercent": 0.0
+        }
+      ]
+    },
+    "edge-portrait": {
+      "sha256": "4a83ccd4c5750abec52f5f80d3d5b397c530fddb1a714bc73a3369c1b990125a",
+      "samples": [
+        {
+          "seconds": 0,
+          "meanLuma": 61.49,
+          "nearBlackPercent": 0.028,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 2,
+          "meanLuma": 58.0,
+          "nearBlackPercent": 0.047,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 4,
+          "meanLuma": 58.74,
+          "nearBlackPercent": 0.007,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 6,
+          "meanLuma": 141.57,
+          "nearBlackPercent": 0.199,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 8,
+          "meanLuma": 118.15,
+          "nearBlackPercent": 0.113,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 10,
+          "meanLuma": 49.05,
+          "nearBlackPercent": 0.187,
+          "nearWhitePercent": 0.0
+        },
+        {
+          "seconds": 11.5,
+          "meanLuma": 44.88,
+          "nearBlackPercent": 0.363,
+          "nearWhitePercent": 0.0
+        }
+      ]
+    }
+  },
+  "releaseApproved": false
+}
