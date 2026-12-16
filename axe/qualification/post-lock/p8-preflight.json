@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "phase": "P8",
+  "scope": "desktop pilot, portrait viewport is NOT a physical phone",
+  "startedUtc": "2026-12-16T07:13:13.973139+00:00",
+  "deviceLabel": "CI preflight only",
+  "host": {
+    "os": "Linux",
+    "release": "6.18.64",
+    "machine": "x86_64",
+    "cpu": "",
+    "logicalCpus": 9
+  },
+  "browserChannel": "msedge",
+  "preflightOnly": true,
+  "releaseApproved": false,
+  "physicalAttestationRequired": true,
+  "physicalMobileRequired": true,
+  "trials": [],
+  "assets": {
+    "dry": {
+      "run": "46930010745",
+      "commit": "156ce63ceaaeda256815f6a5fb42bb2d27c3a54f",
+      "archiveSha256": "5de573f5c63ca16c95711b45d3f2d939c0aacfd49b7cde4ca193b4c5ec14036e",
+      "landscapeSha256": "7cf78b14478531245a4720cba52b09ff13f543eed0f1ec8019ac52b0c06306ec",
+      "portraitSha256": "9abab9812fcb8bd7f3409566db49634890439132e8260736a54df28ddcad1ffa"
+    },
+    "edge": {
+      "run": "46947520449",
+      "commit": "4dfc1001a3f321d1aeb31e9c736dbbdfa6a1a650",
+      "archiveSha256": "218e7ce6ddde6e5646dee36cf2aee1be2161bcca3cb3ddaa9fd6fb8b83a2c42c",
+      "landscapeSha256": "880fef3c7640f35cdfc3e36fa01ae69741e1a635557f32f7ae3baf237f251a20",
+      "portraitSha256": "4a83ccd4c5750abec52f5f80d3d5b397c530fddb1a714bc73a3369c1b990125a"
+    }
+  },
+  "runtime": {
+    "baseline": {
+      "mode": "baseline",
+      "servedIndexSha256": "842b3fac104833a488e1558296869948ad8f64602df120b2a6deab4f781838b2",
+      "servedIndexBlob": "285da99ac3a889b8bdfc5305bc8fee9a46ebb947",
+      "harnessBlob": "844507c238889116a903c12d7b0bc813d3de6209",
+      "derivedHarnessSha256": "3b261ed2444280db85aadf1498e97e8bdca24fa4c07545d62691e41485a68f8b"
+    },
+    "dom-coalesced": {
+      "mode": "dom-coalesced",
+      "servedIndexSha256": "38c8a3d0997ee29b0addb51e20a126d17d83a7b67257ca6191473bf6c15ee1ac",
+      "servedIndexBlob": "3829da5e2fbc01fff2ad9432c51dc51e6a483682",
+      "harnessBlob": "844507c238889116a903c12d7b0bc813d3de6209",
+      "derivedHarnessSha256": "3b261ed2444280db85aadf1498e97e8bdca24fa4c07545d62691e41485a68f8b"
+    }
+  },
+  "status": "PREFLIGHT_PASS_NO_HARDWARE_MEASURED"
+}
