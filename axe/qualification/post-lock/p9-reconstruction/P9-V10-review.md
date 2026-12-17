@@ -1,0 +1,2 @@
+# P9-V10 candidate
+V9 visual review rejected artistic qualification. Matched 8.0 and 11.5 s stills, both orientations, 128 samples, exact assets and OIDN. Preserve V9 source and canonical poses. Candidate adjusts pearl, collar, paper, absorption, lid width, wetness, water roughness and volumetric lighting. Shell pair remains unmatched; true water contact displacement, physical caustics, atmospheric haze and composition/DOF changes deferred until comparison. No artistic approval, animation, release or deployment. P8 remains pending. Render and visual inspection required.

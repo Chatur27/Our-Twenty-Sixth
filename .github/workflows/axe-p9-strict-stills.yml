@@ -1,19 +1,19 @@
-name: AXE P9 strict scanned-asset still renders
+name: AXE P9 V10 photographic refinement stills
 on:
   push:
     branches: [axe-p9-asset-reconstruction]
     paths:
-      - '.github/workflows/axe-p9-strict-stills.yml'
-      - 'axe/qualification/post-lock/p9-reconstruction/render-p9-v9.py'
+      - '.github/workflows/axe-p9-v10-stills.yml'
+      - 'axe/qualification/post-lock/p9-reconstruction/render-p9-v10.py'
 permissions:
   contents: read
 concurrency:
-  group: axe-p9-strict-stills
+  group: axe-p9-v10-stills
   cancel-in-progress: true
 jobs:
   still:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -73,7 +73,7 @@ jobs:
           blender --version | tee evidence/blender-version.txt
           studio=/tmp/axe-p9-blender/blender-4.3.2-linux-x64/4.3/datafiles/studiolights/world/studio.exr
           test -f "$studio"
-          blender -b --factory-startup --python-exit-code 1 --python axe/qualification/post-lock/p9-reconstruction/render-p9-v9.py -- --scene "$RUNNER_TEMP/p9-scene.json" --hdr "$studio" --out "$GITHUB_WORKSPACE/evidence/stills" --width ${{ matrix.width }} --height ${{ matrix.height }} --samples 128 --times 8,11.5 --denoise --no-blend --optical-test hdr-art-dry-bowl | tee evidence/render.log
+          blender -b --factory-startup --python-exit-code 1 --python axe/qualification/post-lock/p9-reconstruction/render-p9-v10.py -- --scene "$RUNNER_TEMP/p9-scene.json" --hdr "$studio" --out "$GITHUB_WORKSPACE/evidence/stills" --width ${{ matrix.width }} --height ${{ matrix.height }} --samples 128 --times 8,11.5 --denoise --no-blend --optical-test hdr-art-dry-bowl | tee evidence/render.log
           test -s evidence/stills/shot_08.0.png
           test -s evidence/stills/shot_11.5.png
           test -s evidence/stills/reconstruction-manifest.json
@@ -82,7 +82,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: axe-p9-strict-${{ matrix.orientation }}
+          name: axe-p9-v10-${{ matrix.orientation }}
           path: evidence/
           if-no-files-found: error
           retention-days: 14
