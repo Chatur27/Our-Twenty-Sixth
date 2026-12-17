@@ -1,0 +1,54 @@
+name: AXE P9 asset acquisition and official Blender probe
+on:
+  push:
+    branches: [axe-p9-asset-reconstruction]
+    paths:
+      - '.github/workflows/axe-p9-asset-acquisition.yml'
+      - 'axe/qualification/post-lock/p9-reconstruction/acquire-public-assets.py'
+      - 'axe/qualification/post-lock/p9-reconstruction/oidn-probe.py'
+permissions:
+  contents: read
+concurrency:
+  group: axe-p9-assets
+  cancel-in-progress: true
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Acquire public licensed assets
+        run: |
+          mkdir -p evidence/assets
+          python3 axe/qualification/post-lock/p9-reconstruction/acquire-public-assets.py evidence/assets
+      - name: Download official Blender build and verify release checksum
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p evidence/blender /tmp/axe-p9-blender
+          cd /tmp/axe-p9-blender
+          base=https://download.blender.org/release/Blender4.3
+          file=blender-4.3.2-linux-x64.tar.xz
+          curl --fail --location --retry 2 --max-time 240 "$base/$file" -o "$file"
+          curl --fail --location --retry 2 --max-time 60 "$base/blender-4.3.2.sha256" -o release.sha256
+          grep -E " [*]?$file$" release.sha256 > selected.sha256
+          test "$(wc -l < selected.sha256)" -eq 1
+          sha256sum -c selected.sha256
+          cp selected.sha256 "$GITHUB_WORKSPACE/evidence/blender/"
+          tar -xf "$file"
+          ./blender-4.3.2-linux-x64/blender --version | tee "$GITHUB_WORKSPACE/evidence/blender/version.txt"
+          printf '%s\n' "/tmp/axe-p9-blender/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
+      - name: Actual OpenImageDenoise render smoke
+        run: |
+          blender -b --factory-startup --python-exit-code 1 --python axe/qualification/post-lock/p9-reconstruction/oidn-probe.py -- "$GITHUB_WORKSPACE/evidence/blender" | tee evidence/blender/oidn-probe.log
+          test -s evidence/blender/oidn-probe.json
+      - name: Retain evidence only, no production or deploy
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axe-p9-asset-acquisition
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
