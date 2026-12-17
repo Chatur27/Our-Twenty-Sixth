@@ -26,7 +26,7 @@ def download(url,path,max_bytes,hosts):
 manifest={"schema":1,"licensePolicy":"explicit per-item CC0 only; no unauthenticated scraping of restricted download endpoints","hdr":None,"shellCandidates":[],"errors":[]}
 try:
     files=j("https://api.polyhaven.com/files/qwantani_sunset_puresky")
-    choice=files["hdr"]["2k"]["exr"]
+    choice=files["hdri"]["2k"]["exr"]
     a=download(choice["url"],P/"qwantani_sunset_puresky_2k.exr",30_000_000,{"dl.polyhaven.org","dl.polyhaven.com","cdn.polyhaven.com"})
     if choice.get("md5") and choice["md5"]!=a["md5"]:raise ValueError("HDR checksum mismatch")
     if choice.get("size") and choice["size"]!=a["bytes"]:raise ValueError("HDR size mismatch")
@@ -45,9 +45,9 @@ for tab in ["hugging-3d/smithsonian-open-access-3d","suvadityamuk/smithsonian-op
         except Exception as e:manifest["errors"].append("Catalog "+tab+" "+query+": "+str(e))
     if rows:break
 def eligible(r):
-    fields=" ".join(str(r.get(k,"")) for k in ("title","package_title","scientific_name","tax_family","record_json")).lower()
+    fields=" ".join(str(r.get(k,"")) for k in ("title","package_title","scientific_name","tax_family")).lower()
     return (r.get("media_usage_access")=="CC0" and str(r.get("license","")).upper().startswith("CC0") and
-        any(x in fields for x in ("pectinidae","scallop","pecten","argopecten")) and
+        any(x in fields for x in ("pectinidae","scallop","pecten","argopecten","mimachlamys")) and
         not any(x in " ".join(str(r.get(k,"")) for k in ("title","package_title","topic","data_source")).lower() for x in ("fossil","paleontolog")) and
         urllib.parse.urlparse(r.get("mesh_url","")).hostname=="3d-api.si.edu")
 candidates=[r for r in rows.values() if eligible(r)]
