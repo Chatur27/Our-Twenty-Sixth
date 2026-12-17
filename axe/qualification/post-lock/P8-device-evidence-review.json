@@ -1,0 +1,140 @@
+{
+  "source": "User-provided P8 evidence archive, reviewed 2026-12-17",
+  "archiveSha256": "7545cc120c2f13a8e664ccbb826d29dde8cce25f8777c6590e207d924ea10f93",
+  "sourceManifestMatchesPackage": true,
+  "preflight": "PASS",
+  "operatorPhysicalDesktopAttestation": true,
+  "android": "NOT_RUN",
+  "desktopAttempts": [
+    {
+      "browser": "chrome",
+      "status": "DESKTOP_PILOT_FAILED",
+      "trialRecords": 12,
+      "successfulTrials": [],
+      "failureReasons": {
+        "Chrome executable not found": 12
+      }
+    },
+    {
+      "browser": "msedge",
+      "status": "DESKTOP_PILOT_IN_PROGRESS",
+      "trialRecords": 7,
+      "successfulTrials": [
+        {
+          "asset": "dry",
+          "mode": "baseline",
+          "round": 1,
+          "reportSha256": "0d2f9c189b8de5da751a464f0ec806b8a32def2265b68278269bf0485fcb9a4f",
+          "measurements": [
+            {
+              "orientation": "landscape",
+              "frames": 136,
+              "drops": 0,
+              "droppedPercent": 0.0,
+              "p95Ms": 17.3,
+              "p95Gate": true,
+              "dropGate": true
+            },
+            {
+              "orientation": "portrait",
+              "frames": 136,
+              "drops": 0,
+              "droppedPercent": 0.0,
+              "p95Ms": 17.1,
+              "p95Gate": true,
+              "dropGate": true
+            }
+          ],
+          "hardwareRenderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.2135)"
+        },
+        {
+          "asset": "dry",
+          "mode": "dom-coalesced",
+          "round": 1,
+          "reportSha256": "74d3cb54a608b3e274dfe4a815c7b8a80ba5d9abfd215bd7dbfe312ab050a43e",
+          "measurements": [
+            {
+              "orientation": "landscape",
+              "frames": 136,
+              "drops": 0,
+              "droppedPercent": 0.0,
+              "p95Ms": 17.3,
+              "p95Gate": true,
+              "dropGate": true
+            },
+            {
+              "orientation": "portrait",
+              "frames": 136,
+              "drops": 0,
+              "droppedPercent": 0.0,
+              "p95Ms": 17.4,
+              "p95Gate": true,
+              "dropGate": true
+            }
+          ],
+          "hardwareRenderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.2135)"
+        },
+        {
+          "asset": "edge",
+          "mode": "baseline",
+          "round": 1,
+          "reportSha256": "f3595ed840a66d1eba7ffd8687684dd6a11aea042f047ae0634b64aded822c96",
+          "measurements": [
+            {
+              "orientation": "landscape",
+              "frames": 136,
+              "drops": 0,
+              "droppedPercent": 0.0,
+              "p95Ms": 16.9,
+              "p95Gate": true,
+              "dropGate": true
+            },
+            {
+              "orientation": "portrait",
+              "frames": 136,
+              "drops": 0,
+              "droppedPercent": 0.0,
+              "p95Ms": 17.3,
+              "p95Gate": true,
+              "dropGate": true
+            }
+          ],
+          "hardwareRenderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.2135)"
+        },
+        {
+          "asset": "edge",
+          "mode": "dom-coalesced",
+          "round": 1,
+          "reportSha256": "0446d781770f26b4b5cac6e75dea971e770be311ae4a272aed745fce3f2b4dfe",
+          "measurements": [
+            {
+              "orientation": "landscape",
+              "frames": 136,
+              "drops": 0,
+              "droppedPercent": 0.0,
+              "p95Ms": 17.5,
+              "p95Gate": true,
+              "dropGate": true
+            },
+            {
+              "orientation": "portrait",
+              "frames": 136,
+              "drops": 0,
+              "droppedPercent": 0.0,
+              "p95Ms": 17.4,
+              "p95Gate": true,
+              "dropGate": true
+            }
+          ],
+          "hardwareRenderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.2135)"
+        }
+      ],
+      "failureReasons": {
+        "Page/context/browser closed": 3
+      }
+    }
+  ],
+  "desktopStatus": "PARTIAL_ROUND_1_PASS_FULL_GATE_PENDING",
+  "P8Qualified": false,
+  "P10Authorized": false
+}
