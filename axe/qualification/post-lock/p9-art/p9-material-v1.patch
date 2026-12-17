@@ -1,0 +1,82 @@
+--- render-cinematic.py
++++ render-cinematic.py
+@@ -7,7 +7,7 @@
+ p=argparse.ArgumentParser(); p.add_argument('--scene',required=True);p.add_argument('--hdr',required=True);p.add_argument('--out',required=True);p.add_argument('--width',type=int,default=960);p.add_argument('--height',type=int,default=540);p.add_argument('--samples',type=int,default=24);p.add_argument('--times',default='0,5,11.6');p.add_argument('--film',action='store_true');p.add_argument('--denoise',action='store_true');p.add_argument('--frame-start',type=int,default=0);p.add_argument('--frame-end',type=int);p.add_argument('--no-blend',action='store_true');p.add_argument('--optical-test',choices=['baseline','cap-glossy-off','clear-crossing','clear-sky-crossing','hdr-visible-isolation','hdr-material-refinement','hdr-art-direction','hdr-art-dry-bowl','hdr-art-label-probe','hdr-art-final','hdr-art-no-liquid','hdr-art-no-studio','hdr-art-no-world','hdr-art-volume-probe','hdr-art-underfill','hdr-art-liquid-link','hdr-art-edge-rig','hdr-art-underside-polish','hdr-art-polish'],default='hdr-visible-isolation'); args=p.parse_args(sys.argv[sys.argv.index('--')+1:]); d=json.loads(Path(args.scene).read_text());out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
+ art_variant=args.optical_test.startswith('hdr-art-')
+ dry_bowl=args.optical_test in ('hdr-art-dry-bowl','hdr-art-final','hdr-art-no-liquid','hdr-art-no-studio','hdr-art-no-world','hdr-art-volume-probe','hdr-art-underfill','hdr-art-liquid-link','hdr-art-edge-rig','hdr-art-underside-polish','hdr-art-polish')
+-label_final=args.optical_test=='hdr-art-final'
++label_final=args.optical_test in ('hdr-art-final','hdr-art-dry-bowl')
+ bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
+ sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.samples=args.samples;sc.cycles.use_denoising=args.denoise;sc.cycles.max_bounces=10;sc.cycles.transmission_bounces=8;sc.cycles.glossy_bounces=4;sc.cycles.volume_bounces=2;sc.render.resolution_x=args.width;sc.render.resolution_y=args.height;sc.render.resolution_percentage=100;sc.render.image_settings.file_format='PNG';sc.render.fps=d['fps'];sc.render.film_transparent=False
+ try: sc.view_settings.view_transform='AgX'
+@@ -126,7 +126,7 @@
+  inside=op('MULTIPLY',op('LESS_THAN',middle,sepw.outputs['Z']),op('LESS_THAN',r2,.81))
+  boundary=wn.new('ShaderNodeBsdfTransparent');boundary.inputs['Color'].default_value=(1,1,1,1)
+  hullmix=wn.new('ShaderNodeMixShader');wl.new(inside,hullmix.inputs[0]);wl.new(lens_mix.outputs[0],hullmix.inputs[1]);wl.new(boundary.outputs[0],hullmix.inputs[2]);wl.new(hullmix.outputs[0],surface_out)
+-N=180;span=24.;vs=[];fs=[]
++N=240;span=24.;vs=[];fs=[]
+ for j in range(N+1):
+  for i in range(N+1):vs.append((span*(i/N-.5),span*(j/N-.5),-.18))
+ for j in range(N):
+@@ -312,6 +312,61 @@
+   bpy.context.view_layer.update()
+   pts=[world_to_camera_view(sc,cam,o.matrix_world@Vector(v)) for o in products for v in o.bound_box]
+   if not all(q.z>0 and .03<=q.x<=.97 and .03<=q.y<=.97 for q in pts):raise RuntimeError('Shared optics product framing failed at '+str(t))
++
++# P9 material study: preserve original canonical transforms and dry-bowl optics.
++# Original geometry/camera unchanged, except the existing bounded label attachment
++# correction and increased density of the offline ocean grid.
++def socket(mat,name):return mat.node_tree.nodes.get('Principled BSDF').inputs[name]
++
++# Nacre: distinguish ivory calcium layers and rose-brown growth striations;
++# preserve ridges in the underlying mesh instead of smoothing them away with fill.
++nacre_ramp=shell.node_tree.nodes.get('Color Ramp')
++for e,c in zip(sorted(nacre_ramp.color_ramp.elements,key=lambda e:e.position),
++               ((.19,.085,.057,1),(.46,.25,.16,1),(.76,.58,.39,1),(.91,.83,.66,1))): e.color=c
++# Make growth bands read at medium distances.
++shell_nodes=shell.node_tree.nodes;shell_links=shell.node_tree.links
++bandmix=shell_nodes.new('ShaderNodeMixRGB');bandmix.blend_type='MULTIPLY';bandmix.inputs[0].default_value=.30
++shell_links.new(nacre_ramp.outputs['Color'],bandmix.inputs[1])
++bandr=shell_nodes.new('ShaderNodeValToRGB');bandr.color_ramp.elements[0].color=(.43,.30,.22,1);bandr.color_ramp.elements[1].color=(1.,.96,.87,1)
++shell_links.new(growth.outputs['Color'],bandr.inputs[0]);shell_links.new(bandr.outputs['Color'],bandmix.inputs[2]);shell_links.new(bandmix.outputs[0],shell_bsdf.inputs['Base Color'])
++ridge.inputs['Strength'].default_value=.47;ridge.inputs['Distance'].default_value=.014
++rough.inputs['To Min'].default_value=.20;rough.inputs['To Max'].default_value=.47
++shell_bsdf.inputs['Coat Weight'].default_value=.44;shell_bsdf.inputs['Coat Roughness'].default_value=.16
++shell_bsdf.inputs['Subsurface Weight'].default_value=.018
++# Glass and cap: sharper but controlled specular perimeter and pearl luster.
++socket(glass,'Roughness').default_value=.045
++socket(glass,'IOR').default_value=1.465
++socket(glass,'Base Color').default_value=(.99,.997,1.,1)
++socket(liquid,'Base Color').default_value=(.92,.98,.945,1)
++socket(liquid,'Roughness').default_value=.043
++socket(pearl,'Roughness').default_value=.205
++socket(pearl,'Metallic').default_value=.08
++socket(pearl,'Coat Weight').default_value=.62
++socket(pearl,'Coat Roughness').default_value=.13
++if 'Thin Film Thickness' in pearl.node_tree.nodes.get('Principled BSDF').inputs:
++    socket(pearl,'Thin Film Thickness').default_value=255.
++    socket(pearl,'Thin Film IOR').default_value=1.38
++socket(metal,'Roughness').default_value=.13
++socket(label,'Roughness').default_value=.54
++# Finer surface ripples over the original moving large-scale wave shape.
++socket(water,'Base Color').default_value=(.84,.95,.97,1)
++rm.inputs['To Min'].default_value=.075;rm.inputs['To Max'].default_value=.24
++water_bsdf=water.node_tree.nodes.get('Principled BSDF')
++ripple=wn.new('ShaderNodeTexNoise');ripple.inputs['Scale'].default_value=13.5;ripple.inputs['Detail'].default_value=5.;ripple.inputs['Roughness'].default_value=.72
++wl.new(wn.new('ShaderNodeTexCoord').outputs['Object'],ripple.inputs['Vector'])
++water_bump=wn.new('ShaderNodeBump');water_bump.inputs['Strength'].default_value=.26;water_bump.inputs['Distance'].default_value=.028
++if water_bsdf.inputs['Normal'].is_linked:wl.new(water_bsdf.inputs['Normal'].links[0].from_socket,water_bump.inputs['Normal'])
++wl.new(ripple.outputs['Fac'],water_bump.inputs['Height']);wl.new(water_bump.outputs['Normal'],water_bsdf.inputs['Normal'])
++# Separate glass edge reflections with stronger, taller studio cards; a gentle
++# front key makes branding legible without replacing the existing motion.
++bpy.data.objects['Warm key'].data.energy=310
++bpy.data.objects['Cool fill'].data.energy=220
++bpy.data.objects['Product front'].data.energy=55
++bpy.data.objects['Nacre broad bounce'].data.energy=64
++bpy.data.objects['Nacre underside bounce'].data.energy=56
++sun.energy=.82;sun.angle=.20
++sc.view_settings.exposure=-.20
++
+ # Film renders to numbered PNGs for deterministic external encoding; no giant render by default.
+ if args.width<16 or args.height<16 or args.samples<1:raise ValueError('Invalid render settings')
+ if args.film:

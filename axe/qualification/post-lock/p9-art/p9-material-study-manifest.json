@@ -1,0 +1,23 @@
+{
+  "approval": false,
+  "status": "P9_ARTISTIC_ACCEPTANCE_BLOCKED",
+  "rendererFrozenGitBlob": "d46620958fe5439d66c3019127d17cde069b88d2",
+  "sceneSha256": "6845010af5ebf066e280a67d83f5973b89057cf838a238a2379c6621c5333627",
+  "studioEnvironmentSha256": "e501dd8a1172bd0e03903ede7f452300f8368448fe74720600338304d79281d9",
+  "software": "Blender 4.3.2",
+  "denoise": false,
+  "width": 768,
+  "height": 432,
+  "samples": 64,
+  "fps": 12,
+  "images": {
+    "control/shot_08.0.png": "11a6c8f4a0b8c88336622c78bd60c41aa937acf8a752503389c2af3771bf9bd3",
+    "material-v2/shot_08.0.png": "3f8fcdd3a2159de12c7aad41be89aa5029ccbc4516f57645959533f011b5e7e5",
+    "control/shot_11.5.png": "41c6d92907fc03af094446f785c8296336fed5e7ed17fb56b0a2ee68ccf42a55",
+    "material-v3/shot_11.5.png": "316b244701ca8b52c8534ea02b75c0fe2d9943b0a2667ac6862f26286ed8de79",
+    "material-study/shot_08.0.png": "b32e921f5fae0cd62d5c21d7212e63a7145c1cb63e8af9f1cd2850006e264da3",
+    "material-study/shot_11.5.png": "4cea1f6c188a45789b9b39034cbb67323dd64bfb11ced41e97c1ebd48d1f37f9"
+  },
+  "comparisonSha256": "e1a36fdc085f58170d750c89039598913977b09d76c81e670b2bdeeb8bca6236",
+  "notes": "Scene and shots preserved. V2 subtle material/cloud improvement. V3 rectangular reflection dimmed but remains visible; no variant accepted."
+}
