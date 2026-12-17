@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "licensePolicy": "explicit per-item CC0 only; no unauthenticated scraping of restricted download endpoints",
+  "hdr": {
+    "path": "qwantani_sunset_puresky_2k.exr",
+    "sha256": "f738ddd35a5e1a291eb45b30eea73b4d296dc4a05a412ae2f187ef5e95dc076a",
+    "md5": "33fd36e1b60176b0303a3b0caea9371e",
+    "bytes": 18335204,
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/qwantani_sunset_puresky_2k.exr",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/qwantani_sunset_puresky",
+    "photography": "Greg Zaal",
+    "processing": "Jarod Guest",
+    "type": "photographic sky-only HDRI"
+  },
+  "shellCandidates": [
+    {
+      "path": "shell-scan-1.glb",
+      "sha256": "bb6af14d5dab20a72d8aa51db38d07db42df0a46ed1c9c2d1482ed36476284d5",
+      "md5": "ea4d36691f61d3d7911401b9c9165ca0",
+      "bytes": 6661536,
+      "url": "https://3d-api.si.edu/content/document/3d_package:407a5ff5-c40b-414b-babc-39b51f7692cb/resources/Mimachlamys_asperrima-150k-4096_std.glb",
+      "package_id": "407a5ff5-c40b-414b-babc-39b51f7692cb",
+      "title": "Mimachlamys asperrima",
+      "scientific_name": [
+        "Chlamys australis",
+        "Mimachlamys asperrima (Lamarck, 1819)"
+      ],
+      "record_link": "http://n2t.net/ark:/65665/34305c248-dc7b-439a-98cb-f0d2855a0247",
+      "license": "CC0-1.0",
+      "media_usage_access": "CC0",
+      "data_source": "NMNH - Invertebrate Zoology Dept.",
+      "faces": 150000,
+      "vertices": 78460,
+      "gltf_textures": 3,
+      "draco_compressed": false
+    },
+    {
+      "path": "shell-scan-2.glb",
+      "sha256": "3ddbc45619b16e13dd6b5580223081b465f84b48d636ae2b47a5a52965a3b436",
+      "md5": "51d097a80c0a1574d1f7723abb6fe57a",
+      "bytes": 7495164,
+      "url": "https://3d-api.si.edu/content/document/3d_package:5dbe459a-4a41-4ac7-b6c1-6de34ba0d907/resources/Mimachlamys_senatoria_crassicostata-150k-4096_std.glb",
+      "package_id": "5dbe459a-4a41-4ac7-b6c1-6de34ba0d907",
+      "title": "Mimachlamys senatoria crassicostata",
+      "scientific_name": [
+        "Mimachlamys senatoria crassicostata"
+      ],
+      "record_link": "http://n2t.net/ark:/65665/3691495a3-8dbb-4829-9513-eeff81b87f76",
+      "license": "CC0-1.0",
+      "media_usage_access": "CC0",
+      "data_source": "NMNH - Invertebrate Zoology Dept.",
+      "faces": 150000,
+      "vertices": 81005,
+      "gltf_textures": 3,
+      "draco_compressed": false
+    },
+    {
+      "path": "shell-scan-3.glb",
+      "sha256": "14c17a71e586fb7dc87d5b89fa1e5232c1b7a5e9049c10079425653c253eb7cb",
+      "md5": "9d8888828c3c4d03a08cac13aee5c5f0",
+      "bytes": 7718988,
+      "url": "https://3d-api.si.edu/content/document/3d_package:7f894585-c9b3-4be8-8610-caf3563a8516/resources/Mimachlamys_senatoria_crassicostata-150k-4096_std.glb",
+      "package_id": "7f894585-c9b3-4be8-8610-caf3563a8516",
+      "title": "Mimachlamys senatoria crassicostata",
+      "scientific_name": [
+        "Mimachlamys senatoria crassicostata"
+      ],
+      "record_link": "http://n2t.net/ark:/65665/3691495a3-8dbb-4829-9513-eeff81b87f76",
+      "license": "CC0-1.0",
+      "media_usage_access": "CC0",
+      "data_source": "NMNH - Invertebrate Zoology Dept.",
+      "faces": 149999,
+      "vertices": 81956,
+      "gltf_textures": 3,
+      "draco_compressed": false
+    }
+  ],
+  "errors": [],
+  "catalogCandidates": [
+    {
+      "package_id": "407a5ff5-c40b-414b-babc-39b51f7692cb",
+      "title": "Mimachlamys asperrima",
+      "scientific_name": [
+        "Chlamys australis",
+        "Mimachlamys asperrima (Lamarck, 1819)"
+      ],
+      "media_usage_access": "CC0",
+      "record_link": "http://n2t.net/ark:/65665/34305c248-dc7b-439a-98cb-f0d2855a0247",
+      "mesh_url": "https://3d-api.si.edu/content/document/3d_package:407a5ff5-c40b-414b-babc-39b51f7692cb/resources/Mimachlamys_asperrima-150k-4096_std.glb",
+      "faces": 150000,
+      "vertices": 78460,
+      "gltf_textures": 3,
+      "draco_compressed": false
+    },
+    {
+      "package_id": "5dbe459a-4a41-4ac7-b6c1-6de34ba0d907",
+      "title": "Mimachlamys senatoria crassicostata",
+      "scientific_name": [
+        "Mimachlamys senatoria crassicostata"
+      ],
+      "media_usage_access": "CC0",
+      "record_link": "http://n2t.net/ark:/65665/3691495a3-8dbb-4829-9513-eeff81b87f76",
+      "mesh_url": "https://3d-api.si.edu/content/document/3d_package:5dbe459a-4a41-4ac7-b6c1-6de34ba0d907/resources/Mimachlamys_senatoria_crassicostata-150k-4096_std.glb",
+      "faces": 150000,
+      "vertices": 81005,
+      "gltf_textures": 3,
+      "draco_compressed": false
+    },
+    {
+      "package_id": "7f894585-c9b3-4be8-8610-caf3563a8516",
+      "title": "Mimachlamys senatoria crassicostata",
+      "scientific_name": [
+        "Mimachlamys senatoria crassicostata"
+      ],
+      "media_usage_access": "CC0",
+      "record_link": "http://n2t.net/ark:/65665/3691495a3-8dbb-4829-9513-eeff81b87f76",
+      "mesh_url": "https://3d-api.si.edu/content/document/3d_package:7f894585-c9b3-4be8-8610-caf3563a8516/resources/Mimachlamys_senatoria_crassicostata-150k-4096_std.glb",
+      "faces": 149999,
+      "vertices": 81956,
+      "gltf_textures": 3,
+      "draco_compressed": false
+    },
+    {
+      "package_id": "e4f2f155-de31-4b46-b769-2783571f86e2",
+      "title": "Venus Comb Murex, Venus comb shell",
+      "scientific_name": [
+        "Murex pecten"
+      ],
+      "media_usage_access": "CC0",
+      "record_link": "http://n2t.net/ark:/65665/36925eda6-d5bb-40b9-be42-fd4cdb951eb6",
+      "mesh_url": "https://3d-api.si.edu/content/document/3d_package:e4f2f155-de31-4b46-b769-2783571f86e2/resources/usnm_1127933-100k-2048_std.glb",
+      "faces": 99986,
+      "vertices": 65641,
+      "gltf_textures": 3,
+      "draco_compressed": false
+    }
+  ]
+}
