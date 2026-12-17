@@ -1,0 +1,15 @@
+--- v6.py
++++ v6-ablation.py
+@@ -715,6 +715,12 @@
+ spot.energy=0
+ sc.cycles.adaptive_threshold=.012
+ 
++# Isolated ablation: only hide label or fill, never a production candidate.
++testpose=set_pose
++def set_pose(t):
++    testpose(t)
++    if os.environ.get('P9_ABLATION')=='label':products[4].hide_render=True
++    if os.environ.get('P9_ABLATION')=='liquid':products[1].hide_render=True
+ # Film renders to numbered PNGs for deterministic external encoding; no giant render by default.
+ if args.width<16 or args.height<16 or args.samples<1:raise ValueError('Invalid render settings')
+ if args.film:

@@ -1,0 +1,29 @@
+# P9 — photoreal still-image remediation, V4–V7
+Date: 2026-12-17 (Mauritius). Status: **ARTISTIC ACCEPTANCE BLOCKED**.
+No production animation or deployment. P7 frozen runtime, original archives and Love Portal are unchanged.
+
+## Separate visual target
+An ImageGen edit of the V4 8.0 s still produced a 1672 × 941 photographic art-direction target. It is an aspirational visual benchmark only, not an AXE/Blender result, texture input, or qualification evidence. The generated image makes some artistic changes to relative shell and product dimensions, lighting, and text detail; retain the actual canonical pose matrices rather than copying those differences. The JPEG is a review derivative of the generated PNG.
+
+Prompt: Transform the attached AXE TIDELINE design study into high-end luxury fragrance photography. Preserve the centered composition, landscape format, thick transparent rounded rectangular bottle, ivory TIDELINE / EAU DE PARFUM label, champagne gold stepped collar, irregular oval baroque pearl cap, open two-valved scallop shell cradling the bottle in the middle of a real ocean. Real macro detail, natural shell ribs, satin cream/rose nacre, worn growth layers, credible liquid meniscus, controlled reflections, irregular ocean waves and fine ripples, warm late-afternoon sun and cooler ocean, atmospheric horizon. No additional objects or graphics. Separate aspirational reference; not an engine render.
+
+## Controlled offline testing
+All physical studies used the unchanged exported scene SHA256 6845010af5ebf066e280a67d83f5973b89057cf838a238a2379c6621c5333627, canonical timing and camera matrices, studio.exr SHA256 e501dd8a1172bd0e03903ede7f452300f8368448fe74720600338304d79281d9 (Blender-provided HDR), Blender 4.3.2 Cycles CPU, no denoiser. V4/V5/V7 are preview stills; V6 uses higher sampling and dimensions. Variants are not a controlled quantitative comparison across sample counts. These are original procedural renderer studies; no pixels from the target used in the scene. All scripts are independent patches from the frozen renderer; apply to a temporary copy, never the protected file. V6 ablation patch is applied after V6 to a second temporary copy, with `P9_ABLATION=label` or `P9_ABLATION=liquid`.
+
+- V4: Cavity-conforming liquid solid with shallow meniscus, smoother glass, low-density fragrance absorption, pearl luster and asymmetric shell texture, irregular water waves. Dark hero and residual rectangular mark; not approved.
+- V5: Wet/dry inner-wall optical approximation and matching liquid side boundary material, atmosphere sky and outer swells. Hero is more legible, surface shot is pale/overlit; not approved.
+- V6: Deterministic 16-mode wave field and continuity into outer mesh, adjusted nacre, pearl and lighting. 960×540, 128 samples; surface shot still looks synthetic.
+- V6 diagnostic ablations: at 11.5 s, remove label only, then remove liquid only. Label-off preserves the rectangle, liquid-off removes it. This supports an association with the liquid and its interface, not a proof of a single ray path. Neither ablation is a production candidate. The 384×216 24-sample tests are diagnostic only.
+- V7: Correct lid-local hinge coordinates, raise liquid fill near shoulder, add translucent pickup tube, more realistic radial pigmentation and rib variations, warmer directional sky, stronger irregular geometric waves, and a still-only focus study. No animation continuity or physical optics validation yet.
+
+## Next quality work, not a pass
+1. Remodel shell as a truly 3D natural asset, preserving hinge location and locked motion envelope. A licensed photogrammetry candidate has been identified but not downloaded, inspected or integrated: Tyler Jackson's Sea Scallop Shell (CC Attribution): https://sketchfab.com/3d-models/sea-scallop-shell-26563b2166ce49d6a80b77d02983357d.
+2. Test a photographic CC0 sky HDRI for the environment lighting, e.g. Sundowner Overlook: https://polyhaven.com/a/sundowner_overlook (must inspect coastal terrace/shore geometry and isolate sky before use). Neither external asset was acquired in this restricted executor. Alternatives are original high-resolution user-supplied photographs or scans.
+3. Validate a physically correct liquid/glass interface; test ray paths, close-up details and highlights. The V5–V7 nested boundary shader is an approximation; do not treat it as physically qualified.
+4. Render high-sample stills in a denoising-capable Blender build (this local build lacks OIDN). Review product detail, realistic shell, water/sky, label and underwater hero at display resolution in landscape and portrait. Require explicit review/approval and a continuous low-cost sequence gate; P8 physical device qualification also remains partial. Full HD animation remains gated.
+
+## Underwater photographic target
+A second 1672 × 941 ImageGen visual target uses the surface target and V6 11.5 s render as design/framing input. It depicts the same fragrance underwater with a bright realistic nacre cap, clear glass and high meniscus, narrow highlights, subtle suspended particles, light shafts and a dark teal gradient. It introduces differences in framing, light and product details; not the canonical rendered frame, and not used as a renderer texture. No motion claims are made.
+
+## V7 results
+Both stills completed. Higher liquid moved the residual rectangular mark upward on the bottle, rather than eliminating it. This supports the ablation result, but the bottle optics are still rejected. The revised shell has stronger radial bands at 8 s, now too contrasty and artificial; the ocean is still too smooth and has an obvious distant tonal transition. No visual winner/approval or animation qualification. The local build's visible noise persists even at 128 samples. Retain the photographic targets as aesthetic references only.

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "brand": "TIDELINE",
+  "width": 384,
+  "height": 216,
+  "samples": 24,
+  "fps": 12,
+  "duration": 11.6,
+  "film": false,
+  "opticalTest": "hdr-art-dry-bowl",
+  "frames": [
+    0
+  ],
+  "times": [
+    11.5
+  ]
+}

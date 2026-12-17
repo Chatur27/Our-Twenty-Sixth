@@ -1,0 +1,378 @@
+--- frozen-render-cinematic.py
++++ p9-study-v5.py
+@@ -7,7 +7,7 @@
+ p=argparse.ArgumentParser(); p.add_argument('--scene',required=True);p.add_argument('--hdr',required=True);p.add_argument('--out',required=True);p.add_argument('--width',type=int,default=960);p.add_argument('--height',type=int,default=540);p.add_argument('--samples',type=int,default=24);p.add_argument('--times',default='0,5,11.6');p.add_argument('--film',action='store_true');p.add_argument('--denoise',action='store_true');p.add_argument('--frame-start',type=int,default=0);p.add_argument('--frame-end',type=int);p.add_argument('--no-blend',action='store_true');p.add_argument('--optical-test',choices=['baseline','cap-glossy-off','clear-crossing','clear-sky-crossing','hdr-visible-isolation','hdr-material-refinement','hdr-art-direction','hdr-art-dry-bowl','hdr-art-label-probe','hdr-art-final','hdr-art-no-liquid','hdr-art-no-studio','hdr-art-no-world','hdr-art-volume-probe','hdr-art-underfill','hdr-art-liquid-link','hdr-art-edge-rig','hdr-art-underside-polish','hdr-art-polish'],default='hdr-visible-isolation'); args=p.parse_args(sys.argv[sys.argv.index('--')+1:]); d=json.loads(Path(args.scene).read_text());out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
+ art_variant=args.optical_test.startswith('hdr-art-')
+ dry_bowl=args.optical_test in ('hdr-art-dry-bowl','hdr-art-final','hdr-art-no-liquid','hdr-art-no-studio','hdr-art-no-world','hdr-art-volume-probe','hdr-art-underfill','hdr-art-liquid-link','hdr-art-edge-rig','hdr-art-underside-polish','hdr-art-polish')
+-label_final=args.optical_test=='hdr-art-final'
++label_final=args.optical_test in ('hdr-art-final','hdr-art-dry-bowl')
+ bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
+ sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.samples=args.samples;sc.cycles.use_denoising=args.denoise;sc.cycles.max_bounces=10;sc.cycles.transmission_bounces=8;sc.cycles.glossy_bounces=4;sc.cycles.volume_bounces=2;sc.render.resolution_x=args.width;sc.render.resolution_y=args.height;sc.render.resolution_percentage=100;sc.render.image_settings.file_format='PNG';sc.render.fps=d['fps'];sc.render.film_transparent=False
+ try: sc.view_settings.view_transform='AgX'
+@@ -65,6 +65,11 @@
+   m=d['meshes'][key];off=len(v);v.extend(xyz(m['positions'][i:i+3]) for i in range(0,len(m['positions']),3));idx=m['indices'];faces.extend(tuple(off+x for x in (idx[i:i+3][::-1] if reverse else idx[i:i+3])) for i in range(0,len(idx),3))
+  mesh=bpy.data.meshes.new(name);mesh.from_pydata(v,[],faces);mesh.update();bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=0.000001);bm.to_mesh(mesh);bm.free();mesh.update();o=bpy.data.objects.new(name,mesh);sc.collection.objects.link(o);o.data.materials.append(mat)
+  for poly in mesh.polygons:poly.use_smooth=True
++ if name=='glass':
++  mesh.materials.append(mat)
++  # Detect inward cavity faces from the original component face ordering.
++  for poly in mesh.polygons:
++   if poly.center.dot(poly.normal)<0:poly.material_index=1
+  if name=='label':
+   uv=mesh.uv_layers.new(name='Label');
+   for poly in mesh.polygons:
+@@ -126,7 +131,7 @@
+  inside=op('MULTIPLY',op('LESS_THAN',middle,sepw.outputs['Z']),op('LESS_THAN',r2,.81))
+  boundary=wn.new('ShaderNodeBsdfTransparent');boundary.inputs['Color'].default_value=(1,1,1,1)
+  hullmix=wn.new('ShaderNodeMixShader');wl.new(inside,hullmix.inputs[0]);wl.new(lens_mix.outputs[0],hullmix.inputs[1]);wl.new(boundary.outputs[0],hullmix.inputs[2]);wl.new(hullmix.outputs[0],surface_out)
+-N=180;span=24.;vs=[];fs=[]
++N=300;span=24.;vs=[];fs=[]
+ for j in range(N+1):
+  for i in range(N+1):vs.append((span*(i/N-.5),span*(j/N-.5),-.18))
+ for j in range(N):
+@@ -289,7 +294,7 @@
+   underside_bsdf.inputs['Emission Strength'].default_value=.12*smooth(7.9,8.6,t)*(1-smooth(9.35,9.9,t))
+  for v,(x,y,z) in zip(wm.vertices,vs):
+   # x,y corresponds to AXE x,-z. Shelter around the stationary shell.
+-  q=-y;wave=.047*sin(1.35*x+.82*q-t*.91+.33*sin(q*1.7))+.027*sin(-2.15*x+2.9*q-t*1.32+.45*sin(x*.92))+.014*sin(5.1*x-3.4*q+t*1.63)+.007*sin(7.2*x+4.9*q-t*1.77)+.0035*sin(11.3*x+9.2*q-t*2.4);v.co.z=-.18+wave*(1-.82*math.exp(-(x*x+q*q)*1.25))*(1-smooth(span*.38,span*.5,max(abs(x),abs(q))))
++  q=-y;wave=.044*sin(1.32*x+.73*q-t*.91+.64*sin(q*.83)+.22*cos(x*.7))+.032*sin(-.71*x+1.88*q-t*1.18+.69*cos(x*.65))+.014*sin(2.8*x-2.6*q+t*1.63+.55*sin(q*1.9))+.011*sin(-4.4*x+3.3*q-t*1.77)+.006*sin(6.1*x+5.2*q-t*2.4)+.0035*sin(-9.5*x+8.2*q-t*2.65);v.co.z=-.18+wave*(1-.82*math.exp(-(x*x+q*q)*1.25))*(1-smooth(span*.38,span*.5,max(abs(x),abs(q))))
+  wm.update();po.location=(.035*sin(t*.31),.045*sin(t*.23),.023*cos(t*.26));aspect=args.width/args.height
+  if abs(aspect-16/9)<.002:shot=pose['shots']['landscape']
+  elif abs(aspect-9/16)<.002:shot=pose['shots']['portrait']
+@@ -312,6 +317,336 @@
+   bpy.context.view_layer.update()
+   pts=[world_to_camera_view(sc,cam,o.matrix_world@Vector(v)) for o in products for v in o.bound_box]
+   if not all(q.z>0 and .03<=q.x<=.97 and .03<=q.y<=.97 for q in pts):raise RuntimeError('Shared optics product framing failed at '+str(t))
++
++# P9 material study: preserve original canonical transforms and dry-bowl optics.
++# Original geometry/camera unchanged, except the existing bounded label attachment
++# correction and increased density of the offline ocean grid.
++def socket(mat,name):return mat.node_tree.nodes.get('Principled BSDF').inputs[name]
++
++# Nacre: distinguish ivory calcium layers and rose-brown growth striations;
++# preserve ridges in the underlying mesh instead of smoothing them away with fill.
++nacre_ramp=shell.node_tree.nodes.get('Color Ramp')
++for e,c in zip(sorted(nacre_ramp.color_ramp.elements,key=lambda e:e.position),
++               ((.30,.14,.105,1),(.59,.36,.27,1),(.85,.66,.51,1),(.95,.87,.74,1))): e.color=c
++# Make growth bands read at medium distances.
++shell_nodes=shell.node_tree.nodes;shell_links=shell.node_tree.links
++bandmix=shell_nodes.new('ShaderNodeMixRGB');bandmix.blend_type='MULTIPLY';bandmix.inputs[0].default_value=.16
++shell_links.new(nacre_ramp.outputs['Color'],bandmix.inputs[1])
++bandr=shell_nodes.new('ShaderNodeValToRGB');bandr.color_ramp.elements[0].color=(.43,.30,.22,1);bandr.color_ramp.elements[1].color=(1.,.96,.87,1)
++shell_links.new(growth.outputs['Color'],bandr.inputs[0]);shell_links.new(bandr.outputs['Color'],bandmix.inputs[2]);shell_links.new(bandmix.outputs[0],shell_bsdf.inputs['Base Color'])
++ridge.inputs['Strength'].default_value=.34;ridge.inputs['Distance'].default_value=.010
++rough.inputs['To Min'].default_value=.20;rough.inputs['To Max'].default_value=.47
++shell_bsdf.inputs['Coat Weight'].default_value=.44;shell_bsdf.inputs['Coat Roughness'].default_value=.16
++shell_bsdf.inputs['Subsurface Weight'].default_value=.018
++# Glass and cap: sharper but controlled specular perimeter and pearl luster.
++socket(glass,'Roughness').default_value=.045
++socket(glass,'IOR').default_value=1.465
++socket(glass,'Base Color').default_value=(.99,.997,1.,1)
++socket(liquid,'Base Color').default_value=(.92,.98,.945,1)
++socket(liquid,'Roughness').default_value=.043
++socket(pearl,'Roughness').default_value=.205
++socket(pearl,'Metallic').default_value=.08
++socket(pearl,'Coat Weight').default_value=.62
++socket(pearl,'Coat Roughness').default_value=.13
++if 'Thin Film Thickness' in pearl.node_tree.nodes.get('Principled BSDF').inputs:
++    socket(pearl,'Thin Film Thickness').default_value=255.
++    socket(pearl,'Thin Film IOR').default_value=1.38
++socket(metal,'Roughness').default_value=.13
++socket(label,'Roughness').default_value=.54
++# Finer surface ripples over the original moving large-scale wave shape.
++socket(water,'Base Color').default_value=(.84,.95,.97,1)
++rm.inputs['To Min'].default_value=.065;rm.inputs['To Max'].default_value=.20
++water_bsdf=water.node_tree.nodes.get('Principled BSDF')
++ripple=wn.new('ShaderNodeTexNoise');ripple.inputs['Scale'].default_value=13.5;ripple.inputs['Detail'].default_value=5.;ripple.inputs['Roughness'].default_value=.72
++wl.new(wn.new('ShaderNodeTexCoord').outputs['Object'],ripple.inputs['Vector'])
++water_bump=wn.new('ShaderNodeBump');water_bump.inputs['Strength'].default_value=.26;water_bump.inputs['Distance'].default_value=.028
++if water_bsdf.inputs['Normal'].is_linked:wl.new(water_bsdf.inputs['Normal'].links[0].from_socket,water_bump.inputs['Normal'])
++wl.new(ripple.outputs['Fac'],water_bump.inputs['Height']);wl.new(water_bump.outputs['Normal'],water_bsdf.inputs['Normal'])
++# Separate glass edge reflections with stronger, taller studio cards; a gentle
++# front key makes branding legible without replacing the existing motion.
++bpy.data.objects['Warm key'].data.energy=310
++bpy.data.objects['Cool fill'].data.energy=220
++bpy.data.objects['Product front'].data.energy=55
++bpy.data.objects['Nacre broad bounce'].data.energy=64
++bpy.data.objects['Nacre underside bounce'].data.energy=56
++sun.energy=.82;sun.angle=.20
++sc.view_settings.exposure=-.20
++
++
++# Direction-dependent cloud layers add depth and a more credible reflected sky.
++# No reference pixels or static screen-space backdrop are used.
++world_nodes=world.node_tree.nodes;world_links=world.node_tree.links
++for e in ramp.color_ramp.elements:
++    if abs(e.position-.50)<.001:e.color=(.76,.55,.43,1)
++    elif abs(e.position-.72)<.001:e.color=(.24,.44,.58,1)
++    elif abs(e.position-.36)<.001:e.color=(.12,.30,.37,1)
++ramp.color_ramp.elements.new(.545).color=(.40,.54,.60,1)
++cloud_axis=world_nodes.new('ShaderNodeVectorMath');cloud_axis.operation='MULTIPLY';cloud_axis.inputs[1].default_value=(1.8,1.8,8.5)
++world_links.new(texcoord.outputs['Normal'],cloud_axis.inputs[0])
++cloud_noise=world_nodes.new('ShaderNodeTexNoise');cloud_noise.inputs['Scale'].default_value=5.;cloud_noise.inputs['Detail'].default_value=4.;cloud_noise.inputs['Roughness'].default_value=.62
++world_links.new(cloud_axis.outputs['Vector'],cloud_noise.inputs['Vector'])
++cloud_mask=world_nodes.new('ShaderNodeValToRGB');cloud_mask.color_ramp.elements[0].position=.48;cloud_mask.color_ramp.elements[1].position=.72
++world_links.new(cloud_noise.outputs['Fac'],cloud_mask.inputs[0])
++cloud_strength=world_nodes.new('ShaderNodeMath');cloud_strength.operation='MULTIPLY';cloud_strength.inputs[1].default_value=.35
++world_links.new(cloud_mask.outputs['Color'],cloud_strength.inputs[0])
++cloud_mix=world_nodes.new('ShaderNodeMixRGB');world_links.new(cloud_strength.outputs[0],cloud_mix.inputs[0]);world_links.new(ramp.outputs['Color'],cloud_mix.inputs[1]);cloud_mix.inputs[2].default_value=(.84,.75,.64,1)
++world_links.new(cloud_mix.outputs[0],sky.inputs['Color'])
++
++
++# Finale-only experiment: preserve earlier choreography/illumination and prevent
++# the large softboxes from directly illuminating the liquid during the hero shot.
++# The label and cap have independent moderate lighting. Do not remove liquid.
++hero_outer=bpy.data.collections.new('P9 hero outer receivers')
++for o in [base,lid,hinge,products[0],products[2],products[3],products[4]]:hero_outer.objects.link(o)
++hero_edge=bpy.data.collections.new('P9 hero glass edges');hero_edge.objects.link(products[0])
++hero_label=bpy.data.collections.new('P9 hero print');hero_label.objects.link(products[4])
++hero_pearl=bpy.data.collections.new('P9 hero pearl');hero_pearl.objects.link(products[2]);hero_pearl.objects.link(products[3])
++standard=[bpy.data.objects[x] for x in ('Warm key','Cool fill','Underwater edge','Pearl bounce','Product front')]
++powers=[o.data.energy for o in standard]
++hero_lamps=[]
++for name,loc,power,size,color,target,group in [
++  ('P9 left edge',(-2.6,-1.65,-.7),120,.34,(.82,.96,1.),(0,-1.65,-1.16),hero_edge),
++  ('P9 right edge',(2.3,-1.25,-.65),95,.22,(1.,.86,.72),(0,-1.65,-1.16),hero_edge),
++  ('P9 printed label key',(.35,-3.6,-.45),65,2.2,(.99,.94,.88),(0,-1.65,-1.16),hero_label),
++  ('P9 cap key',(-1.4,-2.5,.25),60,1.3,(1.,.90,.81),(0,-1.65,-.78),hero_pearl)]:
++  area(name,loc,0,size,color,target)
++  lamp=bpy.data.objects[name];lamp.light_linking.receiver_collection=group
++  if group==hero_edge:
++    lamp.data.shape='RECTANGLE';lamp.data.size_y=2.2
++  hero_lamps.append((lamp.data,power))
++original_pose=set_pose
++def set_pose(t):
++  original_pose(t)
++  f=smooth(9.15,10.2,t)
++  for lamp,power in zip(standard,powers):
++    lamp.data.energy=power*(1-.82*f)
++    lamp.light_linking.receiver_collection=hero_outer if t>=9.15 else receivers
++  for lamp,power in hero_lamps:lamp.energy=power*f
++
++
++# P9 V4 — physical asset pass, matching existing pose matrices and framing.
++# Liquid: replace inset rounded solid with a cavity-shaped fill and a shallow
++# wetting meniscus. Cross-sections remain strictly within the original cavity.
++liq_obj=products[1]
++def contour(hx,hy,r,segments=96):
++    pts=[]
++    for i in range(segments):
++        q=i//(segments//4);j=i%(segments//4)
++        a=(q+j/(segments//4-1))*pi/2
++        cx=(hx-r)*(1 if q in (0,3) else -1)
++        cy=(hy-r)*(1 if q in (0,1) else -1)
++        pts.append((cx+r*cos(a),cy+r*sin(a)))
++    return pts
++# The inner rounded box has half extents (.336,.227) and bottom -.407.
++# Closely follow its curved base with an intentional .0015 clearance.
++verts=[];faces=[];segments=96
++levels=[]
++for i in range(12):
++    phi=(pi/2)*i/11
++    dz=.064*(1-cos(phi))
++    expand=.064*sin(phi)
++    levels.append((-.4055+dz,.270+expand,.161+expand,max(.002,expand)))
++levels.extend([(-.29,.334,.225,.062),(-.09,.334,.225,.062),(.145,.334,.225,.062)])
++for z,hx,hy,radius in levels:
++    verts.extend((x,y,z) for x,y in contour(hx,hy,radius,segments))
++for j in range(len(levels)-1):
++    for i in range(segments):
++        k=(i+1)%segments;a=j*segments+i;b=j*segments+k;c=(j+1)*segments+k;e=(j+1)*segments+i
++        faces.append((a,b,c,e))
++faces.append(tuple(reversed(range(segments))))
++# Wetting curve: edge .145, shallow central surface .122. Several concentric
++# rings ensure a curved top and stable normals, no disconnected inner slab.
++for fraction,z in [(0.995,.140),(.983,.133),(.96,.127),(.92,.1235),(.84,.122),(.65,.122),(.36,.122),(.08,.122)]:
++    pts=contour(.334,.225,.062,segments)
++    start=len(verts);verts.extend((x*fraction,y*fraction,z) for x,y in pts)
++    for i in range(segments):
++        k=(i+1)%segments;faces.append((start-segments+i,start-segments+k,start+k,start+i))
++faces.append(tuple(range(len(verts)-segments,len(verts))))
++new=bpy.data.meshes.new('P9 cavity-conforming fragrance and meniscus')
++new.from_pydata(verts,[],faces);new.update()
++# Recalculate mesh orientation and confirm the liquid forms a closed manifold.
++bm=bmesh.new();bm.from_mesh(new);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
++assert all(e.is_manifold for e in bm.edges),'Liquid shell is not closed'
++bm.to_mesh(new);bm.free();new.update()
++new.materials.append(liquid);liq_obj.data=new
++for poly in new.polygons:poly.use_smooth=len(poly.vertices)<=4
++# Neutral clear fragrance with subtle honey tint due to actual volume absorption.
++socket(liquid,'Base Color').default_value=(1.,.985,.965,1)
++socket(liquid,'Roughness').default_value=.020
++socket(liquid,'IOR').default_value=1.355
++ln=liquid.node_tree.nodes;ll=liquid.node_tree.links
++abs_liq=ln.new('ShaderNodeVolumeAbsorption');abs_liq.inputs['Color'].default_value=(.91,.67,.28,1);abs_liq.inputs['Density'].default_value=.17
++ll.new(abs_liq.outputs[0],ln.get('Material Output').inputs['Volume'])
++# Pearl: natural, satin luster with nonuniform nacre and subtle contour ripples.
++pn=pearl.node_tree.nodes;pl=pearl.node_tree.links
++pn0=pn.new('ShaderNodeTexNoise');pn0.inputs['Scale'].default_value=8;pn0.inputs['Detail'].default_value=3.2
++pl.new(pn.new('ShaderNodeTexCoord').outputs['Object'],pn0.inputs['Vector'])
++pr=pn.new('ShaderNodeValToRGB');pr.color_ramp.elements[0].color=(.45,.37,.33,1);pr.color_ramp.elements[1].color=(.94,.87,.78,1);pr.color_ramp.elements.new(.5).color=(.78,.71,.65,1)
++pl.new(pn0.outputs['Fac'],pr.inputs[0]);pl.new(pr.outputs['Color'],socket(pearl,'Base Color'))
++socket(pearl,'Metallic').default_value=.03;socket(pearl,'Roughness').default_value=.24
++socket(pearl,'Coat Weight').default_value=.49;socket(pearl,'Coat Roughness').default_value=.19
++# Add fine paper fibre on the frontal printed label, retaining original mask.
++microdetail(label,label.node_tree.nodes.get('Principled BSDF'),360,.17,.002)
++socket(glass,'Roughness').default_value=.028
++# Shell: slight shell-growth deviations in the existing solid, preserving its
++# outline and hinge envelope; shape modifications taper near the outer rim.
++# Use object-relative angle measured from the hinge for radial grooves.
++for o in (base,lid):
++    for v in o.data.vertices:
++        x,y,z=v.co
++        # Lid vertices have already been reflected and translated about hinge.
++        forward=(-y if o==base else .85-y)
++        angle=math.atan2(x,forward+.86)
++        rr=math.hypot(x,forward+.86)
++        border=math.hypot(x/.99,(forward-.02)/1.04)
++        taper=smooth(.13,.45,rr)*(1-smooth(.77,1.0,border))
++        ripple=(.0055*sin(23*angle+.30*sin(rr*19)+.18*sin(7*angle))+
++                .0022*sin(46*angle+.39*sin(rr*29))+
++                .0020*sin(rr*88+.85*sin(angle*13)))*taper
++        v.co.z+=ripple*(1 if o==base else -1)
++    o.data.update()
++# Distinct weathered outer shell, refined satin inner nacre.
++shell_bsdf.inputs['Coat Weight'].default_value=.26
++shell_bsdf.inputs['Coat Roughness'].default_value=.22
++ridge.inputs['Strength'].default_value=.48;ridge.inputs['Distance'].default_value=.009
++rough.inputs['To Min'].default_value=.23;rough.inputs['To Max'].default_value=.44
++# Restrained iridescent variation instead of strong decorative pink bands.
++for e,c in zip(sorted(nacre_ramp.color_ramp.elements,key=lambda e:e.position),
++   ((.31,.18,.12,1),(.64,.43,.32,1),(.87,.73,.55,1),(.96,.91,.80,1))): e.color=c
++exterior=shell.copy();exterior.name='P9 weathered exterior growth layers'
++eb=exterior.node_tree.nodes.get('Principled BSDF');eb.inputs['Coat Weight'].default_value=.12
++eb.inputs['Coat Roughness'].default_value=.31;eb.inputs['Subsurface Weight'].default_value=.012
++if 'Thin Film Thickness' in eb.inputs:
++    for link in list(eb.inputs['Thin Film Thickness'].links):exterior.node_tree.links.remove(link)
++    eb.inputs['Thin Film Thickness'].default_value=0
++er=exterior.node_tree.nodes.get('Color Ramp')
++for e,c in zip(sorted(er.color_ramp.elements,key=lambda e:e.position),
++   ((.13,.075,.042,1),(.34,.17,.09,1),(.60,.37,.21,1),(.82,.66,.49,1))):e.color=c
++for o in (base,lid):
++    o.data.materials.append(exterior)
++    for face in o.data.polygons:
++        if (face.normal.z<-.10 if o==base else face.normal.z>.10):face.material_index=1
++# Deeper coastal tones, warm directional sky and blue-gray reflected horizon.
++cloud_strength.inputs[1].default_value=.60
++cloud_axis.inputs[1].default_value=(1.4,1.4,5.8)
++cloud_noise.inputs['Scale'].default_value=6.8
++cloud_mix.inputs[2].default_value=(.84,.72,.59,1)
++for e in ramp.color_ramp.elements:
++    if abs(e.position-.50)<.001:e.color=(.64,.40,.26,1)
++    elif abs(e.position-.545)<.001:e.color=(.31,.43,.52,1)
++    elif abs(e.position-.72)<.001:e.color=(.15,.34,.53,1)
++# Keep the world mostly outdoor, reducing the visible studio-card component.
++blend.inputs['To Min'].default_value=.998
++blend.inputs['To Max'].default_value=1.
++sun.energy=1.35;sun.angle=.075
++sun_obj.rotation_euler=(.98,-.62,-.92)
++# Smaller ocean roughness and multiscale fine wind ripples.
++rm.inputs['To Min'].default_value=.045;rm.inputs['To Max'].default_value=.16
++water_bump.inputs['Strength'].default_value=.20;water_bump.inputs['Distance'].default_value=.018
++# Stronger grazing side light on nacre, no rectangular panel facing the hero.
++bpy.data.objects['Warm key'].data.energy=155
++bpy.data.objects['Cool fill'].data.energy=105
++bpy.data.objects['Nacre broad bounce'].data.energy=22
++bpy.data.objects['Nacre underside bounce'].data.energy=25
++bpy.data.objects['Product front'].data.energy=28
++powers[:]=[o.data.energy for o in standard]
++for i,(lamp,power) in enumerate(hero_lamps):
++    if i<2:lamp.size=.22;lamp.size_y=1.65
++# Only narrow rim lighting on the hero. The liquid remains in the actual mesh.
++hero_lamps[:]=[(l,p) for (l,p) in hero_lamps]
++# Reduce inherited rectangular reflections more aggressively after submersion.
++prior_pose=set_pose
++def set_pose(t):
++    prior_pose(t)
++    f=smooth(9.15,10.2,t)
++    for lamp,power in zip(standard,powers):lamp.data.energy=power*(1-.97*f)
++    for o in (base,lid):o.data.update()
++    # Avoid synthetic glowing shell; rely on actual linked lights.
++    shell_bsdf.inputs['Emission Strength'].default_value=0
++    eb.inputs['Emission Strength'].default_value=0
++sc.cycles.adaptive_threshold=.02
++sc.cycles.max_bounces=12;sc.cycles.transmission_bounces=10
++sc.view_settings.exposure=.10
++
++
++# V5: split the cavity's wetted wall optics from the glass-air interface.
++# This is an explicit nested-dielectric approximation; not a validated
++# production optics model. Liquid top retains the actual water-like IOR.
++wetwall=glass.copy();wetwall.name='P9 wetted inner glass boundary'
++wnn=wetwall.node_tree.nodes;wll=wetwall.node_tree.links
++wbs=wnn.get('Principled BSDF')
++drybs=wnn.new('ShaderNodeBsdfPrincipled')
++for inp in wbs.inputs:
++    if inp.name in drybs.inputs and hasattr(inp,'default_value'):
++        try:drybs.inputs[inp.name].default_value=inp.default_value
++        except (TypeError,ValueError):pass
++wbs.inputs['IOR'].default_value=1.465/1.355
++wbs.inputs['Roughness'].default_value=.012
++tot=wnn.new('ShaderNodeTexCoord');sepz=wnn.new('ShaderNodeSeparateXYZ');wll.new(tot.outputs['Object'],sepz.inputs[0])
++wet_factor=wnn.new('ShaderNodeMapRange');wet_factor.inputs['From Min'].default_value=.12;wet_factor.inputs['From Max'].default_value=.15
++wll.new(sepz.outputs['Z'],wet_factor.inputs['Value'])
++wet_mix=wnn.new('ShaderNodeMixShader');wll.new(wet_factor.outputs['Result'],wet_mix.inputs[0]);wll.new(wbs.outputs[0],wet_mix.inputs[1]);wll.new(drybs.outputs[0],wet_mix.inputs[2]);wll.new(wet_mix.outputs[0],wnn.get('Material Output').inputs['Surface'])
++products[0].data.materials[1]=wetwall
++assert sum(p.material_index==1 for p in products[0].data.polygons)>0,'wetted cavity faces not identified'
++# Sides and base represent volume boundary only, near index matched to the
++# adjoining wetted wall. Top meniscus remains a separate ordinary dielectric.
++matched=liquid.copy();matched.name='P9 matched liquid sides'
++socket(matched,'IOR').default_value=1.001
++socket(matched,'Roughness').default_value=.004
++for m in (liquid,matched):
++    for node in m.node_tree.nodes:
++        if node.type=='VOLUME_ABSORPTION':node.inputs['Density'].default_value=.035;node.inputs['Color'].default_value=(.93,.76,.47,1)
++new.materials.append(matched)
++for poly in new.polygons:
++    if poly.center.z<.14 and poly.normal.z<.60:poly.material_index=1
++# Reset surface top to physically plausible smooth liquid, less brown tint.
++socket(liquid,'Base Color').default_value=(.997,.993,.98,1)
++# Natural-lit coast: analytic atmospheric scattering, no stock photo backdrop.
++physical=world_nodes.new('ShaderNodeTexSky');physical.sky_type='NISHITA'
++physical.sun_elevation=math.radians(11);physical.sun_rotation=math.radians(128);physical.sun_disc=False
++physical.sun_intensity=.55;physical.altitude=0;physical.air_density=1.15;physical.dust_density=1.4;physical.ozone_density=1.0
++physicalmix=world_nodes.new('ShaderNodeMixRGB');physicalmix.inputs[0].default_value=.65
++world_links.new(cloud_mix.outputs[0],physicalmix.inputs[1]);world_links.new(physical.outputs[0],physicalmix.inputs[2])
++world_links.new(physicalmix.outputs[0],sky.inputs['Color']);sky.inputs['Strength'].default_value=.48
++# Extend water geometry with smooth, shallow long-wave swells rather than
++# an obvious flat gray band from the 24 m near-water patch.
++outer_vertices=[];outer_faces=[]
++rings=52;side=180;perimeter=side*4
++for j in range(rings+1):
++    extent=12+208*(j/rings)**1.5
++    for k in range(perimeter):
++        q=k//side;u=(k%side)/side
++        x,y=[(-extent+2*extent*u,-extent),(extent,-extent+2*extent*u),(extent-2*extent*u,extent),(-extent,extent-2*extent*u)][q]
++        outer_vertices.append((x,y,-.18))
++for j in range(rings):
++    for i in range(perimeter):
++        k=(i+1)%perimeter;outer_faces.append((j*perimeter+i,(j+1)*perimeter+i,(j+1)*perimeter+k,j*perimeter+k))
++far=bpy.data.meshes.new('P9 continuous distant water swells');far.from_pydata(outer_vertices,[],outer_faces);far.update()
++so.data=far;far.materials.append(water)
++for poly in far.polygons:poly.use_smooth=True
++# Better shading on the cap and shell. Narrow, curved highlights on pearl.
++socket(pearl,'Base Color').default_value=(.93,.88,.82,1);socket(pearl,'Roughness').default_value=.16
++socket(pearl,'Coat Weight').default_value=.72;socket(pearl,'Coat Roughness').default_value=.14
++socket(pearl,'Subsurface Weight').default_value=.035
++shell_bsdf.inputs['Coat Weight'].default_value=.42
++shell_bsdf.inputs['Coat Roughness'].default_value=.17
++ridge.inputs['Strength'].default_value=.24;ridge.inputs['Distance'].default_value=.007
++bpy.data.objects['Nacre broad bounce'].data.energy=48
++bpy.data.objects['Warm key'].data.energy=205
++bpy.data.objects['P9 cap key'].data.shape='DISK';bpy.data.objects['P9 cap key'].data.size=1.9
++hero_lamps[:]=[(light,power*(1.65 if i in (0,1,3) else 1.0)) for i,(light,power) in enumerate(hero_lamps)]
++# Side-only strip lights emphasize glass contours against the deep blue.
++powers[:]=[o.data.energy for o in standard]
++v4pose=set_pose
++def set_pose(t):
++    v4pose(t)
++    for v,(x,y,z) in zip(far.vertices,outer_vertices):
++        radius=max(abs(x),abs(y));amplitude=smooth(12.,17.,radius)*(1-smooth(150.,220.,radius))
++        v.co.z=-.18+amplitude*(.026*sin(.72*x+.63*y-t*.92)+.018*sin(-.91*x+.85*y-t*1.15))
++    far.update()
++    # Avoid dark flat label; the independent printable surface is preserved.
++    sc.view_settings.exposure=.28
++
+ # Film renders to numbered PNGs for deterministic external encoding; no giant render by default.
+ if args.width<16 or args.height<16 or args.samples<1:raise ValueError('Invalid render settings')
+ if args.film:

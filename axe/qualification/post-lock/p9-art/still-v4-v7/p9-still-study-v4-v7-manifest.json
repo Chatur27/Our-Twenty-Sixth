@@ -1,0 +1,184 @@
+{
+  "status": "ARTISTIC_ACCEPTANCE_BLOCKED",
+  "approval": false,
+  "productionAnimation": false,
+  "protectedRuntimeGitBlob": "285da99ac3a889b8bdfc5305bc8fee9a46ebb947",
+  "frozenRendererGitBlob": "d46620958fe5439d66c3019127d17cde069b88d2",
+  "sceneSha256": "6845010af5ebf066e280a67d83f5973b89057cf838a238a2379c6621c5333627",
+  "studioEnvironmentSha256": "e501dd8a1172bd0e03903ede7f452300f8368448fe74720600338304d79281d9",
+  "renderer": "Blender 4.3.2 Cycles CPU; no OIDN",
+  "studies": {
+    "v4-preview": {
+      "render": {
+        "schema": 1,
+        "brand": "TIDELINE",
+        "width": 768,
+        "height": 432,
+        "samples": 48,
+        "fps": 12,
+        "duration": 11.6,
+        "film": false,
+        "opticalTest": "hdr-art-dry-bowl",
+        "frames": [
+          0,
+          1
+        ],
+        "times": [
+          8.0,
+          11.5
+        ]
+      },
+      "pngSha256": {
+        "shot_08.0.png": "f11362d7d7348f229b3da0d3ee7f10bb8df4fd057fe85cbb145088cb134dc305",
+        "shot_11.5.png": "3870a1e8b83c37b3efd4f9fe9ccf562f51f3d3c43e099ce412da1c717bd17055"
+      },
+      "logSha256": "9dfa1715360514fb9521c6c5617247baa3a0b7ce23cd9c5cdd507dd222dacc01"
+    },
+    "v5-preview": {
+      "render": {
+        "schema": 1,
+        "brand": "TIDELINE",
+        "width": 768,
+        "height": 432,
+        "samples": 64,
+        "fps": 12,
+        "duration": 11.6,
+        "film": false,
+        "opticalTest": "hdr-art-dry-bowl",
+        "frames": [
+          0,
+          1
+        ],
+        "times": [
+          8.0,
+          11.5
+        ]
+      },
+      "pngSha256": {
+        "shot_08.0.png": "0517ccf2bae57b61f14333c02b6aa1fa9bb8c96e58c895e1671fe31e370f7846",
+        "shot_11.5.png": "75ddd89381f1d02a0216c255a96bf527adaf755ab4cf8c6d5c02843970297ab2"
+      },
+      "logSha256": "d0f02e157fffb0823818a995405ea3b3fc1a7c6b7a6a17c2560ebceb8d50c909"
+    },
+    "v6-still": {
+      "render": {
+        "schema": 1,
+        "brand": "TIDELINE",
+        "width": 960,
+        "height": 540,
+        "samples": 128,
+        "fps": 12,
+        "duration": 11.6,
+        "film": false,
+        "opticalTest": "hdr-art-dry-bowl",
+        "frames": [
+          0,
+          1
+        ],
+        "times": [
+          8.0,
+          11.5
+        ]
+      },
+      "pngSha256": {
+        "shot_08.0.png": "9b170653598dd69426a2d229095811d3d37474a309017fb29944343d857c0138",
+        "shot_11.5.png": "428fdc9983bef6ea95fb16ac233b523da8d48a1caf682e4973992264a97241b8"
+      },
+      "logSha256": "be14e17eb03ff9b1123013c5ded603e24fe84f65ab9db267d3bed014fc036f1c"
+    },
+    "v7-preview": {
+      "render": {
+        "schema": 1,
+        "brand": "TIDELINE",
+        "width": 768,
+        "height": 432,
+        "samples": 48,
+        "fps": 12,
+        "duration": 11.6,
+        "film": false,
+        "opticalTest": "hdr-art-dry-bowl",
+        "frames": [
+          0,
+          1
+        ],
+        "times": [
+          8.0,
+          11.5
+        ]
+      },
+      "pngSha256": {
+        "shot_08.0.png": "f69c1d71ae5ddc5f0accf22a79d55659042449fe61f1be40303a2967e9ef3d9d",
+        "shot_11.5.png": "f3f523ece3c5f9fc761d145a0cd9844022cb7d9e1ab7c8c98121879860b550b5"
+      },
+      "logSha256": "2eeaaee32d96fe54b3d5aaf4a67d5c8e9d09ce0945362f216f4f46cbbc1edd81"
+    },
+    "v6-ablation-label": {
+      "render": {
+        "schema": 1,
+        "brand": "TIDELINE",
+        "width": 384,
+        "height": 216,
+        "samples": 24,
+        "fps": 12,
+        "duration": 11.6,
+        "film": false,
+        "opticalTest": "hdr-art-dry-bowl",
+        "frames": [
+          0
+        ],
+        "times": [
+          11.5
+        ]
+      },
+      "pngSha256": {
+        "shot_11.5.png": "6f54ed09952c484ae3152dec26088d5e487da0bbdd7bac20b4be59730812e30c"
+      },
+      "logSha256": "ed5f8c6c6c6d0802ff54980d52b75bf27d3efee5ac3cc69ee8e035eac1055333"
+    },
+    "v6-ablation-liquid": {
+      "render": {
+        "schema": 1,
+        "brand": "TIDELINE",
+        "width": 384,
+        "height": 216,
+        "samples": 24,
+        "fps": 12,
+        "duration": 11.6,
+        "film": false,
+        "opticalTest": "hdr-art-dry-bowl",
+        "frames": [
+          0
+        ],
+        "times": [
+          11.5
+        ]
+      },
+      "pngSha256": {
+        "shot_11.5.png": "d69a09f763c12f0baa76fa6bed6d8bcf45e8bdb91f7361489eec51b8f57eae68"
+      },
+      "logSha256": "999f6c71dd9102e1a8f7f85a06087a4106821930cb528f92401ccc8869ec4483"
+    }
+  },
+  "patchSha256": {
+    "p9-material-v5.patch": "371ddcf56059b2877055f7ca998aa60babc62fe8ccd5031aa1c395434585c593",
+    "p9-material-v4.patch": "8dddb2c5dca4af6bfb1c2530a0fd35b4e50624725bd16126fc1d992ef1720fd6",
+    "p9-material-v7.patch": "b10a87169b9f72017ee4223042bc2be91b17119f27aac559a0c610e7c44721c8",
+    "p9-material-v6.patch": "e468b71dbad9c5914051c0d453eb6475ab9c5d583655d3c4926f823904d15164",
+    "p9-v6-ablation.patch": "3f9b37e71a2b2ebab93515f6d32e09e22b4c970e9cf53ac78574c8a872bec494"
+  },
+  "referenceTargets": {
+    "surfaceOriginalPngSha256": "61e0225eebf8a8e8118cd755cd84d886006199fad9eb83e963adce5f43209c77",
+    "underwaterOriginalPngSha256": "83e5621828ce48f2b19bd19cf593ee381c9b325765553604c606e5778f0e8e7b",
+    "derivedJPEGs": {
+      "p9-underwater-photo-quality-target.jpg": "adf7f3a09d3dbea2e92ef1dce41c5c439ad423be0d2c5a032f1e28cb4addd95f",
+      "p9-photo-quality-target.jpg": "95a399ca456559073e8576472f6aeec1ec27039535df4971349e7d8d87b02332"
+    },
+    "classification": "ImageGen aspirational visual targets only; not source textures or engine render evidence"
+  },
+  "comparisonJpegSha256": {
+    "p9-surface-target-vs-real-render.jpg": "059c9551e60132eead6f29c0addee10ceb1f4e7973ed3f8d974f082a090d809c",
+    "p9-underwater-target-vs-real-render.jpg": "20f7e2422c5f30ab547b6ec33333526ec53cba6c32b4f998beefa5be49d79f7c",
+    "p9-liquid-reflection-diagnostic.jpg": "b9a8c311d761e25954c384252ec5d9ae07e6af57ab2b45a3ccec805ecd60bbf7"
+  },
+  "notes": "V6 ablation supports association of rectangle with liquid; V7 raises mark rather than eliminating it. No passing candidate. No portrait or sequence qualification. Ten source-render PNGs, six logs, six render manifests, comparison JPEGs, tested patches and separately labeled photographic target JPEGs retained in evidence directory."
+}
