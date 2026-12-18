@@ -1,0 +1,11 @@
+# P9-V11.2 — liquid fill visibility and optical absorption study
+
+Status: new candidates pending strict qualification. V11.1C cap work is an independent experiment, not integrated.
+
+Problem: V10/V11 cap tests show a clear thick bottle but no convincingly readable liquid level, especially under water. Current fill contact ring z=.338 lies near upper shoulder, with broad glass/collar reflections; the label top is z≈.194. An isolated test positions the level at z=.245 (above label), preserving the original meniscus shape, frozen outer envelope, single segmented glass-fragrance interface and matching meniscus contact ring. This deliberately changes offline fill height, not bottle shape, runtime or canonical pose. It is a static artistic fill-height study, not a simulated gravity-aligned liquid or a certified volume.
+
+Two nested candidates: lower fill with unchanged V10 absorption; lower fill plus increased absorption (density .90 vs .32; warm restrained target color). This separates geometry/contact visibility from tint. No duplicate refractive shell, surface BSDF in absorption volume, procedural bubbles or emissive liquid. Validate manifold glass and closed volume, exact rim match, absorber below fill. Optical model retains approximate relative IOR, no claim of calibrated fragrance absorption or motion.
+
+Render matched stills with V10 baseline already verified in 50378183716. Same camera, pose, HDR, scans, denoiser, sampling and both aspect ratios. Compare readable but natural meniscus, liquid vs air separation, coherent tint, glass clarity and shape, clean transparent edges, no dark seam / double images / label or cap changes. Reject if not visibly better in all required shots. Any selected candidate needs later integration under P9 and temporal qualification. No change to runtime, P8, Love Portal, P10 gating; no deployment/film.
+
+Local smoke: both variants completed both still times, Blender 4.3.2, 480×270 at 12 samples, denoising disabled. Exact rim error 0.0, glass and absorption manifold assertions passed, absorption surface disconnected. Both candidate manifests confirm fill .245 and intended distinct absorption parameters. No artistic pass inferred from noisy diagnostics.
