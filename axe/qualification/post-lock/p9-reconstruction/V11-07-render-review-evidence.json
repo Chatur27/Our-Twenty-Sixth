@@ -1,0 +1,454 @@
+{
+  "axe-p9-v11-cap-c-landscape": {
+    "archive_sha256": "6f0642dd9befc923ae921dd9532025a3da84b3b94bd0b05b675dcee01e1ef8a1",
+    "image_sha256": {
+      "shot_08.0.png": "9f7f7f74d577ac5cd7c606b67c6ac49f537183f5ceb6952d238c3bfe5dc77c43",
+      "shot_11.5.png": "99229724dad11f6418572f2ca188a0b80f1b448e65f5269064a9fc9f8c752813"
+    },
+    "manifest": {
+      "baseline": "P9-V10 (rerendered control from run 50378183716)",
+      "rejectedPredecessor": "P9-V11.1 nacre from run 50378183716",
+      "variant": "underwater-cap-fill",
+      "scope": "only cap-only lamp parameters, underwater ramp; identical cap shader",
+      "visualQualification": "pending",
+      "baselineSHA256": "e56a913e3388ce769273dabd9319e0e5a808eff59f9e3da3a1ed49e90183c294",
+      "iridescence": "thin-film BSDF plus artistic angle-dependent tint; not calibrated natural pearl",
+      "capRemovedFromOriginalReceiverLights": [
+        "Cool fill",
+        "P9 cap key",
+        "Pearl bounce",
+        "Product front",
+        "Underwater edge",
+        "V9 surface label and pearl fill",
+        "Warm key"
+      ],
+      "rig": [
+        {
+          "name": "V11B warm strip",
+          "power": 28.0,
+          "size": [
+            0.1599999964237213,
+            0.7200000286102295
+          ],
+          "cameraRelativeOffset": [
+            -0.8399999737739563,
+            1.0299999713897705,
+            0.5199999809265137
+          ]
+        },
+        {
+          "name": "V11B cool rim",
+          "power": 18.0,
+          "size": [
+            0.10000000149011612,
+            0.5600000023841858
+          ],
+          "cameraRelativeOffset": [
+            0.7799999713897705,
+            0.3499999940395355,
+            0.3400000035762787
+          ]
+        },
+        {
+          "name": "V11B soft front",
+          "power": 7.0,
+          "size": [
+            0.7799999713897705,
+            0.5299999713897705
+          ],
+          "cameraRelativeOffset": [
+            0.11999999731779099,
+            1.25,
+            0.07999999821186066
+          ]
+        }
+      ],
+      "comparison": "V11.1B layered-rig",
+      "calibration": {
+        "underwaterWarmSoftFillWatts": 35,
+        "warmStripWatts": 33.6,
+        "coolRimWatts": 12.96,
+        "rampSeconds": [
+          9.15,
+          10.3
+        ],
+        "surfaceUnchanged": true
+      }
+    },
+    "study": "P9-V11.1C"
+  },
+  "axe-p9-v11-cap-c-portrait": {
+    "archive_sha256": "ddc1d808978a9132be5982fec5e6fea1eb030cb45db271107be85d0b147395b9",
+    "image_sha256": {
+      "shot_08.0.png": "190b4ef78e44f95e4924f99854568be949ea6f25ba3de6fd9795ef99f2df24b4",
+      "shot_11.5.png": "b623adeccefb6d7e6e46a510e32026ac08015427a55ce71f4319b33262af49fa"
+    },
+    "manifest": {
+      "baseline": "P9-V10 (rerendered control from run 50378183716)",
+      "rejectedPredecessor": "P9-V11.1 nacre from run 50378183716",
+      "variant": "underwater-cap-fill",
+      "scope": "only cap-only lamp parameters, underwater ramp; identical cap shader",
+      "visualQualification": "pending",
+      "baselineSHA256": "e56a913e3388ce769273dabd9319e0e5a808eff59f9e3da3a1ed49e90183c294",
+      "iridescence": "thin-film BSDF plus artistic angle-dependent tint; not calibrated natural pearl",
+      "capRemovedFromOriginalReceiverLights": [
+        "Cool fill",
+        "P9 cap key",
+        "Pearl bounce",
+        "Product front",
+        "Underwater edge",
+        "V9 surface label and pearl fill",
+        "Warm key"
+      ],
+      "rig": [
+        {
+          "name": "V11B warm strip",
+          "power": 28.0,
+          "size": [
+            0.1599999964237213,
+            0.7200000286102295
+          ],
+          "cameraRelativeOffset": [
+            -0.8399999737739563,
+            1.0299999713897705,
+            0.5199999809265137
+          ]
+        },
+        {
+          "name": "V11B cool rim",
+          "power": 18.0,
+          "size": [
+            0.10000000149011612,
+            0.5600000023841858
+          ],
+          "cameraRelativeOffset": [
+            0.7799999713897705,
+            0.3499999940395355,
+            0.3400000035762787
+          ]
+        },
+        {
+          "name": "V11B soft front",
+          "power": 7.0,
+          "size": [
+            0.7799999713897705,
+            0.5299999713897705
+          ],
+          "cameraRelativeOffset": [
+            0.11999999731779099,
+            1.25,
+            0.07999999821186066
+          ]
+        }
+      ],
+      "comparison": "V11.1B layered-rig",
+      "calibration": {
+        "underwaterWarmSoftFillWatts": 35,
+        "warmStripWatts": 33.6,
+        "coolRimWatts": 12.96,
+        "rampSeconds": [
+          9.15,
+          10.3
+        ],
+        "surfaceUnchanged": true
+      }
+    },
+    "study": "P9-V11.1C"
+  },
+  "axe-p9-v11-composition-landscape": {
+    "archive_sha256": "e24b6fb2025b6ebd2a23302c6c89d21490d11edf7db0f721d432e203eea8da37",
+    "image_sha256": {
+      "shot_08.0.png": "4aebd210dda8c2f7c2d176f8425c2f966dec30d24c8a2dd6fc37cb53efdcb289",
+      "shot_11.5.png": "ce0649bb9f4138190301188851d8e09613fc59ff05dcead6d6270ba1559af184"
+    },
+    "manifest": {
+      "baseline": "P9-V10",
+      "variant": "hero-framing",
+      "scope": "offline still camera focal length and focus only",
+      "visualQualification": "pending",
+      "camera": "alternative still framing, NOT canonical runtime camera; requires separate continuity approval before animation",
+      "poses": [
+        {
+          "time": 8.0,
+          "focalMultiplier": 1.13,
+          "fstop": 3.5
+        },
+        {
+          "time": 11.5,
+          "focalMultiplier": 1.05,
+          "fstop": 4.0
+        }
+      ]
+    },
+    "study": "P9-V11.6"
+  },
+  "axe-p9-v11-composition-portrait": {
+    "archive_sha256": "5f687495b18a8dab1158b43ab7d1474e3d3f7972e80c7978702e2a846a511c7a",
+    "image_sha256": {
+      "shot_08.0.png": "e60d8764a1e734c0c880165836f632c6bca7a5075c8cb98e31e54cd612ad2349",
+      "shot_11.5.png": "a03fc28aefede9de49e36207134f9ace93528a8676c2c25306bfd50da79ea66d"
+    },
+    "manifest": {
+      "baseline": "P9-V10",
+      "variant": "hero-framing",
+      "scope": "offline still camera focal length and focus only",
+      "visualQualification": "pending",
+      "camera": "alternative still framing, NOT canonical runtime camera; requires separate continuity approval before animation",
+      "poses": [
+        {
+          "time": 8.0,
+          "focalMultiplier": 1.13,
+          "fstop": 3.5
+        },
+        {
+          "time": 11.5,
+          "focalMultiplier": 1.05,
+          "fstop": 4.0
+        }
+      ]
+    },
+    "study": "P9-V11.6"
+  },
+  "axe-p9-v11-liquid-lower-fill-absorption-landscape": {
+    "archive_sha256": "6ce36a62f153385fce528c4362a4b2af9f1922b6773263a14f25a8fb9eaa2fb0",
+    "image_sha256": {
+      "shot_08.0.png": "fd5a8c7a3c8b70b32249a84220b977ffd1bb1bb35c7bdf8c305f06e2287ec160",
+      "shot_11.5.png": "7037beb3f245aa0af8c1cddcc65b9d0982ddebee45c7bd8e41feeb7c7fd81abb"
+    },
+    "manifest": {
+      "baseline": "P9-V10 verified rerender run 50378183716",
+      "variant": "lower-fill-absorption",
+      "scope": "same coupled height plus absorption",
+      "baselineSHA256": "e56a913e3388ce769273dabd9319e0e5a808eff59f9e3da3a1ed49e90183c294",
+      "visualQualification": "pending",
+      "capCandidate": "V10 control; V11.1C not integrated",
+      "fillLocalZBefore": 0.338,
+      "fillLocalZAfter": 0.245,
+      "note": "art-directed fill height; static capillary meniscus not a dynamic fluid simulation",
+      "absorptionDensity": 0.8999999761581421,
+      "absorptionColor": [
+        0.9599999785423279,
+        0.800000011920929,
+        0.47999998927116394,
+        1.0
+      ],
+      "rimMaxError": 0.0,
+      "volumeSurfaceDisconnected": true
+    },
+    "study": "P9-V11.2"
+  },
+  "axe-p9-v11-liquid-lower-fill-absorption-portrait": {
+    "archive_sha256": "330ba20609f024093d2e1618ec48ec9b2192e0c696f25e22578b7ea7860dc09c",
+    "image_sha256": {
+      "shot_08.0.png": "bbe03546afe472a4725823b8b2b9c806bff3135801efeeabac708c68e343c205",
+      "shot_11.5.png": "58b3a89b1b0871220bc1d4d9ef211c1c344cd394d89b78171a3592dd3f079792"
+    },
+    "manifest": {
+      "baseline": "P9-V10 verified rerender run 50378183716",
+      "variant": "lower-fill-absorption",
+      "scope": "same coupled height plus absorption",
+      "baselineSHA256": "e56a913e3388ce769273dabd9319e0e5a808eff59f9e3da3a1ed49e90183c294",
+      "visualQualification": "pending",
+      "capCandidate": "V10 control; V11.1C not integrated",
+      "fillLocalZBefore": 0.338,
+      "fillLocalZAfter": 0.245,
+      "note": "art-directed fill height; static capillary meniscus not a dynamic fluid simulation",
+      "absorptionDensity": 0.8999999761581421,
+      "absorptionColor": [
+        0.9599999785423279,
+        0.800000011920929,
+        0.47999998927116394,
+        1.0
+      ],
+      "rimMaxError": 0.0,
+      "volumeSurfaceDisconnected": true
+    },
+    "study": "P9-V11.2"
+  },
+  "axe-p9-v11-liquid-lower-fill-landscape": {
+    "archive_sha256": "e4bc1fcefe0db04244664db0e4acd4af2acd8e1e535b134e2bec281d90e979fe",
+    "image_sha256": {
+      "shot_08.0.png": "393ffef809ddadeef1f7a7caa81333442911cf4c377c7d167f311c17999b2a76",
+      "shot_11.5.png": "6d17e841ab681ce37f3a5603febfa24a4735f93959496ec10e0ce674dea6a2fa"
+    },
+    "manifest": {
+      "baseline": "P9-V10 verified rerender run 50378183716",
+      "variant": "lower-fill",
+      "scope": "coupled meniscus/wet-dry height",
+      "baselineSHA256": "e56a913e3388ce769273dabd9319e0e5a808eff59f9e3da3a1ed49e90183c294",
+      "visualQualification": "pending",
+      "capCandidate": "V10 control; V11.1C not integrated",
+      "fillLocalZBefore": 0.338,
+      "fillLocalZAfter": 0.245,
+      "note": "art-directed fill height; static capillary meniscus not a dynamic fluid simulation",
+      "absorptionDensity": 0.3199999928474426,
+      "absorptionColor": [
+        0.949999988079071,
+        0.7200000286102295,
+        0.36000001430511475,
+        1.0
+      ],
+      "rimMaxError": 0.0,
+      "volumeSurfaceDisconnected": true
+    },
+    "study": "P9-V11.2"
+  },
+  "axe-p9-v11-liquid-lower-fill-portrait": {
+    "archive_sha256": "36c0e1c61dff93f77ccdbb666c856dadd692f51632166c12dc204f7816f77341",
+    "image_sha256": {
+      "shot_08.0.png": "a6cdd4326561be99675979482dbd2ff20dde5bbd71b26c4253094b60f5a3d000",
+      "shot_11.5.png": "36412b72e90f78dabb59320f9d596fc79c47fdf2d1ff1a8556fe8332644d6c33"
+    },
+    "manifest": {
+      "baseline": "P9-V10 verified rerender run 50378183716",
+      "variant": "lower-fill",
+      "scope": "coupled meniscus/wet-dry height",
+      "baselineSHA256": "e56a913e3388ce769273dabd9319e0e5a808eff59f9e3da3a1ed49e90183c294",
+      "visualQualification": "pending",
+      "capCandidate": "V10 control; V11.1C not integrated",
+      "fillLocalZBefore": 0.338,
+      "fillLocalZAfter": 0.245,
+      "note": "art-directed fill height; static capillary meniscus not a dynamic fluid simulation",
+      "absorptionDensity": 0.3199999928474426,
+      "absorptionColor": [
+        0.949999988079071,
+        0.7200000286102295,
+        0.36000001430511475,
+        1.0
+      ],
+      "rimMaxError": 0.0,
+      "volumeSurfaceDisconnected": true
+    },
+    "study": "P9-V11.2"
+  },
+  "axe-p9-v11-ocean-landscape": {
+    "archive_sha256": "59d9c01fa42ae6e6548ca15d337449413831e43e8eb0c784bc16d06530b3aa2f",
+    "image_sha256": {
+      "shot_08.0.png": "8fe7a28a9a16e9cd7358ca20e1b73a3017c445d833db23d543a2f68266b7e492",
+      "shot_11.5.png": "e4037b7feb95f9f1582b070c76032abcc7da1efcca3abf2f433e0a7d325fabda"
+    },
+    "manifest": {
+      "baseline": "P9-V10",
+      "variant": "multiscale-ripple",
+      "scope": "ocean geometry and water microfacets only",
+      "visualQualification": "pending",
+      "contact": "sheltered near-shell wave taper, not a solved fluid-solid contact simulation",
+      "maxAddedWaveAmplitude": 0.016
+    },
+    "study": "P9-V11.4"
+  },
+  "axe-p9-v11-ocean-portrait": {
+    "archive_sha256": "369c7d73a4a50963dec4c04425eeb5cc8196c2ead99fd2638d3a675926fed524",
+    "image_sha256": {
+      "shot_08.0.png": "cf2fb861b3a7ffeac9d5d3f897729d72f43215231a54340964876deeed83694c",
+      "shot_11.5.png": "04f3318364ac598afc472661a3c63ee51b1cd6f6ce35b8e32549684418c44997"
+    },
+    "manifest": {
+      "baseline": "P9-V10",
+      "variant": "multiscale-ripple",
+      "scope": "ocean geometry and water microfacets only",
+      "visualQualification": "pending",
+      "contact": "sheltered near-shell wave taper, not a solved fluid-solid contact simulation",
+      "maxAddedWaveAmplitude": 0.016
+    },
+    "study": "P9-V11.4"
+  },
+  "axe-p9-v11-shell-hinge-ablation-landscape": {
+    "archive_sha256": "64619994b0548c0244582356516dc4aaed7543c3fbdc83f700220e68dbcd47e2",
+    "image_sha256": {
+      "shot_08.0.png": "a6c18865d61c09e73afede49f5a6764c0f49437385fe713dc375f3fae7ef1117",
+      "shot_11.5.png": "a279e5a94ba0ee72cda52903aabe66158b76b9aef68b2aa682f54bd2ed625a45"
+    },
+    "manifest": {
+      "baseline": "P9-V10",
+      "variant": "hinge-ablation",
+      "scope": "procedural hinge ablation",
+      "visualQualification": "pending",
+      "scanPair": "two separate specimens, not biologically verified pair",
+      "lidVertexCount": 81956,
+      "lidFaceCount": 149999
+    },
+    "study": "P9-V11.3"
+  },
+  "axe-p9-v11-shell-hinge-ablation-portrait": {
+    "archive_sha256": "d7ce5a16d177d2a844786ed2a2ff916dfa8943c6c1bcfb589ad0e51557ea245d",
+    "image_sha256": {
+      "shot_08.0.png": "e80124a456e5ff0534d8278ccf2fc7a0940e1925e41481a898a61f8d2f42b3ca",
+      "shot_11.5.png": "ed4466741965f972158dfe48a59e72186cb11d6eebb9460a5cc4e852ace0db90"
+    },
+    "manifest": {
+      "baseline": "P9-V10",
+      "variant": "hinge-ablation",
+      "scope": "procedural hinge ablation",
+      "visualQualification": "pending",
+      "scanPair": "two separate specimens, not biologically verified pair",
+      "lidVertexCount": 81956,
+      "lidFaceCount": 149999
+    },
+    "study": "P9-V11.3"
+  },
+  "axe-p9-v11-shell-hinge-taper-landscape": {
+    "archive_sha256": "764fd9d2a429861f217841d5977edc62e22a3354439a1f2dc898a33b209999bf",
+    "image_sha256": {
+      "shot_08.0.png": "e29091e545b5cc0a77c3941e321bc11b0fa10be9cdfc9fcf46b1a7b7eae201d3",
+      "shot_11.5.png": "f3a7ed189b50628244e8753b0cdd78e2f038265084e804b82f2d93aac5a71552"
+    },
+    "manifest": {
+      "baseline": "P9-V10",
+      "variant": "hinge-taper",
+      "scope": "hinge ablation plus bounded scanned lid neck taper",
+      "visualQualification": "pending",
+      "scanPair": "two separate specimens, not biologically verified pair",
+      "lidVertexCount": 81956,
+      "lidFaceCount": 149999
+    },
+    "study": "P9-V11.3"
+  },
+  "axe-p9-v11-shell-hinge-taper-portrait": {
+    "archive_sha256": "8cc155d2c4b67e985c1c2507479073f201a5ddc9e0ac6fe720025f3e8a1db3cd",
+    "image_sha256": {
+      "shot_08.0.png": "6065f4de56c6aab795f17b6fe6ba65bf5c2bc0dc83a8cc176814323b20fafeff",
+      "shot_11.5.png": "51dc0dfa3d18bc1ffc745545d26bef8a7003bdf4b0405f9ac967362db01e1607"
+    },
+    "manifest": {
+      "baseline": "P9-V10",
+      "variant": "hinge-taper",
+      "scope": "hinge ablation plus bounded scanned lid neck taper",
+      "visualQualification": "pending",
+      "scanPair": "two separate specimens, not biologically verified pair",
+      "lidVertexCount": 81956,
+      "lidFaceCount": 149999
+    },
+    "study": "P9-V11.3"
+  },
+  "axe-p9-v11-underwater-landscape": {
+    "archive_sha256": "53970e2890d5e6dbbddd79807baa05c5d219bcfa377c7e85c53980bfa68ea7d4",
+    "image_sha256": {
+      "shot_08.0.png": "e34ff95e119eb64c090417eb0b76cad4b9a7bbf3583b76bfd0fcba0214c80313",
+      "shot_11.5.png": "f61f6b8e058abdaf123804ad7f1f3c912b85a77ef6324aadec60caf5c8498e50"
+    },
+    "manifest": {
+      "baseline": "P9-V10",
+      "variant": "directional-volume",
+      "scope": "underwater volumetric illumination only",
+      "visualQualification": "pending",
+      "caustics": "not solved; actual spot lamps generate volumetric shafts, no claim of photon caustics"
+    },
+    "study": "P9-V11.5"
+  },
+  "axe-p9-v11-underwater-portrait": {
+    "archive_sha256": "7921b73af53720d2e71d55222a6dc77d876592c927f9e285534140b8f3aea1da",
+    "image_sha256": {
+      "shot_08.0.png": "3794ada90ad447f16ed68c63cc6a6b4d5d47025b604328c45aa2bbaccf94e2ea",
+      "shot_11.5.png": "ff200f4db3a6035bbb356e3060c067e426fba5bcbfd931cda18057479462c2ad"
+    },
+    "manifest": {
+      "baseline": "P9-V10",
+      "variant": "directional-volume",
+      "scope": "underwater volumetric illumination only",
+      "visualQualification": "pending",
+      "caustics": "not solved; actual spot lamps generate volumetric shafts, no claim of photon caustics"
+    },
+    "study": "P9-V11.5"
+  }
+}
