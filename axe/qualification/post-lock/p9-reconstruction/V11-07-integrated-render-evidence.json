@@ -1,0 +1,312 @@
+{
+  "landscape": {
+    "archive_sha256": "efec45d6f3696b439d0172da9b8c5844c07820691b893fa7800b08e932760ae3",
+    "image_sha256": {
+      "shot_08.0.png": "bbac43ae9e6af0789c0f3f1d612ef99009a7a50598168b8b040ded72cccaa090",
+      "shot_11.5.png": "f29f37dc81ec689a95d6b07932528032123c5b9e74bc073d7e0cd72b99400b7a"
+    },
+    "manifest": {
+      "variant": "integrated-cinematic-still",
+      "visualQualification": "pending actual integrated inspection",
+      "camera": "offline alternate only; continuity not approved",
+      "components": {
+        "liquid": {
+          "baseline": "P9-V10 verified rerender run 50378183716",
+          "variant": "lower-fill",
+          "scope": "coupled meniscus/wet-dry height",
+          "baselineSHA256": "e56a913e3388ce769273dabd9319e0e5a808eff59f9e3da3a1ed49e90183c294",
+          "visualQualification": "pending",
+          "capCandidate": "V10 control; V11.1C not integrated",
+          "fillLocalZBefore": 0.338,
+          "fillLocalZAfter": 0.245,
+          "note": "art-directed fill height; static capillary meniscus not a dynamic fluid simulation",
+          "absorptionDensity": 0.3199999928474426,
+          "absorptionColor": [
+            0.949999988079071,
+            0.7200000286102295,
+            0.36000001430511475,
+            1.0
+          ],
+          "rimMaxError": 0.0,
+          "volumeSurfaceDisconnected": true
+        },
+        "shell": {
+          "baseline": "P9-V10",
+          "variant": "hinge-taper",
+          "scope": "hinge ablation plus bounded scanned lid neck taper",
+          "visualQualification": "pending",
+          "scanPair": "two separate specimens, not biologically verified pair",
+          "lidVertexCount": 81956,
+          "lidFaceCount": 149999
+        },
+        "ocean": {
+          "baseline": "P9-V10",
+          "variant": "multiscale-ripple",
+          "scope": "ocean geometry and water microfacets only",
+          "visualQualification": "pending",
+          "contact": "sheltered near-shell wave taper, not a solved fluid-solid contact simulation",
+          "maxAddedWaveAmplitude": 0.016
+        },
+        "underwater": {
+          "baseline": "P9-V10",
+          "variant": "directional-volume",
+          "scope": "underwater volumetric illumination only",
+          "visualQualification": "pending",
+          "caustics": "not solved; actual spot lamps generate volumetric shafts, no claim of photon caustics"
+        },
+        "cap": {
+          "baseline": "P9-V10 (rerendered control from run 50378183716)",
+          "rejectedPredecessor": "P9-V11.1 nacre from run 50378183716",
+          "variant": "V11.1C underwater-cap-fill",
+          "scope": "same cap shader plus isolated cap illumination",
+          "visualQualification": "pending",
+          "baselineSHA256": "e56a913e3388ce769273dabd9319e0e5a808eff59f9e3da3a1ed49e90183c294",
+          "iridescence": "thin-film BSDF plus artistic angle-dependent tint; not calibrated natural pearl",
+          "capRemovedFromOriginalReceiverLights": [
+            "Cool fill",
+            "P9 cap key",
+            "Pearl bounce",
+            "Product front",
+            "Underwater edge",
+            "V9 surface label and pearl fill",
+            "Warm key"
+          ],
+          "rig": [
+            {
+              "name": "V11B warm strip",
+              "power": 28.0,
+              "size": [
+                0.1599999964237213,
+                0.7200000286102295
+              ],
+              "cameraRelativeOffset": [
+                -0.8399999737739563,
+                1.0299999713897705,
+                0.5199999809265137
+              ]
+            },
+            {
+              "name": "V11B cool rim",
+              "power": 18.0,
+              "size": [
+                0.10000000149011612,
+                0.5600000023841858
+              ],
+              "cameraRelativeOffset": [
+                0.7799999713897705,
+                0.3499999940395355,
+                0.3400000035762787
+              ]
+            },
+            {
+              "name": "V11B soft front",
+              "power": 7.0,
+              "size": [
+                0.7799999713897705,
+                0.5299999713897705
+              ],
+              "cameraRelativeOffset": [
+                0.11999999731779099,
+                1.25,
+                0.07999999821186066
+              ]
+            }
+          ],
+          "calibration": {
+            "underwaterWarmSoftFillWatts": 35,
+            "warmStripWatts": 33.6,
+            "coolRimWatts": 12.96,
+            "rampSeconds": [
+              9.15,
+              10.3
+            ]
+          }
+        },
+        "composition": {
+          "baseline": "P9-V10",
+          "variant": "hero-framing",
+          "scope": "offline still camera focal length and focus only",
+          "visualQualification": "pending",
+          "camera": "alternative still framing, NOT canonical runtime camera; requires separate continuity approval before animation"
+        }
+      },
+      "sourceSHA256": {
+        "v10": "e56a913e3388ce769273dabd9319e0e5a808eff59f9e3da3a1ed49e90183c294",
+        "v11-cap-b": "89cef3b4da97f4fd659e40b1d31884682c884778b2e8d0bf68729ff1b466158d",
+        "v11-cap-c": "0b3f82277fed873befc7d501e4e52c2a65d9a68ab78407017037520917055011",
+        "v11-liquid": "1c2dd5ce610dfd407cd76b84bc9c47024838fa28934f4441bffb4df33e38893e",
+        "v11-shell": "8d68162822b968327245ceaf61d16afd37054fa4c2eb6849379a27ffe2ff0abd",
+        "v11-ocean": "48354c5072d520b76b102ae5075a83b31b85c0ba04cf9ee90ef9edc972bca38b",
+        "v11-underwater": "3a3df7e73e054726d861d26b906e5a33ce395f9fceaeb86aa124760402ea94bc",
+        "v11-composition": "196a5afa879bcda21099ac0cbd554a03df0b714a2f50198c775d9f3da6e30b94"
+      },
+      "poses": [
+        {
+          "time": 8.0,
+          "focalMultiplier": 1.13,
+          "fstop": 3.5
+        },
+        {
+          "time": 11.5,
+          "focalMultiplier": 1.05,
+          "fstop": 4.0
+        }
+      ]
+    }
+  },
+  "portrait": {
+    "archive_sha256": "8e86e5f07b03add1be78a5f758f5d7a30131b25aa4c54203fd568a76afd6ff38",
+    "image_sha256": {
+      "shot_08.0.png": "b26543443ec554a05a49a7e0c3ee09085163af9097fff2b288f56a4e44a885f8",
+      "shot_11.5.png": "5869b93cc11cbd5f514d41fa5dc6f8d92fba91ada7dfafa35d9578e478805ce4"
+    },
+    "manifest": {
+      "variant": "integrated-cinematic-still",
+      "visualQualification": "pending actual integrated inspection",
+      "camera": "offline alternate only; continuity not approved",
+      "components": {
+        "liquid": {
+          "baseline": "P9-V10 verified rerender run 50378183716",
+          "variant": "lower-fill",
+          "scope": "coupled meniscus/wet-dry height",
+          "baselineSHA256": "e56a913e3388ce769273dabd9319e0e5a808eff59f9e3da3a1ed49e90183c294",
+          "visualQualification": "pending",
+          "capCandidate": "V10 control; V11.1C not integrated",
+          "fillLocalZBefore": 0.338,
+          "fillLocalZAfter": 0.245,
+          "note": "art-directed fill height; static capillary meniscus not a dynamic fluid simulation",
+          "absorptionDensity": 0.3199999928474426,
+          "absorptionColor": [
+            0.949999988079071,
+            0.7200000286102295,
+            0.36000001430511475,
+            1.0
+          ],
+          "rimMaxError": 0.0,
+          "volumeSurfaceDisconnected": true
+        },
+        "shell": {
+          "baseline": "P9-V10",
+          "variant": "hinge-taper",
+          "scope": "hinge ablation plus bounded scanned lid neck taper",
+          "visualQualification": "pending",
+          "scanPair": "two separate specimens, not biologically verified pair",
+          "lidVertexCount": 81956,
+          "lidFaceCount": 149999
+        },
+        "ocean": {
+          "baseline": "P9-V10",
+          "variant": "multiscale-ripple",
+          "scope": "ocean geometry and water microfacets only",
+          "visualQualification": "pending",
+          "contact": "sheltered near-shell wave taper, not a solved fluid-solid contact simulation",
+          "maxAddedWaveAmplitude": 0.016
+        },
+        "underwater": {
+          "baseline": "P9-V10",
+          "variant": "directional-volume",
+          "scope": "underwater volumetric illumination only",
+          "visualQualification": "pending",
+          "caustics": "not solved; actual spot lamps generate volumetric shafts, no claim of photon caustics"
+        },
+        "cap": {
+          "baseline": "P9-V10 (rerendered control from run 50378183716)",
+          "rejectedPredecessor": "P9-V11.1 nacre from run 50378183716",
+          "variant": "V11.1C underwater-cap-fill",
+          "scope": "same cap shader plus isolated cap illumination",
+          "visualQualification": "pending",
+          "baselineSHA256": "e56a913e3388ce769273dabd9319e0e5a808eff59f9e3da3a1ed49e90183c294",
+          "iridescence": "thin-film BSDF plus artistic angle-dependent tint; not calibrated natural pearl",
+          "capRemovedFromOriginalReceiverLights": [
+            "Cool fill",
+            "P9 cap key",
+            "Pearl bounce",
+            "Product front",
+            "Underwater edge",
+            "V9 surface label and pearl fill",
+            "Warm key"
+          ],
+          "rig": [
+            {
+              "name": "V11B warm strip",
+              "power": 28.0,
+              "size": [
+                0.1599999964237213,
+                0.7200000286102295
+              ],
+              "cameraRelativeOffset": [
+                -0.8399999737739563,
+                1.0299999713897705,
+                0.5199999809265137
+              ]
+            },
+            {
+              "name": "V11B cool rim",
+              "power": 18.0,
+              "size": [
+                0.10000000149011612,
+                0.5600000023841858
+              ],
+              "cameraRelativeOffset": [
+                0.7799999713897705,
+                0.3499999940395355,
+                0.3400000035762787
+              ]
+            },
+            {
+              "name": "V11B soft front",
+              "power": 7.0,
+              "size": [
+                0.7799999713897705,
+                0.5299999713897705
+              ],
+              "cameraRelativeOffset": [
+                0.11999999731779099,
+                1.25,
+                0.07999999821186066
+              ]
+            }
+          ],
+          "calibration": {
+            "underwaterWarmSoftFillWatts": 35,
+            "warmStripWatts": 33.6,
+            "coolRimWatts": 12.96,
+            "rampSeconds": [
+              9.15,
+              10.3
+            ]
+          }
+        },
+        "composition": {
+          "baseline": "P9-V10",
+          "variant": "hero-framing",
+          "scope": "offline still camera focal length and focus only",
+          "visualQualification": "pending",
+          "camera": "alternative still framing, NOT canonical runtime camera; requires separate continuity approval before animation"
+        }
+      },
+      "sourceSHA256": {
+        "v10": "e56a913e3388ce769273dabd9319e0e5a808eff59f9e3da3a1ed49e90183c294",
+        "v11-cap-b": "89cef3b4da97f4fd659e40b1d31884682c884778b2e8d0bf68729ff1b466158d",
+        "v11-cap-c": "0b3f82277fed873befc7d501e4e52c2a65d9a68ab78407017037520917055011",
+        "v11-liquid": "1c2dd5ce610dfd407cd76b84bc9c47024838fa28934f4441bffb4df33e38893e",
+        "v11-shell": "8d68162822b968327245ceaf61d16afd37054fa4c2eb6849379a27ffe2ff0abd",
+        "v11-ocean": "48354c5072d520b76b102ae5075a83b31b85c0ba04cf9ee90ef9edc972bca38b",
+        "v11-underwater": "3a3df7e73e054726d861d26b906e5a33ce395f9fceaeb86aa124760402ea94bc",
+        "v11-composition": "196a5afa879bcda21099ac0cbd554a03df0b714a2f50198c775d9f3da6e30b94"
+      },
+      "poses": [
+        {
+          "time": 8.0,
+          "focalMultiplier": 1.13,
+          "fstop": 3.5
+        },
+        {
+          "time": 11.5,
+          "focalMultiplier": 1.05,
+          "fstop": 4.0
+        }
+      ]
+    }
+  }
+}
