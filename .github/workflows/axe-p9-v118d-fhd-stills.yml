@@ -1,0 +1,113 @@
+name: AXE P9 V11.8D Full HD still qualification
+on:
+  push:
+    branches: [axe-p9-asset-reconstruction]
+    paths:
+      - '.github/workflows/axe-p9-v118d-fhd-stills.yml'
+permissions:
+  contents: read
+concurrency:
+  group: axe-p9-v118d-fhd-stills
+  cancel-in-progress: true
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        orientation: [landscape, portrait]
+        variant: [integrated-midfill]
+        include:
+          - orientation: landscape
+            width: 1920
+            height: 1080
+          - orientation: portrait
+            width: 1080
+            height: 1920
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Verify immutable runtime and export canonical scene
+        shell: bash
+        run: |
+          set -eux
+          mkdir -p evidence assets /tmp/axe-p9-blender
+          echo "61a3e5ee5b272f0f509b7d02b09b40bb8f87f3a2e531a0204307f77067ba04b5  axe/qualification/post-lock/p9-reconstruction/render-p9-v11-corrected.py" | sha256sum -c -
+          test "$(git hash-object axe/index.html)" = 285da99ac3a889b8bdfc5305bc8fee9a46ebb947
+          test "$(git hash-object axe/scripts/render-cinematic.py)" = d46620958fe5439d66c3019127d17cde069b88d2
+          printf '%s  %s\n' 5de573f5c63ca16c95711b45d3f2d939c0aacfd49b7cde4ca193b4c5ec14036e axe/qualification/runtime-lock/originals/axe-original-dry-46930010745.zip 218e7ce6ddde6e5646dee36cf2aee1be2161bcca3cb3ddaa9fd6fb8b83a2c42c axe/qualification/runtime-lock/originals/axe-original-edge-46947520449.zip | sha256sum -c -
+          node axe/scripts/export-cinematic.js "$RUNNER_TEMP/p9-scene.json" TIDELINE 12
+          echo "6845010af5ebf066e280a67d83f5973b89057cf838a238a2379c6621c5333627  $RUNNER_TEMP/p9-scene.json" | sha256sum -c -
+      - name: Acquire exact reviewed CC0 scans and photographic HDR
+        run: |
+          set -eux
+          curl --fail --location --retry 2 --max-time 90 'https://3d-api.si.edu/content/document/3d_package:5dbe459a-4a41-4ac7-b6c1-6de34ba0d907/resources/Mimachlamys_senatoria_crassicostata-150k-4096_std.glb' -o assets/base.glb
+          curl --fail --location --retry 2 --max-time 90 'https://3d-api.si.edu/content/document/3d_package:7f894585-c9b3-4be8-8610-caf3563a8516/resources/Mimachlamys_senatoria_crassicostata-150k-4096_std.glb' -o assets/lid.glb
+          curl --fail --location --retry 2 --max-time 120 'https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/qwantani_sunset_puresky_2k.exr' -o assets/sky.exr
+          printf '%s  %s\n' 3ddbc45619b16e13dd6b5580223081b465f84b48d636ae2b47a5a52965a3b436 assets/base.glb 14c17a71e586fb7dc87d5b89fa1e5232c1b7a5e9049c10079425653c253eb7cb assets/lid.glb f738ddd35a5e1a291eb45b30eea73b4d296dc4a05a412ae2f187ef5e95dc076a assets/sky.exr | tee evidence/asset-sha256.txt | sha256sum -c -
+      - name: Verify and install exact official Blender OIDN build
+        run: |
+          set -eux
+          cd /tmp/axe-p9-blender
+          file=blender-4.3.2-linux-x64.tar.xz
+          curl --fail --location --retry 4 --retry-all-errors --retry-delay 8 --max-time 300 "https://download.blender.org/release/Blender4.3/$file" -o "$file"
+          echo "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  $file" | sha256sum -c -
+          tar -xf "$file"
+          printf '%s\n' "/tmp/axe-p9-blender/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
+      - name: Render two stills only with all required inputs
+        env:
+          P9_V118_VARIANT: ${{ matrix.variant }}
+          P9_REQUIRE_SCAN: '1'
+          P9_REQUIRE_HDR: '1'
+          P9_REQUIRE_DENOISE: '1'
+          P9_SCAN_MAPPING: '{"approved":true,"axes":[1,3,2],"review":"six-view scan 2 review: interior +Y, hinge +Z, width X"}'
+          P9_LID_SCAN_MAPPING: '{"approved":true,"axes":[1,3,2],"review":"six-view scan 3 review: interior +Y, hinge +Z, width X"}'
+        shell: bash
+        run: |
+          set -euxo pipefail
+          export P9_SCAN_GLB="$GITHUB_WORKSPACE/assets/base.glb"
+          export P9_LID_SCAN_GLB="$GITHUB_WORKSPACE/assets/lid.glb"
+          export P9_HDR_PHOTO="$GITHUB_WORKSPACE/assets/sky.exr"
+          blender --version | tee evidence/blender-version.txt
+          studio=/tmp/axe-p9-blender/blender-4.3.2-linux-x64/4.3/datafiles/studiolights/world/studio.exr
+          test -f "$studio"
+          blender -b --factory-startup --python-exit-code 1 --python axe/qualification/post-lock/p9-reconstruction/render-p9-v11-corrected.py -- --scene "$RUNNER_TEMP/p9-scene.json" --hdr "$studio" --out "$GITHUB_WORKSPACE/evidence/stills" --width ${{ matrix.width }} --height ${{ matrix.height }} --samples 128 --times 8,11.5 --denoise --no-blend --optical-test hdr-art-dry-bowl | tee evidence/render.log
+          test -s evidence/stills/shot_08.0.png
+          test -s evidence/stills/shot_11.5.png
+          test -s evidence/stills/reconstruction-manifest.json
+          python - <<'PY_CHECK'
+          import json
+          from pathlib import Path
+          p=Path("evidence/stills")
+          m=json.loads((p/"reconstruction-manifest.json").read_text())
+          r=json.loads((p/"render-manifest.json").read_text())
+          assert m["study"]=="P9-V11.8" and m["denoiser"]=="OPENIMAGEDENOISE"
+          assert set(m["controlledComparison"]["components"])=={"cap","liquid","shell","ocean","underwater","composition"}
+          assert [p["time"] for p in m["controlledComparison"]["poses"]]==[8.0,11.5]
+          import os
+          v=m["controlledComparison"]["v118"]
+          assert v["variant"]==os.environ["P9_V118_VARIANT"]
+          assert v["variant"]=="integrated-midfill" and not v["diagnosticOnly"]
+          assert abs(v["fillLocalZ"]-.295)<1e-8
+          import struct
+          dims=(${{ matrix.width }},${{ matrix.height }})
+          assert (r["width"],r["height"])==dims
+          for png in (p/"shot_08.0.png",p/"shot_11.5.png"):
+              data=png.read_bytes()
+              assert data[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",data[16:24])==dims
+          assert not r["film"] and r["times"]==[8.0,11.5] and r["samples"]==128
+          PY_CHECK
+          sha256sum evidence/stills/*.png > evidence/png-sha256.txt
+      - name: Retain stills and evidence — no production or deployment
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axe-p9-v118d-fhd-${{ matrix.orientation }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
