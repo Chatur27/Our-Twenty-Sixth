@@ -1,0 +1,64 @@
+{
+  "run": 50949567374,
+  "decision": "REJECTED_ARTISTIC",
+  "nativeStills": [
+    {
+      "orientation": "landscape",
+      "file": "shot_08.0.png",
+      "sha256": "abbca9def42806e3955146f2223adafabc77c143642f35c443ae64f522a03816",
+      "dimensions": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "orientation": "landscape",
+      "file": "shot_11.5.png",
+      "sha256": "cd2d3d2aef51b1948071c2a46444a6c785e7b9149a682bd86065ddce24c623c4",
+      "dimensions": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "orientation": "portrait",
+      "file": "shot_08.0.png",
+      "sha256": "fcfcbb660c07c1c30a6934af9150a92153baae3e89a4d7c6463e6aaeaf86846c",
+      "dimensions": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "orientation": "portrait",
+      "file": "shot_11.5.png",
+      "sha256": "4e13569bafdcb44537733c02f0e5d908aab5f46379713d6636cf73379d579a87",
+      "dimensions": [
+        1080,
+        1920
+      ]
+    }
+  ],
+  "observations": [
+    "8s: visible glass edges and shell form, muted texture and artificial water, weak liquid definition, central product small in landscape.",
+    "11.5s: dark rectangular band persists across headspace, cap ceramic-like, liquid largely indistinguishable from surrounding water, subdued underwater volume.",
+    "Both: native resolution alone not a photorealism pass."
+  ],
+  "p8": {
+    "device": "attested laptop",
+    "preflight": "PASS",
+    "desktopTrialsPass": 2,
+    "desktopTrialsInterrupted": 1,
+    "android": "not run",
+    "operatorFeedback": "Blurry and low resolution overall",
+    "draftLandscape": [
+      384,
+      216
+    ],
+    "draftPortrait": [
+      216,
+      384
+    ]
+  },
+  "protection": "No runtime, Love Portal, production film, merge or deployment change"
+}
