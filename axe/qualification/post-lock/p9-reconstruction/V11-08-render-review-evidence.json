@@ -1,0 +1,290 @@
+{
+  "axe-p9-v11-corrected-label-ray-diagnostic-landscape": {
+    "archive_sha256": "25ed76ba450744142bcb1eeb1b9259bf1d5a214196754d6b14f6942c5e8f3ea3",
+    "image_sha256": {
+      "shot_08.0.png": "f6d744c1c4ff942eb06fdd4ada1463776af7ed3c473f2055058ba0fa019d3054",
+      "shot_11.5.png": "57c70df5fbf539dfc7fbd347df03ed98960cb9a136dd50e9414696606446f7a1"
+    },
+    "variant": {
+      "variant": "label-ray-diagnostic",
+      "baseline": "P9-V11.7 run 50513508245",
+      "visualQualification": "pending",
+      "diagnosticOnly": true,
+      "backingBefore": [
+        0.2800000011920929,
+        0.25,
+        0.20000000298023224,
+        1.0
+      ],
+      "backingAfter": [
+        0.2800000011920929,
+        0.25,
+        0.20000000298023224,
+        1.0
+      ],
+      "labelRayVisibility": [
+        false,
+        false
+      ],
+      "fillLocalZ": 0.245,
+      "absorptionDensity": 0.3199999928474426,
+      "shell": "V11.7",
+      "capAndUnderwater": "V11.7",
+      "dryInnerRoughness": 0.017999999225139618,
+      "outerGlass": "unchanged",
+      "film": "forbidden"
+    }
+  },
+  "axe-p9-v11-corrected-optical-correction-landscape": {
+    "archive_sha256": "b6adc394fc79f74c0175c14d812844718a71b3543826cad9671ca93f7cd99a01",
+    "image_sha256": {
+      "shot_08.0.png": "a872e63e56add07075582eab868306d4548e7affd2470dff4df4f2dda96192a0",
+      "shot_11.5.png": "5aa644f509f7e63efe55cc29048ac16b246fe94ab1b53c674f6154e9c80e21be"
+    },
+    "variant": {
+      "variant": "optical-correction",
+      "baseline": "P9-V11.7 run 50513508245",
+      "visualQualification": "pending",
+      "diagnosticOnly": false,
+      "backingBefore": [
+        0.2800000011920929,
+        0.25,
+        0.20000000298023224,
+        1.0
+      ],
+      "backingAfter": [
+        0.03500000014901161,
+        0.032999999821186066,
+        0.029999999329447746,
+        1.0
+      ],
+      "labelRayVisibility": [
+        true,
+        true
+      ],
+      "fillLocalZ": 0.245,
+      "absorptionDensity": 0.550000011920929,
+      "shell": "V11.7",
+      "capAndUnderwater": "V11.7",
+      "dryInnerRoughness": 0.017999999225139618,
+      "outerGlass": "unchanged",
+      "film": "forbidden"
+    }
+  },
+  "axe-p9-v11-corrected-integrated-correction-landscape": {
+    "archive_sha256": "aa425e5c535182820be5ce02663fb4f2eac43a8d4d91664ad0ff43b0c91c34b1",
+    "image_sha256": {
+      "shot_08.0.png": "13d320d38ba2e31d02999631643b834ebb68c50b64895e2ca836c5ee93ed360f",
+      "shot_11.5.png": "0c03611f10bca2f5f5e874ca2dd3fffa7eae8516ff28a751f4183ab9adac0eda"
+    },
+    "variant": {
+      "variant": "integrated-correction",
+      "baseline": "P9-V11.7 run 50513508245",
+      "visualQualification": "pending",
+      "diagnosticOnly": false,
+      "backingBefore": [
+        0.2800000011920929,
+        0.25,
+        0.20000000298023224,
+        1.0
+      ],
+      "backingAfter": [
+        0.03500000014901161,
+        0.032999999821186066,
+        0.029999999329447746,
+        1.0
+      ],
+      "labelRayVisibility": [
+        true,
+        true
+      ],
+      "fillLocalZ": 0.245,
+      "absorptionDensity": 0.550000011920929,
+      "shell": "both hinge-ear tapers",
+      "capAndUnderwater": "ivory nacre and real light/volume balance",
+      "dryInnerRoughness": 0.017999999225139618,
+      "outerGlass": "unchanged",
+      "film": "forbidden"
+    }
+  },
+  "axe-p9-v11-corrected-integrated-midfill-landscape": {
+    "archive_sha256": "6c9e3060f03cf47af1b4137621bd61e2356c0a5b1eccf4f049bc1de240413011",
+    "image_sha256": {
+      "shot_08.0.png": "318cc5f2a00923e0201d7fd4f58c9b40e537e86b489821203bb972b9f3a0d438",
+      "shot_11.5.png": "5f3687c1ebd9cd167b9acd94a44b358b502b88446b28d9c4aefcd58c3b3c45b9"
+    },
+    "variant": {
+      "variant": "integrated-midfill",
+      "baseline": "P9-V11.7 run 50513508245",
+      "visualQualification": "pending",
+      "diagnosticOnly": false,
+      "backingBefore": [
+        0.2800000011920929,
+        0.25,
+        0.20000000298023224,
+        1.0
+      ],
+      "backingAfter": [
+        0.03500000014901161,
+        0.032999999821186066,
+        0.029999999329447746,
+        1.0
+      ],
+      "labelRayVisibility": [
+        true,
+        true
+      ],
+      "fillLocalZ": 0.295,
+      "absorptionDensity": 0.550000011920929,
+      "shell": "both hinge-ear tapers",
+      "capAndUnderwater": "ivory nacre and real light/volume balance",
+      "dryInnerRoughness": 0.054999999701976776,
+      "outerGlass": "unchanged",
+      "film": "forbidden"
+    }
+  },
+  "axe-p9-v11-corrected-label-ray-diagnostic-portrait": {
+    "archive_sha256": "5b0a2ddca209beb5d2befa285f0a970b58da62faf4f06207322fc76aa593cf77",
+    "image_sha256": {
+      "shot_08.0.png": "6670325a5345e1a3b708646d4cf3fdf991706f3f026942453c05b616a0076f0c",
+      "shot_11.5.png": "7cfda02b5e8a6f80f4aea45c483a012ec94418aada5cb1abe15c1948862b9636"
+    },
+    "variant": {
+      "variant": "label-ray-diagnostic",
+      "baseline": "P9-V11.7 run 50513508245",
+      "visualQualification": "pending",
+      "diagnosticOnly": true,
+      "backingBefore": [
+        0.2800000011920929,
+        0.25,
+        0.20000000298023224,
+        1.0
+      ],
+      "backingAfter": [
+        0.2800000011920929,
+        0.25,
+        0.20000000298023224,
+        1.0
+      ],
+      "labelRayVisibility": [
+        false,
+        false
+      ],
+      "fillLocalZ": 0.245,
+      "absorptionDensity": 0.3199999928474426,
+      "shell": "V11.7",
+      "capAndUnderwater": "V11.7",
+      "dryInnerRoughness": 0.017999999225139618,
+      "outerGlass": "unchanged",
+      "film": "forbidden"
+    }
+  },
+  "axe-p9-v11-corrected-optical-correction-portrait": {
+    "archive_sha256": "64878c5911d32521c3d447f1db7c5014c6d92cc5697a5550c87f16028abc38e7",
+    "image_sha256": {
+      "shot_08.0.png": "7dea508566673790854469eb6daea22961d452e7da0f57c15cbbe4cf542a039a",
+      "shot_11.5.png": "0c2deb402e336dfbff6c555905ea10c7ac2682b9e9b9ffa8307a9d954bc129fd"
+    },
+    "variant": {
+      "variant": "optical-correction",
+      "baseline": "P9-V11.7 run 50513508245",
+      "visualQualification": "pending",
+      "diagnosticOnly": false,
+      "backingBefore": [
+        0.2800000011920929,
+        0.25,
+        0.20000000298023224,
+        1.0
+      ],
+      "backingAfter": [
+        0.03500000014901161,
+        0.032999999821186066,
+        0.029999999329447746,
+        1.0
+      ],
+      "labelRayVisibility": [
+        true,
+        true
+      ],
+      "fillLocalZ": 0.245,
+      "absorptionDensity": 0.550000011920929,
+      "shell": "V11.7",
+      "capAndUnderwater": "V11.7",
+      "dryInnerRoughness": 0.017999999225139618,
+      "outerGlass": "unchanged",
+      "film": "forbidden"
+    }
+  },
+  "axe-p9-v11-corrected-integrated-correction-portrait": {
+    "archive_sha256": "ab08240ed79fe145b516c1c67a0126a20d15904a734d6465a58d1e9b19e9716e",
+    "image_sha256": {
+      "shot_08.0.png": "9f36222f432661f9e695c4ab893f6ec0fcf2a8574317fd9d930486d6393c9b09",
+      "shot_11.5.png": "926dc8f8877bf5ef73df1d084faa798e031e2269d44dade5d639caef1fe63697"
+    },
+    "variant": {
+      "variant": "integrated-correction",
+      "baseline": "P9-V11.7 run 50513508245",
+      "visualQualification": "pending",
+      "diagnosticOnly": false,
+      "backingBefore": [
+        0.2800000011920929,
+        0.25,
+        0.20000000298023224,
+        1.0
+      ],
+      "backingAfter": [
+        0.03500000014901161,
+        0.032999999821186066,
+        0.029999999329447746,
+        1.0
+      ],
+      "labelRayVisibility": [
+        true,
+        true
+      ],
+      "fillLocalZ": 0.245,
+      "absorptionDensity": 0.550000011920929,
+      "shell": "both hinge-ear tapers",
+      "capAndUnderwater": "ivory nacre and real light/volume balance",
+      "dryInnerRoughness": 0.017999999225139618,
+      "outerGlass": "unchanged",
+      "film": "forbidden"
+    }
+  },
+  "axe-p9-v11-corrected-integrated-midfill-portrait": {
+    "archive_sha256": "4c7df820135944e20869f575f2393df6a0dc4ae79fd93b3f27718c95238c108d",
+    "image_sha256": {
+      "shot_08.0.png": "ca05410910658e9fc6fdf9b6a6732cac0ec1b574a67596449664208ceb1fbe44",
+      "shot_11.5.png": "133e875b0b9bb563aa11d5e31fc8e57d4606f1d9976701e3d2aa668ea8ce443c"
+    },
+    "variant": {
+      "variant": "integrated-midfill",
+      "baseline": "P9-V11.7 run 50513508245",
+      "visualQualification": "pending",
+      "diagnosticOnly": false,
+      "backingBefore": [
+        0.2800000011920929,
+        0.25,
+        0.20000000298023224,
+        1.0
+      ],
+      "backingAfter": [
+        0.03500000014901161,
+        0.032999999821186066,
+        0.029999999329447746,
+        1.0
+      ],
+      "labelRayVisibility": [
+        true,
+        true
+      ],
+      "fillLocalZ": 0.295,
+      "absorptionDensity": 0.550000011920929,
+      "shell": "both hinge-ear tapers",
+      "capAndUnderwater": "ivory nacre and real light/volume balance",
+      "dryInnerRoughness": 0.054999999701976776,
+      "outerGlass": "unchanged",
+      "film": "forbidden"
+    }
+  }
+}
