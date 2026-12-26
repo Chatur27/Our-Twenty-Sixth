@@ -1,0 +1,86 @@
+name: AXE P9 V12.2 isolated studio bottle qualification
+on:
+  push:
+    branches: [axe-p9-asset-reconstruction]
+    paths:
+      - '.github/workflows/axe-p9-v122-studio-stills.yml'
+permissions:
+  contents: read
+concurrency:
+  group: axe-p9-v122-studio-stills
+  cancel-in-progress: true
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        orientation: [landscape, portrait]
+        variant: [clear, amber]
+        include:
+          - orientation: landscape
+            width: 1920
+            height: 1080
+          - orientation: portrait
+            width: 1080
+            height: 1920
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Verify immutable runtime and export canonical scene
+        shell: bash
+        run: |
+          set -eux
+          mkdir -p evidence assets /tmp/axe-p9-blender
+          echo "b0a49f5f8df318e4bf12318a387e8844aa5d9387efba00182b1b076737f1bd60  axe/qualification/post-lock/p9-reconstruction/render-p9-v122-studio.py" | sha256sum -c -
+          test "$(git hash-object axe/index.html)" = 285da99ac3a889b8bdfc5305bc8fee9a46ebb947
+          test "$(git hash-object axe/scripts/render-cinematic.py)" = d46620958fe5439d66c3019127d17cde069b88d2
+          printf '%s  %s\n' 5de573f5c63ca16c95711b45d3f2d939c0aacfd49b7cde4ca193b4c5ec14036e axe/qualification/runtime-lock/originals/axe-original-dry-46930010745.zip 218e7ce6ddde6e5646dee36cf2aee1be2161bcca3cb3ddaa9fd6fb8b83a2c42c axe/qualification/runtime-lock/originals/axe-original-edge-46947520449.zip | sha256sum -c -
+          node axe/scripts/export-cinematic.js "$RUNNER_TEMP/p9-scene.json" TIDELINE 12
+          echo "6845010af5ebf066e280a67d83f5973b89057cf838a238a2379c6621c5333627  $RUNNER_TEMP/p9-scene.json" | sha256sum -c -
+      - name: Verify and install exact official Blender OIDN build
+        run: |
+          set -eux
+          cd /tmp/axe-p9-blender
+          file=blender-4.3.2-linux-x64.tar.xz
+          curl --fail --location --retry 4 --retry-all-errors --retry-delay 8 --max-time 300 "https://download.blender.org/release/Blender4.3/$file" -o "$file"
+          echo "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  $file" | sha256sum -c -
+          tar -xf "$file"
+          printf '%s\n' "/tmp/axe-p9-blender/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
+      - name: Render isolated bottle front and three-quarter studio stills
+        shell: bash
+        run: |
+          set -euxo pipefail
+          blender --version | tee evidence/blender-version.txt
+          blender -b --factory-startup --python-exit-code 1 --python axe/qualification/post-lock/p9-reconstruction/render-p9-v122-studio.py -- --scene "$RUNNER_TEMP/p9-scene.json" --out "$GITHUB_WORKSPACE/evidence/stills" --width ${{ matrix.width }} --height ${{ matrix.height }} --samples 256 --variant ${{ matrix.variant }} | tee evidence/render.log
+          python - <<'PY_CHECK'
+          import hashlib, json, struct
+          from pathlib import Path
+          d=Path("evidence/stills")
+          m=json.loads((d/"manifest.json").read_text())
+          dims=(${{ matrix.width }},${{ matrix.height }})
+          assert m["study"]=="P9-V12.2" and m["variant"]=="${{ matrix.variant }}"
+          assert m["studioOnly"] and not m["animation"] and not m["depthOfField"]
+          assert m["denoiser"]=="OPENIMAGEDENOISE" and m["samples"]==256
+          assert all(m[k] for k in ("outerGeometryPreserved","cavitySampleInside","glassManifold","sharedMeniscusRim"))
+          assert (m["width"],m["height"])==dims and len(m["views"])==2
+          for entry in m["views"]:
+              data=(d/(entry["view"]+".png")).read_bytes()
+              assert data[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",data[16:24])==dims
+              assert hashlib.sha256(data).hexdigest()==entry["sha256"]
+          assert set(x["view"] for x in m["views"])=={"front","three-quarter"}
+          PY_CHECK
+          sha256sum evidence/stills/*.png > evidence/png-sha256.txt
+      - name: Retain stills and evidence — no production or deployment
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axe-p9-v122-studio-${{ matrix.variant }}-${{ matrix.orientation }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
