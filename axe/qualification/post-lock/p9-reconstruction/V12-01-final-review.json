@@ -1,0 +1,45 @@
+{
+  "run": 51105309015,
+  "reviewDate": "2026-12-23",
+  "decision": "REJECTED_ARTISTIC",
+  "images": [
+    {
+      "path": "curved-landscape/stills/shot_08.0.png",
+      "sha256": "9c571e92f8b37da0d57f5e63fa0bd475a3b246835198b628da911851b19c44b0"
+    },
+    {
+      "path": "curved-landscape/stills/shot_11.5.png",
+      "sha256": "2d052b67cbe71a7955464277336e0fc2bb2d5af8259174b1030948325a4897c7"
+    },
+    {
+      "path": "curved-portrait/stills/shot_08.0.png",
+      "sha256": "0c7aaf6a1e211a606c9c1fa0816def646901e40cd1875b83e77beebc9b361398"
+    },
+    {
+      "path": "curved-portrait/stills/shot_11.5.png",
+      "sha256": "22bc50b770e8a0200138a896a08a30d57e222632fb2961f3e45d51faf319f52e"
+    },
+    {
+      "path": "focus-landscape/stills/shot_08.0.png",
+      "sha256": "94586c6f6436b0ba2247d3dc7cf98333b84b0528012ca7a07065291f2a732a6d"
+    },
+    {
+      "path": "focus-landscape/stills/shot_11.5.png",
+      "sha256": "01786c36e0606eab775c7818e8caa10ca38bf232a28f3702ab43e3042e5048bb"
+    },
+    {
+      "path": "focus-portrait/stills/shot_08.0.png",
+      "sha256": "f63ff777f0f80e1a414e2ea372aa855542e217ee3ed821502f7a91c9d92051f6"
+    },
+    {
+      "path": "focus-portrait/stills/shot_11.5.png",
+      "sha256": "c287eaf4caa9db65bfa93a45b8f1c50c915bc14f230ac11b6883de01a7d3ba86"
+    }
+  ],
+  "observed": [
+    "focus control marginal improvement with persistent broad dark band",
+    "curved cavity strong shoulder distortions and dark central headspace",
+    "both environments visually unqualified"
+  ],
+  "next": "isolated professional studio bottle qualification"
+}
