@@ -1,0 +1,312 @@
+{
+  "status": "PARTIAL_ARTISTIC_QUALIFICATION",
+  "runs": [
+    51980354772,
+    51982826636
+  ],
+  "reviewMethod": "Contact sheets of actual native FHD PNGs; compared to V10 controls and V11.8D. Native resolution dimensions and recorded SHA256 verified; no numeric photorealism claim.",
+  "images": [
+    {
+      "group": "amber-landscape",
+      "file": "front.png",
+      "sha256": "10c7668411b302e6c352abee35c15fc7c60dd00540629319ad811ee214767464",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "visualReview": "Technically comparable; distinct orange meniscus and base reflection look stronger than fragrance intent. Not selected."
+    },
+    {
+      "group": "amber-landscape",
+      "file": "three-quarter.png",
+      "sha256": "0d576b83ea4e484697d587fd332288b5acde84b581b0a4de3ed81fd7132d6ad4",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "visualReview": "Technically comparable; distinct orange meniscus and base reflection look stronger than fragrance intent. Not selected."
+    },
+    {
+      "group": "amber-portrait",
+      "file": "front.png",
+      "sha256": "27a24c9d321cd6c70aee7da2e514f8de92261de954445aa95d403b60ad8e955d",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "visualReview": "Technically comparable; distinct orange meniscus and base reflection look stronger than fragrance intent. Not selected."
+    },
+    {
+      "group": "amber-portrait",
+      "file": "three-quarter.png",
+      "sha256": "acf7f1c684524032ccf9f13017ba6c850816ef054de7cb0bba1330cee3cf36a9",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "visualReview": "Technically comparable; distinct orange meniscus and base reflection look stronger than fragrance intent. Not selected."
+    },
+    {
+      "group": "clear-landscape",
+      "file": "front.png",
+      "sha256": "77456b6d1bbe949b880cbab8787bc0ff82f719b32310fbfa4e9a61a31d80d889",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "visualReview": "Preferred for integration: crisp label, cleaner transparent glass and visible dip tube; narrow residual dark/bright refractive edge at shoulders; recheck under sky and water."
+    },
+    {
+      "group": "clear-landscape",
+      "file": "three-quarter.png",
+      "sha256": "97899ca0b4397999496443bae3c8c79be505b1c3f4fec69f840d63504306ff5a",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "visualReview": "Preferred for integration: crisp label, cleaner transparent glass and visible dip tube; narrow residual dark/bright refractive edge at shoulders; recheck under sky and water."
+    },
+    {
+      "group": "clear-portrait",
+      "file": "front.png",
+      "sha256": "a2f44497382cfdc60da15c60972dc5d56062d306983b08f727e7a7ddb2bb2087",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "visualReview": "Preferred for integration: crisp label, cleaner transparent glass and visible dip tube; narrow residual dark/bright refractive edge at shoulders; recheck under sky and water."
+    },
+    {
+      "group": "clear-portrait",
+      "file": "three-quarter.png",
+      "sha256": "eda2446a170d3232044e3574b7a136c15306e0e0b9bd5f574549bc43be24d1fe",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "visualReview": "Preferred for integration: crisp label, cleaner transparent glass and visible dip tube; narrow residual dark/bright refractive edge at shoulders; recheck under sky and water."
+    },
+    {
+      "group": "ocean-landscape",
+      "file": "shot_02.0.png",
+      "sha256": "caa10318649010203119aa5d92c5854978d38bfaa8f68261c6d8a19884dfd7f2",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "visualReview": "Warm sky and wave highlights useful; conspicuous flat dark oval in all four images from hull mask. Reject uncorrected open-water surface."
+    },
+    {
+      "group": "ocean-landscape",
+      "file": "shot_08.0.png",
+      "sha256": "77d42b8a4a415a04a4455c09a10c3ac4f4a521fd8cb1a2e1dd49e9d8e5f3dc91",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "visualReview": "Warm sky and wave highlights useful; conspicuous flat dark oval in all four images from hull mask. Reject uncorrected open-water surface."
+    },
+    {
+      "group": "ocean-portrait",
+      "file": "shot_02.0.png",
+      "sha256": "c9dcd5f24d0a92087a70212e748eb63dd3114434093a1261f5c0352d5e9b400a",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "visualReview": "Warm sky and wave highlights useful; conspicuous flat dark oval in all four images from hull mask. Reject uncorrected open-water surface."
+    },
+    {
+      "group": "ocean-portrait",
+      "file": "shot_08.0.png",
+      "sha256": "4b05009d5cc78e19ebc11d0301c030d28d127e7ff66ed432669a37c829c48e10",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "visualReview": "Warm sky and wave highlights useful; conspicuous flat dark oval in all four images from hull mask. Reject uncorrected open-water surface."
+    },
+    {
+      "group": "shell-landscape",
+      "file": "shot_08.0.png",
+      "sha256": "a0e01ed81c80d1823fac56d60a01b2cd10918c5db688d00f61943f8f19d5ea54",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "visualReview": "Scan texture and ribbing good; separated upper and lower valve tip is physically implausible. Material detail candidate only; hinge geometry rejected as-is."
+    },
+    {
+      "group": "shell-landscape",
+      "file": "shot_08.1.png",
+      "sha256": "4fa6af521e7fba6c7eba4c7b80e31d0bd5cd2c4b779984e0f75df215a5e1d731",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "visualReview": "Scan texture and ribbing good; separated upper and lower valve tip is physically implausible. Material detail candidate only; hinge geometry rejected as-is."
+    },
+    {
+      "group": "shell-portrait",
+      "file": "shot_08.0.png",
+      "sha256": "cb5972f9640b634d368d4def3bc9eb84069de5afa2a9f969fd4796e6890750bf",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "visualReview": "Scan texture and ribbing good; separated upper and lower valve tip is physically implausible. Material detail candidate only; hinge geometry rejected as-is."
+    },
+    {
+      "group": "shell-portrait",
+      "file": "shot_08.1.png",
+      "sha256": "9ff541a4bbdf9704b2dc68726b0d2cec806d8e4088d7b2c597008cc6758395a7",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "visualReview": "Scan texture and ribbing good; separated upper and lower valve tip is physically implausible. Material detail candidate only; hinge geometry rejected as-is."
+    },
+    {
+      "group": "underwater-landscape",
+      "file": "shot_10.2.png",
+      "sha256": "8ddf43d5022274436bd1d985d7eeef32c142efda481d44c7594d26683b5c6258",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "visualReview": "Actual attenuation and surface reflection; white opening at 10.2, cropped at 11.5; sparse shafts. Reject uncorrected mask; volume parameters are provisional."
+    },
+    {
+      "group": "underwater-landscape",
+      "file": "shot_11.5.png",
+      "sha256": "4c774b5974f2c15d66f16cbdb41b837f16b6abc3dce6f8decd9d66a360c04e89",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "visualReview": "Actual attenuation and surface reflection; white opening at 10.2, cropped at 11.5; sparse shafts. Reject uncorrected mask; volume parameters are provisional."
+    },
+    {
+      "group": "underwater-portrait",
+      "file": "shot_10.2.png",
+      "sha256": "9b19235dd8da6159a42749eb56d6bf60f7021f570702a6cda7be789885f6cc16",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "visualReview": "Actual attenuation and surface reflection; white opening at 10.2, cropped at 11.5; sparse shafts. Reject uncorrected mask; volume parameters are provisional."
+    },
+    {
+      "group": "underwater-portrait",
+      "file": "shot_11.5.png",
+      "sha256": "1a6952264c8d6f86f0d2800b60b478f9a6a179b15c8e65d5fa6256ce4a6dc2f0",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "visualReview": "Actual attenuation and surface reflection; white opening at 10.2, cropped at 11.5; sparse shafts. Reject uncorrected mask; volume parameters are provisional."
+    }
+  ],
+  "decision": "Corrective integration candidate ONLY; no production or P9 gate pass.",
+  "localSmoke": [
+    {
+      "orientation": "landscape",
+      "samples": 4,
+      "denoising": false,
+      "record": {
+        "variant": "clear-studio-product + corrected environment",
+        "visualQualification": "pending",
+        "studioProductTransfer": true,
+        "studioGeometrySHA256": "b0a49f5f8df318e4bf12318a387e8844aa5d9387efba00182b1b076737f1bd60",
+        "poses": [
+          {
+            "time": 8.0,
+            "hingeCorrection": [
+              -0.13715612888336182,
+              -0.20237582921981812,
+              -0.03229023516178131
+            ],
+            "hingeTipGap": 6.006850114687196e-08,
+            "hullMask": true,
+            "dof": false
+          },
+          {
+            "time": 11.5,
+            "hingeCorrection": [
+              -0.13715612888336182,
+              -0.20237582921981812,
+              -0.03229023516178131
+            ],
+            "hingeTipGap": 6.006850114687196e-08,
+            "hullMask": false,
+            "dof": false
+          }
+        ],
+        "film": false
+      },
+      "images": [
+        {
+          "name": "shot_08.0.png",
+          "sha256": "e2da9d039547274fc5e675fb5c05f88a6457d4aae860bacaca6350f81f257ee3"
+        },
+        {
+          "name": "shot_11.5.png",
+          "sha256": "486ac9df910d5de4c57980dbf557e3e584d14887ee7f73873a87297463ca716e"
+        }
+      ]
+    },
+    {
+      "orientation": "portrait",
+      "samples": 4,
+      "denoising": false,
+      "record": {
+        "variant": "clear-studio-product + corrected environment",
+        "visualQualification": "pending",
+        "studioProductTransfer": true,
+        "studioGeometrySHA256": "b0a49f5f8df318e4bf12318a387e8844aa5d9387efba00182b1b076737f1bd60",
+        "poses": [
+          {
+            "time": 8.0,
+            "hingeCorrection": [
+              -0.13715612888336182,
+              -0.20237582921981812,
+              -0.03229023516178131
+            ],
+            "hingeTipGap": 6.006850114687196e-08,
+            "hullMask": true,
+            "dof": false
+          },
+          {
+            "time": 11.5,
+            "hingeCorrection": [
+              -0.13715612888336182,
+              -0.20237582921981812,
+              -0.03229023516178131
+            ],
+            "hingeTipGap": 6.006850114687196e-08,
+            "hullMask": false,
+            "dof": false
+          }
+        ],
+        "film": false
+      },
+      "images": [
+        {
+          "name": "shot_08.0.png",
+          "sha256": "2259a1b2fca24d4360fd422dd01b44559dc70c08929113473b184c4e2a2e0e0b"
+        },
+        {
+          "name": "shot_11.5.png",
+          "sha256": "2be5bf9cf80fe929572217cb1421c47e50e8145f05d752a1f95937eb8f810028"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Studio lighting not transferred, product optical performance in ocean lighting remains unqualified.",
+    "Low-sample underwater test still suggests an internal band; must inspect denoised FHD.",
+    "Hinge tip alignment is rigid translation of distinct scan specimens, not biological verification.",
+    "Dry-bowl mask remains on for surface shot, shell/water contact must be visually reviewed.",
+    "No physical device test, integration continuity, or animation approval."
+  ]
+}
