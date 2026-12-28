@@ -1,0 +1,482 @@
+{
+  "result": "16/16 DIAGNOSTIC SMOKE PASS",
+  "samples": 2,
+  "denoise": false,
+  "notVisualQualification": true,
+  "studies": [
+    {
+      "group": "v126-probe-lighting-landscape",
+      "study": {
+        "phase": "lighting",
+        "baseline": "P9-V12.5 run 52136261046",
+        "isolatedChangeSet": true,
+        "visualQualification": "pending",
+        "poses": [
+          {
+            "time": 8.0,
+            "scatterDensity": 0.06499999761581421,
+            "ambientWatts": 0.0,
+            "shaftWatts": 0.0
+          },
+          {
+            "time": 11.5,
+            "scatterDensity": 0.05700000002980232,
+            "ambientWatts": 250.0,
+            "shaftWatts": 880.0
+          }
+        ],
+        "film": false,
+        "model": "real Cycles scattering/absorption and linked directional lamps; stylised shafts, not photon-caustic simulation",
+        "nacre": "restrained fine bump, smooth dielectric coat and thin film; not measured nacre BRDF"
+      },
+      "images": [
+        {
+          "file": "shot_08.0.png",
+          "size": [
+            480,
+            270
+          ],
+          "sha256": "d912f7ac54bec3a2c3732a3c3021c34d88308b30920ed6c3446727d96686abaa"
+        },
+        {
+          "file": "shot_11.5.png",
+          "size": [
+            480,
+            270
+          ],
+          "sha256": "525c577415976e4ea8f4fc572385206775edb2da9fd51e890018d4c4691bd119"
+        }
+      ]
+    },
+    {
+      "group": "v126-probe-lighting-portrait",
+      "study": {
+        "phase": "lighting",
+        "baseline": "P9-V12.5 run 52136261046",
+        "isolatedChangeSet": true,
+        "visualQualification": "pending",
+        "poses": [
+          {
+            "time": 8.0,
+            "scatterDensity": 0.06499999761581421,
+            "ambientWatts": 0.0,
+            "shaftWatts": 0.0
+          },
+          {
+            "time": 11.5,
+            "scatterDensity": 0.05700000002980232,
+            "ambientWatts": 250.0,
+            "shaftWatts": 880.0
+          }
+        ],
+        "film": false,
+        "model": "real Cycles scattering/absorption and linked directional lamps; stylised shafts, not photon-caustic simulation",
+        "nacre": "restrained fine bump, smooth dielectric coat and thin film; not measured nacre BRDF"
+      },
+      "images": [
+        {
+          "file": "shot_08.0.png",
+          "size": [
+            270,
+            480
+          ],
+          "sha256": "81b880c1bcca85229e10042e7757da7fa77e52ff98e3065b42f9b38e41ca8b8e"
+        },
+        {
+          "file": "shot_11.5.png",
+          "size": [
+            270,
+            480
+          ],
+          "sha256": "d7ed233801e09b68809534374339e903c0d20b0086154df8fa64d9280787e9e5"
+        }
+      ]
+    },
+    {
+      "group": "v126-probe-liquid-landscape",
+      "study": {
+        "phase": "liquid",
+        "baseline": "P9-V12.5 run 52136261046",
+        "isolatedChangeSet": true,
+        "visualQualification": "pending",
+        "poses": [
+          {
+            "time": 8.0,
+            "absorptionDensity": 0.8500000238418579
+          },
+          {
+            "time": 11.5,
+            "absorptionDensity": 0.8500000238418579
+          }
+        ],
+        "film": false,
+        "absorptionBefore": {
+          "color": [
+            0.9800000190734863,
+            0.9100000262260437,
+            0.7300000190734863,
+            1.0
+          ],
+          "density": 0.3400000035762787
+        },
+        "absorptionAfter": {
+          "color": [
+            0.949999988079071,
+            0.8100000023841858,
+            0.47999998927116394,
+            1.0
+          ],
+          "density": 0.8500000238418579
+        },
+        "model": "closed absorption-only volume; unchanged glass and meniscus; empirically selected colour, not measured perfume spectrum"
+      },
+      "images": [
+        {
+          "file": "shot_08.0.png",
+          "size": [
+            480,
+            270
+          ],
+          "sha256": "55100f858300a8c9776ffff7de8da263efe30797d95928a64aae415e0d779140"
+        },
+        {
+          "file": "shot_11.5.png",
+          "size": [
+            480,
+            270
+          ],
+          "sha256": "9afe111c309d3a8a61819305f5c99c009b742f45913b2cfabe793cf9221338d0"
+        }
+      ]
+    },
+    {
+      "group": "v126-probe-liquid-portrait",
+      "study": {
+        "phase": "liquid",
+        "baseline": "P9-V12.5 run 52136261046",
+        "isolatedChangeSet": true,
+        "visualQualification": "pending",
+        "poses": [
+          {
+            "time": 8.0,
+            "absorptionDensity": 0.8500000238418579
+          },
+          {
+            "time": 11.5,
+            "absorptionDensity": 0.8500000238418579
+          }
+        ],
+        "film": false,
+        "absorptionBefore": {
+          "color": [
+            0.9800000190734863,
+            0.9100000262260437,
+            0.7300000190734863,
+            1.0
+          ],
+          "density": 0.3400000035762787
+        },
+        "absorptionAfter": {
+          "color": [
+            0.949999988079071,
+            0.8100000023841858,
+            0.47999998927116394,
+            1.0
+          ],
+          "density": 0.8500000238418579
+        },
+        "model": "closed absorption-only volume; unchanged glass and meniscus; empirically selected colour, not measured perfume spectrum"
+      },
+      "images": [
+        {
+          "file": "shot_08.0.png",
+          "size": [
+            270,
+            480
+          ],
+          "sha256": "9ec413cb57e3c0d6f61756f8619a93b6e770c53dd06f08fbd733b0dd64e36ad1"
+        },
+        {
+          "file": "shot_11.5.png",
+          "size": [
+            270,
+            480
+          ],
+          "sha256": "ef82d3821faad202abe1c5ea9ece632cf6e0ab4f8930eab1bfb00999bf8f1d5e"
+        }
+      ]
+    },
+    {
+      "group": "v126-probe-ocean-landscape",
+      "study": {
+        "phase": "ocean",
+        "baseline": "P9-V12.5 run 52136261046",
+        "isolatedChangeSet": true,
+        "visualQualification": "pending",
+        "poses": [
+          {
+            "time": 8.0,
+            "seamVertices": 1200,
+            "seamMaxHeightGap": 0.0,
+            "waveStats": [
+              {
+                "part": "near",
+                "heightMin": -0.3019874691963196,
+                "heightMax": -0.010233521461486816,
+                "rms": 0.04572083428502083
+              },
+              {
+                "part": "far",
+                "heightMin": -0.3230324685573578,
+                "heightMax": 0.01063673198223114,
+                "rms": 0.028946995735168457
+              }
+            ]
+          },
+          {
+            "time": 11.5,
+            "seamVertices": 1200,
+            "seamMaxHeightGap": 0.0,
+            "waveStats": [
+              {
+                "part": "near",
+                "heightMin": -0.3269297480583191,
+                "heightMax": 0.01424466073513031,
+                "rms": 0.05568946152925491
+              },
+              {
+                "part": "far",
+                "heightMin": -0.3256145417690277,
+                "heightMax": -0.008214220404624939,
+                "rms": 0.027416078373789787
+              }
+            ]
+          }
+        ],
+        "film": false,
+        "model": "40 directional dispersive gravity-wave modes with bounded second harmonics, shared LOD and shell shelter; replaces repeated JONSWAP displacement for this study",
+        "modeCount": 40,
+        "waterIOR": 1.333,
+        "roughnessRange": [
+          0.035,
+          0.105
+        ],
+        "fluidSolidContact": "not solved; existing dry-shell mask retained"
+      },
+      "images": [
+        {
+          "file": "shot_08.0.png",
+          "size": [
+            480,
+            270
+          ],
+          "sha256": "f1ced76a99dad5d82ac6cd7ef2f341c20a9003f91c5ad5bd722c6276d14cb994"
+        },
+        {
+          "file": "shot_11.5.png",
+          "size": [
+            480,
+            270
+          ],
+          "sha256": "2d2591c9dfd511491a5e9824820b30c621f748d5c5081e8e0a375db670e1aa41"
+        }
+      ]
+    },
+    {
+      "group": "v126-probe-ocean-portrait",
+      "study": {
+        "phase": "ocean",
+        "baseline": "P9-V12.5 run 52136261046",
+        "isolatedChangeSet": true,
+        "visualQualification": "pending",
+        "poses": [
+          {
+            "time": 8.0,
+            "seamVertices": 1200,
+            "seamMaxHeightGap": 0.0,
+            "waveStats": [
+              {
+                "part": "near",
+                "heightMin": -0.3019874691963196,
+                "heightMax": -0.010233521461486816,
+                "rms": 0.04572083428502083
+              },
+              {
+                "part": "far",
+                "heightMin": -0.3230324685573578,
+                "heightMax": 0.01063673198223114,
+                "rms": 0.028946995735168457
+              }
+            ]
+          },
+          {
+            "time": 11.5,
+            "seamVertices": 1200,
+            "seamMaxHeightGap": 0.0,
+            "waveStats": [
+              {
+                "part": "near",
+                "heightMin": -0.3269297480583191,
+                "heightMax": 0.01424466073513031,
+                "rms": 0.05568946152925491
+              },
+              {
+                "part": "far",
+                "heightMin": -0.3256145417690277,
+                "heightMax": -0.008214220404624939,
+                "rms": 0.027416078373789787
+              }
+            ]
+          }
+        ],
+        "film": false,
+        "model": "40 directional dispersive gravity-wave modes with bounded second harmonics, shared LOD and shell shelter; replaces repeated JONSWAP displacement for this study",
+        "modeCount": 40,
+        "waterIOR": 1.333,
+        "roughnessRange": [
+          0.035,
+          0.105
+        ],
+        "fluidSolidContact": "not solved; existing dry-shell mask retained"
+      },
+      "images": [
+        {
+          "file": "shot_08.0.png",
+          "size": [
+            270,
+            480
+          ],
+          "sha256": "058bbebe762123034ebea6e96407e3cbcf0987606b09d8d122618137e2f30bf8"
+        },
+        {
+          "file": "shot_11.5.png",
+          "size": [
+            270,
+            480
+          ],
+          "sha256": "e9e8f725ddf2639a02af39f736871b07db9c5217496d8dc42c4899a7f6ad34d2"
+        }
+      ]
+    },
+    {
+      "group": "v126-probe-optics-landscape",
+      "study": {
+        "phase": "optics",
+        "baseline": "P9-V12.5 run 52136261046",
+        "isolatedChangeSet": true,
+        "visualQualification": "pending",
+        "poses": [
+          {
+            "time": 8.0,
+            "fullySubmerged": false,
+            "exteriorIOR": 1.47,
+            "productZBounds": [
+              0.1624828279018402,
+              0.9539480209350586
+            ]
+          },
+          {
+            "time": 11.5,
+            "fullySubmerged": true,
+            "exteriorIOR": 1.102775693923481,
+            "productZBounds": [
+              -1.4607999324798584,
+              -0.6693347692489624
+            ]
+          }
+        ],
+        "film": false,
+        "physicalIndices": {
+          "air": 1.0,
+          "water": 1.333,
+          "glass": 1.47,
+          "fragrance": 1.36
+        },
+        "fresnelNormalIncidence": {
+          "airGlass": 0.03620777262371126,
+          "waterGlass": 0.002388883324005968
+        },
+        "snellWaterGlass45Degrees": 39.88183315290156,
+        "model": "interface-relative IOR; no verified nested-medium solver; fully submerged endpoints only"
+      },
+      "images": [
+        {
+          "file": "shot_08.0.png",
+          "size": [
+            480,
+            270
+          ],
+          "sha256": "7e38d73cdcc66d1a1c3915bd7b5022d5072065df20ed09b43c86060e73181027"
+        },
+        {
+          "file": "shot_11.5.png",
+          "size": [
+            480,
+            270
+          ],
+          "sha256": "7b3311be2afae0ae04130962430b91a6000ba8aafabbba45523254d0287d3f63"
+        }
+      ]
+    },
+    {
+      "group": "v126-probe-optics-portrait",
+      "study": {
+        "phase": "optics",
+        "baseline": "P9-V12.5 run 52136261046",
+        "isolatedChangeSet": true,
+        "visualQualification": "pending",
+        "poses": [
+          {
+            "time": 8.0,
+            "fullySubmerged": false,
+            "exteriorIOR": 1.47,
+            "productZBounds": [
+              0.1624828279018402,
+              0.9539480209350586
+            ]
+          },
+          {
+            "time": 11.5,
+            "fullySubmerged": true,
+            "exteriorIOR": 1.102775693923481,
+            "productZBounds": [
+              -1.4607999324798584,
+              -0.6693347692489624
+            ]
+          }
+        ],
+        "film": false,
+        "physicalIndices": {
+          "air": 1.0,
+          "water": 1.333,
+          "glass": 1.47,
+          "fragrance": 1.36
+        },
+        "fresnelNormalIncidence": {
+          "airGlass": 0.03620777262371126,
+          "waterGlass": 0.002388883324005968
+        },
+        "snellWaterGlass45Degrees": 39.88183315290156,
+        "model": "interface-relative IOR; no verified nested-medium solver; fully submerged endpoints only"
+      },
+      "images": [
+        {
+          "file": "shot_08.0.png",
+          "size": [
+            270,
+            480
+          ],
+          "sha256": "70a1689af2f21d6d7de73ac5189777be96796ec9c00f4af958384d9c152341a4"
+        },
+        {
+          "file": "shot_11.5.png",
+          "size": [
+            270,
+            480
+          ],
+          "sha256": "14cb8b7714ad44d9fc37235bec6a646311c6c6aa6def640310b8b3d634fb4b5c"
+        }
+      ]
+    }
+  ]
+}

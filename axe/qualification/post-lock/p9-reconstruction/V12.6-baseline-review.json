@@ -1,0 +1,48 @@
+{
+  "baselineRun": 52136261046,
+  "baselineCommit": "40871fcd9f1723168c775596689508a4c2f20af2",
+  "status": "PARTIAL_ARTISTIC_QUALIFICATION",
+  "images": [
+    {
+      "orientation": "landscape",
+      "file": "shot_08.0.png",
+      "sha256": "00182f0cacedd11fedf3565b2989fffa2453efb0c38a50e9f72346c24998c8be",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "review": "Clear label/refraction, but computer-generated rounded waves and contact shadow; shell sharper."
+    },
+    {
+      "orientation": "landscape",
+      "file": "shot_11.5.png",
+      "sha256": "b9ef9c0680b8b2c52814998df4c74f778128169900ffdb36e0333d08cd6ffc8b",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "review": "Visible dark internal band; transparent weakly coloured liquid; stone-like pearl cap; dark underwater lighting."
+    },
+    {
+      "orientation": "portrait",
+      "file": "shot_08.0.png",
+      "sha256": "54065a1bedf10ea14221647842cf3995a2bc842c43348a24c4c4cbc8a2d75327",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "review": "Clear label/refraction, but computer-generated rounded waves and contact shadow; shell sharper."
+    },
+    {
+      "orientation": "portrait",
+      "file": "shot_11.5.png",
+      "sha256": "cf9f3d3525714761e4e586c08315342423025e5752a88e67528f059147259494",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "review": "Visible dark internal band; transparent weakly coloured liquid; stone-like pearl cap; dark underwater lighting."
+    }
+  ],
+  "method": "Four native-resolution images inspected 28 December 2026."
+}
