@@ -1,0 +1,203 @@
+{
+  "status": "4/4 smoke pass only",
+  "samples": 4,
+  "denoise": false,
+  "items": [
+    {
+      "orientation": "landscape",
+      "manifest": {
+        "baseline": "V12.5",
+        "ocean": {
+          "model": "40 directional dispersive gravity-wave modes with bounded second harmonics, shared LOD and shell shelter; replaces repeated JONSWAP displacement for this study",
+          "modeCount": 40,
+          "waterIOR": 1.333,
+          "roughnessRange": [
+            0.035,
+            0.105
+          ],
+          "fluidSolidContact": "not solved; existing dry-shell mask retained"
+        },
+        "lighting": {
+          "model": "real Cycles scattering/absorption and linked directional lamps; stylised shafts, not photon-caustic simulation",
+          "nacre": "restrained fine bump, smooth dielectric coat and thin film; not measured nacre BRDF"
+        },
+        "glassMeshSHA256": "816395e3768b5487db3f42c8fbdad750898f7c4fdd5e1adc6b3923d4da699a96",
+        "glassIOR": 1.47,
+        "absorptionDensity": 0.55,
+        "absorptionColor": [
+          0.97,
+          0.87,
+          0.63,
+          1
+        ],
+        "diagnostic": "candidate",
+        "visualQualification": "pending",
+        "poses": [
+          {
+            "time": 8.0,
+            "seamVertices": 1200,
+            "seamMaxHeightGap": 0.0,
+            "waveStats": [
+              {
+                "part": "near",
+                "heightMin": -0.3019874691963196,
+                "heightMax": -0.010233521461486816,
+                "rms": 0.04572083428502083
+              },
+              {
+                "part": "far",
+                "heightMin": -0.3230324685573578,
+                "heightMax": 0.01063673198223114,
+                "rms": 0.028946995735168457
+              }
+            ],
+            "scatterDensity": 0.06499999761581421,
+            "ambientWatts": 0.0,
+            "shaftWatts": 0.0,
+            "diagnostic": "candidate"
+          },
+          {
+            "time": 11.5,
+            "seamVertices": 1200,
+            "seamMaxHeightGap": 0.0,
+            "waveStats": [
+              {
+                "part": "near",
+                "heightMin": -0.3269297480583191,
+                "heightMax": 0.01424466073513031,
+                "rms": 0.05568946152925491
+              },
+              {
+                "part": "far",
+                "heightMin": -0.3256145417690277,
+                "heightMax": -0.008214220404624939,
+                "rms": 0.027416078373789787
+              }
+            ],
+            "scatterDensity": 0.05700000002980232,
+            "ambientWatts": 250.0,
+            "shaftWatts": 880.0,
+            "diagnostic": "candidate"
+          }
+        ],
+        "film": false
+      },
+      "images": [
+        {
+          "file": "shot_08.0.png",
+          "sha256": "0e01456934a7f8e0fd8d6d19e2f869e0617c40d64cffd961db1e54ff00cd4f4b",
+          "dimensions": [
+            480,
+            270
+          ]
+        },
+        {
+          "file": "shot_11.5.png",
+          "sha256": "a3da360703a153e6f61bf5d9de62bb4f664abd525096b2f871813163c96f860b",
+          "dimensions": [
+            480,
+            270
+          ]
+        }
+      ]
+    },
+    {
+      "orientation": "portrait",
+      "manifest": {
+        "baseline": "V12.5",
+        "ocean": {
+          "model": "40 directional dispersive gravity-wave modes with bounded second harmonics, shared LOD and shell shelter; replaces repeated JONSWAP displacement for this study",
+          "modeCount": 40,
+          "waterIOR": 1.333,
+          "roughnessRange": [
+            0.035,
+            0.105
+          ],
+          "fluidSolidContact": "not solved; existing dry-shell mask retained"
+        },
+        "lighting": {
+          "model": "real Cycles scattering/absorption and linked directional lamps; stylised shafts, not photon-caustic simulation",
+          "nacre": "restrained fine bump, smooth dielectric coat and thin film; not measured nacre BRDF"
+        },
+        "glassMeshSHA256": "816395e3768b5487db3f42c8fbdad750898f7c4fdd5e1adc6b3923d4da699a96",
+        "glassIOR": 1.47,
+        "absorptionDensity": 0.55,
+        "absorptionColor": [
+          0.97,
+          0.87,
+          0.63,
+          1
+        ],
+        "diagnostic": "candidate",
+        "visualQualification": "pending",
+        "poses": [
+          {
+            "time": 8.0,
+            "seamVertices": 1200,
+            "seamMaxHeightGap": 0.0,
+            "waveStats": [
+              {
+                "part": "near",
+                "heightMin": -0.3019874691963196,
+                "heightMax": -0.010233521461486816,
+                "rms": 0.04572083428502083
+              },
+              {
+                "part": "far",
+                "heightMin": -0.3230324685573578,
+                "heightMax": 0.01063673198223114,
+                "rms": 0.028946995735168457
+              }
+            ],
+            "scatterDensity": 0.06499999761581421,
+            "ambientWatts": 0.0,
+            "shaftWatts": 0.0,
+            "diagnostic": "candidate"
+          },
+          {
+            "time": 11.5,
+            "seamVertices": 1200,
+            "seamMaxHeightGap": 0.0,
+            "waveStats": [
+              {
+                "part": "near",
+                "heightMin": -0.3269297480583191,
+                "heightMax": 0.01424466073513031,
+                "rms": 0.05568946152925491
+              },
+              {
+                "part": "far",
+                "heightMin": -0.3256145417690277,
+                "heightMax": -0.008214220404624939,
+                "rms": 0.027416078373789787
+              }
+            ],
+            "scatterDensity": 0.05700000002980232,
+            "ambientWatts": 250.0,
+            "shaftWatts": 880.0,
+            "diagnostic": "candidate"
+          }
+        ],
+        "film": false
+      },
+      "images": [
+        {
+          "file": "shot_08.0.png",
+          "sha256": "8740a70dfb206aab033b5304f08ad29c247d0125f607b90bef5b1ed0041a5215",
+          "dimensions": [
+            270,
+            480
+          ]
+        },
+        {
+          "file": "shot_11.5.png",
+          "sha256": "f0706e2ee59780cee626ca4185e4e125f436871744d69bdd9d8c65603b0984ff",
+          "dimensions": [
+            270,
+            480
+          ]
+        }
+      ]
+    }
+  ]
+}

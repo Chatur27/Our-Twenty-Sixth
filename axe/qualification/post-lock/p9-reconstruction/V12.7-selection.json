@@ -1,0 +1,168 @@
+{
+  "run": 52339409354,
+  "baseline": 52136261046,
+  "status": "partial artistic qualification",
+  "method": "actual FHD comparison sheets and native shoulder/base crops",
+  "images": [
+    {
+      "group": "lighting-landscape",
+      "file": "shot_08.0.png",
+      "sha256": "2c2960201fc511e8812b5ff845355eaf06ede990cf0c665a3d0a1bbc0b9bbb87",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "decision": "retain: smoother pearl and brighter underwater gradient, shafts still restrained"
+    },
+    {
+      "group": "lighting-landscape",
+      "file": "shot_11.5.png",
+      "sha256": "e13cd60ede1cd6fd0bd90cdd10d56eb7d2303ba1cd497d53695d8072e2b4813a",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "decision": "retain: smoother pearl and brighter underwater gradient, shafts still restrained"
+    },
+    {
+      "group": "lighting-portrait",
+      "file": "shot_08.0.png",
+      "sha256": "9ace6f34354f1898713f441c4683f10e6e923bccd93ec41940393e4ff8e65341",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "decision": "retain: smoother pearl and brighter underwater gradient, shafts still restrained"
+    },
+    {
+      "group": "lighting-portrait",
+      "file": "shot_11.5.png",
+      "sha256": "850f1ce5b89d051f27b72c2781f1e5461004dc62c88efb64b39f7d9e41c95855",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "decision": "retain: smoother pearl and brighter underwater gradient, shafts still restrained"
+    },
+    {
+      "group": "liquid-landscape",
+      "file": "shot_08.0.png",
+      "sha256": "4a7fbcc5e336061de0982f32a71843988182d2a990b06624760e1e4d5555b5bd",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "decision": "refine: amber concentrated at base; moderation selected"
+    },
+    {
+      "group": "liquid-landscape",
+      "file": "shot_11.5.png",
+      "sha256": "e2f3dc82d51098194d34f688e46af4fd945bddd31d8140837272869d9318b0cb",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "decision": "refine: amber concentrated at base; moderation selected"
+    },
+    {
+      "group": "liquid-portrait",
+      "file": "shot_08.0.png",
+      "sha256": "4528648c6f0f24efb8ee9bd47cb69a7da456c0406ca5929c0ffa3ff8d14035b0",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "decision": "refine: amber concentrated at base; moderation selected"
+    },
+    {
+      "group": "liquid-portrait",
+      "file": "shot_11.5.png",
+      "sha256": "5a471001e40f10ef56d1e36cfff3103fcdcb824884030edd37f66e870aaa1895",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "decision": "refine: amber concentrated at base; moderation selected"
+    },
+    {
+      "group": "ocean-landscape",
+      "file": "shot_08.0.png",
+      "sha256": "20cea303aa2045ed3d78dd43e6c72f16e090a8e181b7aa4dc8214bf033fb8f71",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "decision": "retain: directional waves and better reflected shell; contact remains pending"
+    },
+    {
+      "group": "ocean-landscape",
+      "file": "shot_11.5.png",
+      "sha256": "4f4485780e0c4e2ee41d497910d1c652231a47107f3755ac0748abbe206aa84b",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "decision": "retain: directional waves and better reflected shell; contact remains pending"
+    },
+    {
+      "group": "ocean-portrait",
+      "file": "shot_08.0.png",
+      "sha256": "1376e29ddee3ff9517a9c990e412decc2140d353319751e951bc71ab5c81b34e",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "decision": "retain: directional waves and better reflected shell; contact remains pending"
+    },
+    {
+      "group": "ocean-portrait",
+      "file": "shot_11.5.png",
+      "sha256": "5d776e244da1c7cea8c47574f0fec76e6e482bce178f6ccb30a130b1874b64aa",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "decision": "retain: directional waves and better reflected shell; contact remains pending"
+    },
+    {
+      "group": "optics-landscape",
+      "file": "shot_08.0.png",
+      "sha256": "7f0c0c17fbcdd6bfb7a56a37b830358eda5460cb83fa823856f5dfd712c3e8e6",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "decision": "reject: weaker glass contours, darker base and altered shoulder refraction"
+    },
+    {
+      "group": "optics-landscape",
+      "file": "shot_11.5.png",
+      "sha256": "767a93088bfb4818402390812a293a2249bdab3fddfcd91e40673ebde718baa7",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "decision": "reject: weaker glass contours, darker base and altered shoulder refraction"
+    },
+    {
+      "group": "optics-portrait",
+      "file": "shot_08.0.png",
+      "sha256": "f271f525264886eb105ce08b7b7f3ca33a7a9fa10128ba1df17435c73093ecc4",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "decision": "reject: weaker glass contours, darker base and altered shoulder refraction"
+    },
+    {
+      "group": "optics-portrait",
+      "file": "shot_11.5.png",
+      "sha256": "49f574d9581422f5715cb43d82fa184acfffd6eb602feb4af5fc8a68143e37e5",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "decision": "reject: weaker glass contours, darker base and altered shoulder refraction"
+    }
+  ]
+}

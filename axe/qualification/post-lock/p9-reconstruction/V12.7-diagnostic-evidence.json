@@ -1,0 +1,83 @@
+{
+  "status": "diagnostic only",
+  "images": [
+    {
+      "diagnostic": "control",
+      "sha256": "d53205884494005785c6118fa7b7a2c253f75115e4a648e0e4f62e3d0d1de3ce",
+      "dimensions": [
+        360,
+        640
+      ],
+      "samples": 8,
+      "visualObservation": "Shoulder band and warm base reflection still visible.",
+      "glassMeshSHA256": "816395e3768b5487db3f42c8fbdad750898f7c4fdd5e1adc6b3923d4da699a96"
+    },
+    {
+      "diagnostic": "no-label",
+      "sha256": "0a8f2770e0a71c7b02f75b6b3965c7b33e741b8e7be01c4123cde07961d628b9",
+      "dimensions": [
+        360,
+        640
+      ],
+      "samples": 8,
+      "visualObservation": "Shoulder band and base reflection remain; label not primary source.",
+      "glassMeshSHA256": "816395e3768b5487db3f42c8fbdad750898f7c4fdd5e1adc6b3923d4da699a96"
+    },
+    {
+      "diagnostic": "no-meniscus",
+      "sha256": "ea087bcb564c55fe822b38a5c52c3ded0332c8ac57e72c843bf28d0c8f2b65ed",
+      "dimensions": [
+        360,
+        640
+      ],
+      "samples": 8,
+      "visualObservation": "Warm shoulder reflection disappears but dark band remains; meniscus contributes to shoulder effect.",
+      "glassMeshSHA256": "816395e3768b5487db3f42c8fbdad750898f7c4fdd5e1adc6b3923d4da699a96"
+    },
+    {
+      "diagnostic": "no-shell",
+      "sha256": "0c0391a6dff8e8f7fbec2d49306a8a0cdba0d605c76282f40fc83bbf5242d812",
+      "dimensions": [
+        360,
+        640
+      ],
+      "samples": 8,
+      "visualObservation": "Warm bottom reflection largely disappears; shell contributes to base reflection.",
+      "glassMeshSHA256": "816395e3768b5487db3f42c8fbdad750898f7c4fdd5e1adc6b3923d4da699a96"
+    },
+    {
+      "diagnostic": "dry-rough",
+      "sha256": "46fedabb02b58b6d90b74263eab1364f59a50df40f2217df1a521dfdc55906fb",
+      "dimensions": [
+        360,
+        640
+      ],
+      "samples": 8,
+      "visualObservation": "No clear improvement in dark band.",
+      "glassMeshSHA256": "816395e3768b5487db3f42c8fbdad750898f7c4fdd5e1adc6b3923d4da699a96"
+    },
+    {
+      "diagnostic": "meniscus-rough",
+      "sha256": "ef4509647b229f81e5be60758fd3631223f731f570e62e5df49466ae4ca5e8a7",
+      "dimensions": [
+        360,
+        640
+      ],
+      "samples": 8,
+      "visualObservation": "No clear improvement in dark band.",
+      "glassMeshSHA256": "816395e3768b5487db3f42c8fbdad750898f7c4fdd5e1adc6b3923d4da699a96"
+    },
+    {
+      "diagnostic": "no-absorption",
+      "sha256": "2b30c4a482bb62810d37b2b465a138e913a2aa11c6619b089d88689bda38c0e6",
+      "dimensions": [
+        360,
+        640
+      ],
+      "samples": 8,
+      "visualObservation": "Warm tint weaker but band persists; absorption not primary cause.",
+      "glassMeshSHA256": "816395e3768b5487db3f42c8fbdad750898f7c4fdd5e1adc6b3923d4da699a96"
+    }
+  ],
+  "conclusion": "Multiple optical paths contribute. No tested roughness change clearly eliminates the band; retain original V12.5 interfaces. No removals or ray-visibility tricks used in final candidate. Low-sample evidence not artistic qualification."
+}
